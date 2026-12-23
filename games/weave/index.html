@@ -35,32 +35,39 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0;line-height:1.02}h1 .accent{color
 .daily-done{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(79,216,196,.14);border:1px solid var(--teal);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700}
 .daily-done.show{display:flex}
 .daily-done button{margin-left:auto;min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:var(--teal);color:#07332c;font:inherit;font-weight:800;cursor:pointer}
-.found{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.slot{min-height:44px;flex:1 1 30%;border:1.5px dashed rgba(185,178,221,.4);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-weight:700;padding:6px 8px;text-align:center;letter-spacing:.05em;background:transparent;font:inherit;cursor:pointer}
-.slot.done{border-style:solid;color:#1b1440;font-family:Sora,system-ui,sans-serif}
+.found{display:flex;flex-direction:column;gap:7px;margin:14px 0 4px;align-items:flex-start}
+.slot{min-height:36px;border:0;display:flex;align-items:center;gap:3px;color:var(--muted);font-weight:700;padding:2px;text-align:center;background:transparent;font:inherit;cursor:pointer;border-radius:10px}
 .slot.selected{outline:3px solid #fff;outline-offset:1px}
-.slot .len{font-size:.78rem;opacity:.8;letter-spacing:0}
-.current{min-height:56px;border:1px solid var(--line);border-radius:16px;background:rgba(20,16,42,.6);display:flex;align-items:center;justify-content:center;gap:5px;padding:8px;flex-wrap:wrap;margin-bottom:16px}
-.current .ph{color:var(--muted);font-weight:600}
-.chip{min-width:36px;height:42px;padding:0 4px;border-radius:9px;background:var(--amber);color:#241505;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #c47f2e}
+.slot .tile{width:32px;height:32px;border-radius:6px;background:rgba(185,178,221,.28);display:flex;align-items:center;justify-content:center;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:1rem;color:transparent}
+.slot .tile.filled{color:#1b1440}
+.slot .check{color:var(--teal);font-weight:900;font-size:1.15rem;margin-left:4px}
+.current{min-height:52px;display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 4px 2px;flex-wrap:wrap}
+.current .ph{color:var(--muted);font-weight:600;font-size:.92rem}
+.chip{min-width:34px;height:34px;padding:0 3px;border-radius:6px;background:var(--amber);color:#1b1440;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#f4f1ff;color:#1b1440;font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.board.hinting .cell{opacity:.38}
+.board.hinting .cell.hintcell{opacity:1}
+.cell .badge{position:absolute;top:3px;right:3px;z-index:4;width:19px;height:19px;border-radius:50%;background:#fff;color:#1b1440;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none}
 .board-wrap{display:flex;justify-content:center}
 .board{position:relative;width:min(100%,500px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.grid{display:grid;gap:5px;width:100%;height:100%;touch-action:none}
+.grid{display:grid;gap:2px;width:100%;height:100%;touch-action:none}
 /* No z-index/transform/filter on .cell: that would create a stacking context
    trapping the letter under the SVG path layer. The letter span sits above
    the line (z-index 3), the line above the cell fill (z-index 2). */
-.cell{position:relative;border:0;border-radius:12px;background:linear-gradient(180deg,#3a2f7d,#2a2160);color:var(--ink);font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(1.05rem,5.5vw,1.7rem);cursor:grab;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
+.cell{position:relative;border:0;border-radius:7px;background:linear-gradient(180deg,#3a2f7d,#2e2566);color:var(--ink);font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(1.05rem,5.5vw,1.7rem);cursor:grab;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
 .cell .letter{position:relative;z-index:3;pointer-events:none;line-height:1}
 .cell:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
-.cell.wall{background:repeating-linear-gradient(45deg,#241d4d 0 8px,#1c1640 8px 16px);box-shadow:none;cursor:default;color:rgba(185,178,221,.35);font-size:1rem}
-.cell.inpath{background:var(--amber);color:#241505;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.55)}
+.cell.wall{background:#6f6a8f;box-shadow:none;cursor:default;color:transparent;font-size:1rem}
+.cell.inpath{color:#1b1440}
 .cell.done{color:#1b1440}
-.cell.hintcell{animation:hintpulse .7s ease-in-out 3;outline:3px solid var(--teal);outline-offset:1px}
-@keyframes hintpulse{50%{background:var(--teal);color:#07332c}}
+.cell.hintcell{animation:hintpulse .7s ease-in-out 3;outline:4px solid #fff;outline-offset:-4px;z-index:1}
+@keyframes hintpulse{50%{outline-color:var(--amber);background:#57479e}}
 .paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .msg{min-height:28px;text-align:center;font-weight:600;color:var(--muted);margin:14px 4px 4px;line-height:1.45}
 .msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.controls .btn{border-radius:999px}
 .btn{min-height:48px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;flex:1}
 .btn:hover{border-color:var(--teal)}.btn.primary{background:var(--amber);border-color:var(--amber);color:#241505}
 .btn.share{background:var(--teal);border-color:var(--teal);color:#07332c}
@@ -89,7 +96,7 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0;line-height:1.02}h1 .accent{color
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
-@media(max-width:480px){.card{padding:16px 12px}.stat{min-width:72px;padding:8px}.btn{padding:10px 8px}.winstats{grid-template-columns:repeat(2,1fr)}.grid{gap:4px}.cell{border-radius:9px}}
+@media(max-width:480px){.controls{display:grid;grid-template-columns:1fr 1fr}.btn{white-space:nowrap}.card{padding:16px 12px}.stat{min-width:72px;padding:8px}.btn{padding:10px 8px}.winstats{grid-template-columns:repeat(2,1fr)}.grid{gap:4px}.cell{border-radius:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 </style>
 </head>
@@ -120,12 +127,12 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
         <button class="mode" type="button" data-mode="hard"></button>
       </div>
       <div class="daily-done" id="dailyDone"><span id="dailyDoneText"></span><button id="dailyShareBtn" type="button"></button></div>
-      <div class="found" id="found" aria-label="Word slots"></div>
-      <div class="current" id="current" aria-live="polite"></div>
       <div class="board-wrap"><div class="board" id="board">
         <div class="grid" id="grid" role="grid" aria-label="Letter grid"></div>
         <svg class="paths" id="paths" aria-hidden="true"></svg>
       </div></div>
+      <div class="current" id="current" aria-live="polite"></div>
+      <div class="found" id="found" aria-label="Word slots"></div>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
       <div class="controls">
         <button class="btn" id="undoBtn" type="button"></button>
@@ -140,6 +147,7 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
     </aside>
   </main>
   <footer id="footer"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <div class="modal" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
   <div class="modal-box"><h2 id="howTitle"></h2><div id="howBody"></div>
@@ -185,6 +193,7 @@ bad:w=>"“"+w+"” isn't one of the hidden words. Try another path.",
 wrongLen:(lens)=>"Hidden words left are "+lens+" letters long — trace a full word.",
 already:"That word is already found.",
 hintMsg:(ch,len)=>"Hint: a "+len+"-letter word continues with “"+ch+"” — the glowing tile.",
+hintToastFirst:"✨ First letter of a word revealed!",hintToastNext:"✨ Next letter revealed!",
 hintStart:(ch,len)=>"Hint: a "+len+"-letter word starts with “"+ch+"” — the glowing tile.",
 hintBlocked:"A finished word is blocking the hint path, so it was removed. Hint again!",
 hintAll:"All words are found!",
@@ -216,6 +225,7 @@ bad:w=>"“"+w+"” লুকানো শব্দগুলোর একটি 
 wrongLen:lens=>"বাকি শব্দগুলো "+lens+" অক্ষরের — পুরো শব্দ টানুন।",
 already:"এই শব্দটি আগেই পাওয়া গেছে।",
 hintMsg:(ch,len)=>"ইঙ্গিত: "+len+" অক্ষরের একটি শব্দের পরের অক্ষর “"+ch+"” — জ্বলজ্বলে টাইলটি।",
+hintToastFirst:"✨ একটি শব্দের প্রথম অক্ষর দেখানো হয়েছে!",hintToastNext:"✨ পরের অক্ষর দেখানো হয়েছে!",
 hintStart:(ch,len)=>"ইঙ্গিত: "+len+" অক্ষরের একটি শব্দ শুরু হয় “"+ch+"” দিয়ে — জ্বলজ্বলে টাইলটি।",
 hintBlocked:"একটি শেষ করা শব্দ ইঙ্গিতের পথ আটকাচ্ছিল, তাই সরিয়ে দেওয়া হয়েছে। আবার ইঙ্গিত নিন!",
 hintAll:"সব শব্দই পাওয়া গেছে!",
@@ -326,8 +336,8 @@ function generatePuzzle(diff,seed){
   return fallback;
 }
 /* ---- game state ---- */
-const COLORS=["#4fd8c4","#ffb454","#ff7a8a","#9a7bff","#6ec3ff"];
-const EMOJI=["🟩","🟧","🟥","🟪","🟦"];
+const COLORS=["#14b8a6","#a3c614","#f97316","#ec4899","#8b5cf6"];
+const EMOJI=["🟩","🟩","🟧","🟪","🟪"];
 let mode="daily",puzzle=null,completed=[],currentPath=[],selectedSlot=null,hintCell=null;
 let won=false,hints=0,errors=0,elapsed=0,timerId=null,dragging=false;
 let dragPointerId=null,dragPoint=null,lastPointerClient=null; /* dragPoint: {x,y} in cell units */
@@ -368,7 +378,16 @@ function currentWord(){return currentPath.map(([r,c])=>puzzle.grid[r][c]).join("
    the amber traced cells and the coloured completed cells. The current
    path also gets a live preview segment from its last centre to the
    pointer. Called on every pointermove, so it only touches the SVG. */
-const CURRENT_LINE="#12a594";
+const CURRENT_LINE="#3b82f6";
+/* Colour of the word being traced: the slot whose solution path the
+   current path is a prefix of; otherwise a neutral blue (wrong guess). */
+function currentSlotIdx(){
+  if(!currentPath.length)return -1;
+  return puzzle.solutions.findIndex((sol,i)=>
+    !completed.some(cw=>cw.slotIdx===i)&&currentPath.length<=sol.path.length&&
+    currentPath.every(([r,c],k)=>sol.path[k][0]===r&&sol.path[k][1]===c));
+}
+function currentColor(){const i=currentSlotIdx();return i>=0?COLORS[i%COLORS.length]:CURRENT_LINE}
 function renderPaths(){
   const svg=$("paths");if(!puzzle)return;
   const size=puzzle.size,NS="http://www.w3.org/2000/svg";
@@ -388,48 +407,42 @@ function renderPaths(){
       const[ax,ay]=pts[i-1],[bx,by]=pts[i];
       const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
       if(len<0.9)continue; /* only full cell-to-cell segments */
-      const ux=dx/len,uy=dy/len,mx=(ax+bx)/2,my=(ay+by)/2,s=0.11;
+      const ux=dx/len,uy=dy/len,mx=(ax+bx)/2,my=(ay+by)/2,s=0.13;
       const tip=[mx+ux*s,my+uy*s];
       const back=[mx-ux*s,my-uy*s];
       const p1=[back[0]-uy*s,back[1]+ux*s],p2=[back[0]+uy*s,back[1]-ux*s];
       el("polyline",{points:p1.join(",")+" "+tip.join(",")+" "+p2.join(","),
-        fill:"none",stroke:"rgba(27,20,64,.7)","stroke-width":0.07,
+        fill:"none",stroke:"rgba(27,20,64,.7)","stroke-width":0.08,
         "stroke-linecap":"round","stroke-linejoin":"round","class":"chevron"});
     }
   };
   const snake=(pts,color,mainWidth,casingOpacity,cls)=>{
     if(!pts.length)return;
     if(pts.length===1){
-      el("circle",{cx:pts[0][0],cy:pts[0][1],r:mainWidth*0.72,fill:"#1b1440",opacity:casingOpacity,"class":cls+"-casing"});
-      el("circle",{cx:pts[0][0],cy:pts[0][1],r:mainWidth*0.55,fill:color,"class":cls});
+      el("circle",{cx:pts[0][0],cy:pts[0][1],r:mainWidth*0.5,fill:color,"class":cls});
       return;
     }
-    stroke(pts,"#1b1440",mainWidth+0.12,casingOpacity,cls+"-casing");
     stroke(pts,color,mainWidth,1,cls);
     chevrons(pts);
   };
   completed.forEach(cw=>{
     const pts=cw.path.map(centre);
-    snake(pts,COLORS[cw.slotIdx%COLORS.length],0.3,0.38,"path-completed");
-    if(pts.length)el("circle",{cx:pts[0][0],cy:pts[0][1],r:0.09,fill:"#fff",
-      stroke:"#1b1440","stroke-width":0.04,"class":"path-start"});
+    snake(pts,COLORS[cw.slotIdx%COLORS.length],0.6,0,"path-completed");
+
   });
   if(currentPath.length){
-    const pts=currentPath.map(centre);
-    snake(pts,CURRENT_LINE,0.32,0.55,"path-current");
+    const pts=currentPath.map(centre),col=currentColor();
+    snake(pts,col,0.6,0,"path-current");
     const head=pts[pts.length-1];
     if(dragging&&dragPoint){
       const dx=dragPoint.x-head[0],dy=dragPoint.y-head[1];
       if(Math.hypot(dx,dy)>0.04){
         const tip=[dragPoint.x,dragPoint.y];
-        stroke([head,tip],"#1b1440",0.44,0.45,"path-preview-casing");
-        stroke([head,tip],CURRENT_LINE,0.32,0.8,"path-preview");
-        el("circle",{cx:tip[0],cy:tip[1],r:0.1,fill:"#fff",stroke:CURRENT_LINE,
-          "stroke-width":0.05,"class":"path-preview-tip"});
+        stroke([head,tip],col,0.6,0.55,"path-preview");
+        el("circle",{cx:tip[0],cy:tip[1],r:0.3,fill:col,opacity:0.55,"class":"path-preview-tip"});
       }
     }else{
-      el("circle",{cx:head[0],cy:head[1],r:0.13,fill:"#fff",stroke:CURRENT_LINE,
-        "stroke-width":0.06,"class":"path-head"});
+
     }
   }
 }
@@ -444,18 +457,22 @@ function render(){
     $("dailyDoneText").textContent=t().dailyDone(fmtTime(store.daily.time),store.streak);
     $("dailyShareBtn").textContent=t().share;
   }else dd.classList.remove("show");
-  /* slots */
+  /* slots: letter tiles sorted by length (solutions already are);
+     grey blanks fill with the word colour as it is traced */
   const found=$("found");found.innerHTML="";
+  const curSlot=currentSlotIdx();
   puzzle.solutions.forEach((sol,i)=>{
     const done=completed.find(cw=>cw.slotIdx===i);
     const b=document.createElement("button");b.type="button";
     b.className="slot"+(done?" done":"")+(selectedSlot===i?" selected":"");
-    if(done){b.style.background=COLORS[i%COLORS.length];b.style.borderColor=COLORS[i%COLORS.length];b.textContent="✓ "+done.word}
-    else{
-      const dots=document.createElement("span");dots.textContent="• ".repeat(sol.word.length).trim();
-      const ln=document.createElement("span");ln.className="len";ln.textContent="("+t().letters(sol.word.length)+")";
-      b.appendChild(dots);b.appendChild(ln);
+    b.setAttribute("aria-label",done?done.word:t().letters(sol.word.length));
+    const filled=done?sol.word.length:(i===curSlot?currentPath.length:0);
+    for(let k=0;k<sol.word.length;k++){
+      const tile=document.createElement("span");tile.className="tile";
+      if(k<filled){tile.classList.add("filled");tile.style.background=COLORS[i%COLORS.length];tile.textContent=sol.word[k]}
+      b.appendChild(tile);
     }
+    if(done){const ck=document.createElement("span");ck.className="check";ck.textContent="✓";b.appendChild(ck)}
     b.addEventListener("click",()=>{if(done&&!won){selectedSlot=selectedSlot===i?null:i;sfx.tap();render()}});
     found.appendChild(b);
   });
@@ -465,8 +482,9 @@ function render(){
     const p=document.createElement("span");p.className="ph";
     p.textContent=won?t().winTitle:t().placeholder;cur.appendChild(p);
   }
+  const chipCol=currentColor();
   currentPath.forEach(([r,c])=>{
-    const s=document.createElement("span");s.className="chip";s.textContent=puzzle.grid[r][c];cur.appendChild(s);
+    const s=document.createElement("span");s.className="chip";s.style.background=chipCol;s.textContent=puzzle.grid[r][c];cur.appendChild(s);
   });
   /* grid */
   const grid=$("grid"),size=puzzle.size;
@@ -479,11 +497,14 @@ function render(){
     const ch=puzzle.grid[r][c];
     cell.setAttribute("aria-label",t().cellLabel(r,c,ch==="#"?null:ch));
     const letter=document.createElement("span");letter.className="letter";
-    letter.textContent=ch==="#"?"✕":ch;cell.appendChild(letter);
+    letter.textContent=ch==="#"?"":ch;cell.appendChild(letter);
     if(ch==="#"){cell.classList.add("wall");cell.tabIndex=-1}
     else{
       const owner=ownerOf(r,c);
-      if(owner){cell.classList.add("done");cell.style.background=COLORS[owner.slotIdx%COLORS.length]}
+      if(owner){cell.classList.add("done");cell.style.background=COLORS[owner.slotIdx%COLORS.length]+"59";
+        if(owner.path[0][0]===r&&owner.path[0][1]===c){
+          const badge=document.createElement("span");badge.className="badge";badge.textContent="✓";cell.appendChild(badge);
+        }}
       if(inPath.has(r+","+c))cell.classList.add("inpath");
       if(hintCell&&hintCell[0]===r&&hintCell[1]===c)cell.classList.add("hintcell");
     }
@@ -506,6 +527,10 @@ function renderBest(){
   });
 }
 function setMsg(text,kind){const m=$("msg");m.textContent=text;m.className="msg"+(kind?" "+kind:"")}
+let toastTimer=null;
+function showToast(text){const el=$("toast");el.textContent=text;el.classList.add("show");
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
 function isBlocked(r,c){
   return r<0||c<0||r>=puzzle.size||c>=puzzle.size||
     puzzle.grid[r][c]==="#"||!!ownerOf(r,c); /* wall tile or finished word */
@@ -817,6 +842,9 @@ $("hintBtn").addEventListener("click",()=>{
   render();sfx.step(nextLen-1);
   const ch=puzzle.grid[hintCell[0]][hintCell[1]];
   setMsg(prefix>0?t().hintMsg(ch,target.sol.word.length):t().hintStart(ch,target.sol.word.length));
+  showToast(prefix>0?t().hintToastNext:t().hintToastFirst);
+  board.classList.add("hinting");
+  setTimeout(()=>board.classList.remove("hinting"),1600);
   checkAutoLock(); /* final hint letter locks the word in */
 });
 $("newBtn").addEventListener("click",()=>{if(mode==="daily")mode="medium";newPuzzle()});
