@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Memory Match · Wingora</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#17122b" />
+  <meta name="description" content="Memory Match — flip cards and find every matching pair, on Wingora." />
+  <style>
+/* Wingora safety: never let an icon or control blow up unstyled */
+svg{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit}
+img,canvas,video{max-width:100%}
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --success: #34d399;
+  --danger: #ef4444;
+  --card-back: linear-gradient(145deg, #0ea5e9, #6366f1);
+  --radius: 14px;
+  --shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(56, 189, 248, 0.1), transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(99, 102, 241, 0.1), transparent 50%);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.25rem 0.75rem 2.5rem;
+}
+
+.app {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.screen.hidden {
+  display: none;
+}
+
+.header {
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.header.compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.header.compact h1 {
+  font-size: 1.15rem;
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.btn {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn.secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.btn.secondary:hover {
+  background: #475569;
+  transform: translateY(-1px);
+}
+
+.btn.danger {
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+
+.btn.danger:hover {
+  background: #f87171;
+  transform: translateY(-1px);
+}
+
+.level-toolbar {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.level-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.level-list::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 3px;
+}
+
+.level-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+  font-family: inherit;
+}
+
+.level-row:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: #243044;
+}
+
+.level-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.level-row.completed {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.level-num {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.level-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.level-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #e2e8f0;
+  line-height: 1.25;
+}
+
+.level-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  color: #fff;
+}
+
+.badge.slightly { background: #eab308; color: #1e293b; }
+.badge.fairly { background: #f97316; }
+.badge.difficult { background: #ef4444; }
+.badge.super { background: #7c3aed; }
+.badge.very { background: #991b1b; }
+
+.level-play {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.level-row.completed .level-play {
+  background: rgba(52, 211, 153, 0.2);
+  color: var(--success);
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: var(--surface);
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  text-align: center;
+  min-width: 72px;
+  box-shadow: var(--shadow);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.stat.warning .stat-value {
+  color: #fbbf24;
+}
+
+.stat.danger .stat-value {
+  color: var(--danger);
+}
+
+.board {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem auto 0;
+  width: 100%;
+  max-width: 480px;
+  perspective: 1000px;
+}
+
+.card {
+  aspect-ratio: 1;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  perspective: 800px;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--transition);
+  transform-style: preserve-3d;
+}
+
+.card.flipped .card-inner,
+.card.matched .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  font-size: clamp(1.1rem, 4.5vw, 1.9rem);
+  user-select: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.card-back {
+  background: var(--card-back);
+}
+
+.card-back::after {
+  content: "?";
+  font-size: 1.5em;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.card-front {
+  background: var(--surface-2);
+  transform: rotateY(180deg);
+  border: 2px solid transparent;
+}
+
+.card.matched .card-front {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px var(--success), 0 4px 14px rgba(52, 211, 153, 0.3);
+}
+
+.card:not(.flipped):not(.matched):hover .card-face {
+  filter: brightness(1.12);
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.board.cols-3 { grid-template-columns: repeat(3, 1fr); max-width: 300px; }
+.board.cols-4 { grid-template-columns: repeat(4, 1fr); max-width: 360px; }
+.board.cols-5 { grid-template-columns: repeat(5, 1fr); max-width: 420px; }
+.board.cols-6 { grid-template-columns: repeat(6, 1fr); max-width: 480px; }
+.board.cols-7 { grid-template-columns: repeat(7, 1fr); max-width: 520px; gap: 0.4rem; }
+.board.cols-8 { grid-template-columns: repeat(8, 1fr); max-width: 560px; gap: 0.35rem; }
+.board.cols-9 { grid-template-columns: repeat(9, 1fr); max-width: 600px; gap: 0.3rem; }
+
+.board.cols-7 .card-face,
+.board.cols-8 .card-face,
+.board.cols-9 .card-face {
+  border-radius: 7px;
+  font-size: clamp(0.85rem, 3vw, 1.3rem);
+}
+
+.game-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.25s ease;
+  padding: 1rem;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  background: var(--surface);
+  padding: 1.75rem;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  max-width: 90vw;
+  width: 340px;
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+  background: linear-gradient(135deg, #34d399, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.modal p {
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.modal-wide {
+  width: 400px;
+  text-align: left;
+}
+
+.modal-wide h2 {
+  text-align: center;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.help-content {
+  margin-bottom: 1.25rem;
+}
+
+.help-content ol {
+  padding-left: 1.2rem;
+  color: var(--text);
+  line-height: 1.65;
+  margin-bottom: 0.9rem;
+  font-size: 0.92rem;
+}
+
+.help-content li {
+  margin-bottom: 0.3rem;
+}
+
+.help-tip {
+  background: rgba(56, 189, 248, 0.08);
+  border-left: 3px solid var(--accent);
+  padding: 0.55rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0 0 0.45rem;
+}
+
+.help-tip strong {
+  color: var(--accent);
+}
+
+.modal-wide .btn {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  margin: 0 auto;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 480px) {
+  .header h1 {
+    font-size: 1.65rem;
+  }
+
+  .header.compact h1 {
+    font-size: 0.95rem;
+  }
+
+  .level-name {
+    font-size: 0.85rem;
+  }
+
+  .stat {
+    min-width: 64px;
+    padding: 0.4rem 0.65rem;
+  }
+
+  .stat-value {
+    font-size: 1.05rem;
+  }
+}
+
+</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+    <!-- LEVEL SELECT SCREEN -->
+    <div id="screen-levels" class="screen">
+      <header class="header">
+        <h1>Memory Match</h1>
+        <p class="subtitle">Choose a level</p>
+      </header>
+
+      <div class="level-toolbar">
+        <button id="how-to-play" class="btn secondary">How to Play</button>
+        <button id="exit-game" class="btn danger">Exit</button>
+      </div>
+
+      <div id="level-list" class="level-list"></div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen hidden">
+      <header class="header compact">
+        <button id="back-to-levels" class="btn secondary btn-sm">← Levels</button>
+        <h1 id="level-title">Level</h1>
+        <button id="how-to-play-game" class="btn secondary btn-sm">Help</button>
+      </header>
+
+      <section class="stats">
+        <div class="stat">
+          <span class="stat-label">Moves</span>
+          <span id="moves" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Time</span>
+          <span id="timer" class="stat-value">0:00</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Matches</span>
+          <span id="matches" class="stat-value">0 / 0</span>
+        </div>
+        <div class="stat" id="misses-stat">
+          <span class="stat-label">Misses</span>
+          <span id="misses" class="stat-value">0</span>
+        </div>
+      </section>
+
+      <div id="board" class="board" role="grid" aria-label="Memory card board"></div>
+
+      <div class="game-actions">
+        <button id="restart-level" class="btn secondary">Restart</button>
+        <button id="exit-from-game" class="btn danger">Exit</button>
+      </div>
+    </div>
+
+    <!-- Win modal -->
+    <div id="overlay-win" class="overlay hidden">
+      <div class="modal">
+        <h2>You win!</h2>
+        <p id="win-message"></p>
+        <div class="modal-actions">
+          <button id="next-level" class="btn primary">Next Level</button>
+          <button id="play-again" class="btn secondary">Replay</button>
+          <button id="back-levels-win" class="btn secondary">Levels</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lose modal -->
+    <div id="overlay-lose" class="overlay hidden">
+      <div class="modal">
+        <h2>Out of Misses!</h2>
+        <p id="lose-message"></p>
+        <div class="modal-actions">
+          <button id="retry-level" class="btn primary">Try Again</button>
+          <button id="back-levels-lose" class="btn secondary">Levels</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play modal -->
+    <div id="overlay-help" class="overlay hidden">
+      <div class="modal modal-wide">
+        <h2>How to Play</h2>
+        <div class="help-content">
+          <ol>
+            <li>Click any card to flip it and reveal its symbol.</li>
+            <li>Click a second card. If the symbols match, they stay face-up.</li>
+            <li>If they don’t match, both cards flip back after a short pause.</li>
+            <li>Match all pairs to clear the board.</li>
+          </ol>
+          <p class="help-tip"><strong>Free Play:</strong> No limit on mistakes — play at your own pace.</p>
+          <p class="help-tip"><strong>Max Misses:</strong> You can only make a limited number of wrong matches. Exceed it and you lose.</p>
+          <p class="help-tip"><strong>No Misses:</strong> Perfect play only — one wrong match and it’s game over!</p>
+        </div>
+        <button id="close-help" class="btn primary">Got it!</button>
+      </div>
+    </div>
+
+    <!-- Exit confirmation -->
+    <div id="overlay-exit" class="overlay hidden">
+      <div class="modal">
+        <h2>Exit Game?</h2>
+        <p>Are you sure you want to leave?</p>
+        <div class="modal-actions">
+          <button id="confirm-exit" class="btn danger">Yes, Exit</button>
+          <button id="cancel-exit" class="btn secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const SYMBOLS = [
+    "😀", "😎", "🥳", "🤩", "😍", "🤪", "😇", "🤠",
+    "👾", "🤖", "👻", "🎃", "🦄", "🐲", "🦋", "🌈",
+    "⭐", "🔥", "💎", "🎯", "🎮", "🎲", "🎨", "🚀",
+    "🌙", "☀️", "⚡", "❄️", "🍀", "🌸", "🍩", "🍕",
+    "🐶", "🐱", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁",
+    "🍎", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🍒",
+    "🌲", "🌴", "🌵", "🌺", "🌻", "🌹", "🍄", "🌊",
+  ];
+
+  // All 30 levels from the reference screenshots
+  const LEVELS = [
+    { id: 1,  cards: 12, mode: "free", maxMisses: null, difficulty: null },
+    { id: 2,  cards: 16, mode: "free", maxMisses: null, difficulty: null },
+    { id: 3,  cards: 20, mode: "free", maxMisses: null, difficulty: null },
+    { id: 4,  cards: 24, mode: "free", maxMisses: null, difficulty: null },
+    { id: 5,  cards: 28, mode: "free", maxMisses: null, difficulty: null },
+    { id: 6,  cards: 30, mode: "free", maxMisses: null, difficulty: null },
+    { id: 7,  cards: 36, mode: "free", maxMisses: null, difficulty: null },
+    { id: 8,  cards: 42, mode: "free", maxMisses: null, difficulty: null },
+    { id: 9,  cards: 48, mode: "free", maxMisses: null, difficulty: null },
+    { id: 10, cards: 54, mode: "free", maxMisses: null, difficulty: null },
+    { id: 11, cards: 12, mode: "max",  maxMisses: 1,    difficulty: null },
+    { id: 12, cards: 16, mode: "max",  maxMisses: 2,    difficulty: "slightly" },
+    { id: 13, cards: 20, mode: "max",  maxMisses: 3,    difficulty: "slightly" },
+    { id: 14, cards: 24, mode: "max",  maxMisses: 4,    difficulty: "difficult" },
+    { id: 15, cards: 28, mode: "max",  maxMisses: 5,    difficulty: "fairly" },
+    { id: 16, cards: 30, mode: "max",  maxMisses: 6,    difficulty: "difficult" },
+    { id: 17, cards: 36, mode: "max",  maxMisses: 8,    difficulty: "difficult" },
+    { id: 18, cards: 42, mode: "max",  maxMisses: 10,   difficulty: "difficult" },
+    { id: 19, cards: 48, mode: "max",  maxMisses: 12,   difficulty: "difficult" },
+    { id: 20, cards: 54, mode: "max",  maxMisses: 14,   difficulty: "fairly" },
+    { id: 21, cards: 12, mode: "none", maxMisses: 0,    difficulty: null },
+    { id: 22, cards: 16, mode: "none", maxMisses: 0,    difficulty: "slightly" },
+    { id: 23, cards: 20, mode: "none", maxMisses: 0,    difficulty: "fairly" },
+    { id: 24, cards: 24, mode: "none", maxMisses: 0,    difficulty: "fairly" },
+    { id: 25, cards: 28, mode: "none", maxMisses: 0,    difficulty: "difficult" },
+    { id: 26, cards: 30, mode: "none", maxMisses: 0,    difficulty: "difficult" },
+    { id: 27, cards: 36, mode: "none", maxMisses: 0,    difficulty: "super" },
+    { id: 28, cards: 42, mode: "none", maxMisses: 0,    difficulty: "super" },
+    { id: 29, cards: 48, mode: "none", maxMisses: 0,    difficulty: "super" },
+    { id: 30, cards: 54, mode: "none", maxMisses: 0,    difficulty: "very" },
+  ];
+
+  const DIFF_LABELS = {
+    slightly: "Slightly Difficult",
+    fairly: "Fairly Difficult",
+    difficult: "Difficult",
+    super: "Super Difficult",
+    very: "Very Difficult",
+  };
+
+  // DOM
+  const screenLevels = document.getElementById("screen-levels");
+  const screenGame = document.getElementById("screen-game");
+  const levelList = document.getElementById("level-list");
+  const boardEl = document.getElementById("board");
+  const movesEl = document.getElementById("moves");
+  const timerEl = document.getElementById("timer");
+  const matchesEl = document.getElementById("matches");
+  const missesEl = document.getElementById("misses");
+  const missesStat = document.getElementById("misses-stat");
+  const levelTitle = document.getElementById("level-title");
+
+  const overlayWin = document.getElementById("overlay-win");
+  const overlayLose = document.getElementById("overlay-lose");
+  const overlayHelp = document.getElementById("overlay-help");
+  const overlayExit = document.getElementById("overlay-exit");
+  const winMessage = document.getElementById("win-message");
+  const loseMessage = document.getElementById("lose-message");
+
+  // State
+  let currentLevel = null;
+  let currentLevelIndex = 0;
+  let flipped = [];
+  let matchedCount = 0;
+  let moves = 0;
+  let misses = 0;
+  let totalPairs = 0;
+  let lockBoard = false;
+  let timerInterval = null;
+  let seconds = 0;
+  let gameStarted = false;
+  let completed = JSON.parse(localStorage.getItem("mm-completed") || "[]");
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${m}:${sec.toString().padStart(2, "0")}`;
+  }
+
+  function colsFor(cards) {
+    if (cards <= 12) return 4;
+    if (cards <= 20) return 5;
+    if (cards <= 30) return 6;
+    if (cards <= 36) return 6;
+    if (cards <= 42) return 7;
+    if (cards <= 48) return 8;
+    return 9;
+  }
+
+  function modeLabel(level) {
+    if (level.mode === "free") return "FREE PLAY";
+    if (level.mode === "max") return `MAX ${level.maxMisses} MISS${level.maxMisses === 1 ? "" : "ES"}`;
+    return "NO MISSES";
+  }
+
+  function startTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+      seconds++;
+      timerEl.textContent = formatTime(seconds);
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+
+  function updateStats() {
+    movesEl.textContent = moves;
+    matchesEl.textContent = `${matchedCount} / ${totalPairs}`;
+    timerEl.textContent = formatTime(seconds);
+
+    if (currentLevel && currentLevel.mode !== "free") {
+      missesStat.classList.remove("hidden");
+      const max = currentLevel.maxMisses;
+      if (max === 0) {
+        missesEl.textContent = `${misses} / 0`;
+      } else {
+        missesEl.textContent = `${misses} / ${max}`;
+      }
+      missesStat.classList.remove("warning", "danger");
+      if (max > 0 && misses >= max - 1 && misses < max) {
+        missesStat.classList.add("warning");
+      } else if (misses >= max) {
+        missesStat.classList.add("danger");
+      }
+    } else {
+      missesStat.style.display = "none";
+    }
+  }
+
+  function createCard(symbol) {
+    const btn = document.createElement("button");
+    btn.className = "card";
+    btn.type = "button";
+    btn.dataset.symbol = symbol;
+    btn.setAttribute("aria-label", "Hidden card");
+
+    const inner = document.createElement("div");
+    inner.className = "card-inner";
+
+    const back = document.createElement("div");
+    back.className = "card-face card-back";
+
+    const front = document.createElement("div");
+    front.className = "card-face card-front";
+    front.textContent = symbol;
+
+    inner.append(back, front);
+    btn.append(inner);
+    btn.addEventListener("click", () => onCardClick(btn));
+    return btn;
+  }
+
+  function onCardClick(card) {
+    if (lockBoard) return;
+    if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+    if (flipped.length === 1 && flipped[0] === card) return;
+
+    if (!gameStarted) {
+      gameStarted = true;
+      startTimer();
+    }
+
+    card.classList.add("flipped");
+    card.setAttribute("aria-label", `Card showing ${card.dataset.symbol}`);
+    flipped.push(card);
+
+    if (flipped.length === 2) {
+      moves++;
+      updateStats();
+      checkMatch();
+    }
+  }
+
+  function checkMatch() {
+    const [a, b] = flipped;
+    const isMatch = a.dataset.symbol === b.dataset.symbol;
+
+    if (isMatch) {
+      a.classList.add("matched");
+      b.classList.add("matched");
+      a.disabled = true;
+      b.disabled = true;
+      matchedCount++;
+      updateStats();
+      flipped = [];
+
+      if (matchedCount === totalPairs) {
+        endWin();
+      }
+    } else {
+      misses++;
+      updateStats();
+
+      // Check lose conditions
+      if (currentLevel.mode === "none" || (currentLevel.mode === "max" && misses > currentLevel.maxMisses)) {
+        lockBoard = true;
+        setTimeout(() => endLose(), 600);
+        return;
+      }
+
+      lockBoard = true;
+      setTimeout(() => {
+        a.classList.remove("flipped");
+        b.classList.remove("flipped");
+        a.setAttribute("aria-label", "Hidden card");
+        b.setAttribute("aria-label", "Hidden card");
+        flipped = [];
+        lockBoard = false;
+      }, 700);
+    }
+  }
+
+  function endWin() {
+    stopTimer();
+    if (!completed.includes(currentLevel.id)) {
+      completed.push(currentLevel.id);
+      localStorage.setItem("mm-completed", JSON.stringify(completed));
+    }
+    const timeStr = formatTime(seconds);
+    let msg = `You found all ${totalPairs} pairs in ${moves} moves and ${timeStr}.`;
+    if (currentLevel.mode !== "free") {
+      msg += ` Misses: ${misses}.`;
+    }
+    winMessage.textContent = msg;
+    overlayWin.classList.remove("hidden");
+  }
+
+  function endLose() {
+    stopTimer();
+    const max = currentLevel.maxMisses;
+    if (currentLevel.mode === "none") {
+      loseMessage.textContent = `No misses allowed! You made ${misses} wrong match${misses === 1 ? "" : "es"}.`;
+    } else {
+      loseMessage.textContent = `You used ${misses} misses (limit was ${max}). Try again!`;
+    }
+    overlayLose.classList.remove("hidden");
+  }
+
+  function hideAllOverlays() {
+    overlayWin.classList.add("hidden");
+    overlayLose.classList.add("hidden");
+    overlayHelp.classList.add("hidden");
+    overlayExit.classList.add("hidden");
+  }
+
+  function showLevels() {
+    stopTimer();
+    hideAllOverlays();
+    screenGame.classList.add("hidden");
+    screenLevels.classList.remove("hidden");
+    renderLevelList();
+  }
+
+  function startLevel(index) {
+    currentLevelIndex = index;
+    currentLevel = LEVELS[index];
+    hideAllOverlays();
+    screenLevels.classList.add("hidden");
+    screenGame.classList.remove("hidden");
+
+    const pairs = currentLevel.cards / 2;
+    totalPairs = pairs;
+    const label = modeLabel(currentLevel);
+    levelTitle.textContent = `Level ${currentLevel.id}: ${currentLevel.cards} Cards – ${label}`;
+
+    // Show/hide misses stat
+    if (currentLevel.mode === "free") {
+      missesStat.style.display = "none";
+    } else {
+      missesStat.style.display = "";
+    }
+
+    restartBoard();
+  }
+
+  function restartBoard() {
+    stopTimer();
+    seconds = 0;
+    moves = 0;
+    misses = 0;
+    matchedCount = 0;
+    flipped = [];
+    lockBoard = false;
+    gameStarted = false;
+
+    const pairs = currentLevel.cards / 2;
+    totalPairs = pairs;
+    const pool = shuffle(SYMBOLS).slice(0, pairs);
+    const deck = shuffle([...pool, ...pool]);
+    const cols = colsFor(currentLevel.cards);
+
+    boardEl.innerHTML = "";
+    boardEl.className = `board cols-${cols}`;
+    deck.forEach((sym) => boardEl.appendChild(createCard(sym)));
+
+    updateStats();
+  }
+
+  function renderLevelList() {
+    levelList.innerHTML = "";
+    LEVELS.forEach((level, i) => {
+      const pairs = level.cards / 2;
+      const isDone = completed.includes(level.id);
+      const btn = document.createElement("button");
+      btn.className = "level-row" + (isDone ? " completed" : "");
+      btn.type = "button";
+
+      let badgeHtml = "";
+      if (level.difficulty) {
+        badgeHtml = `<span class="badge ${level.difficulty}">${DIFF_LABELS[level.difficulty]}</span>`;
+      }
+
+      btn.innerHTML = `
+        <span class="level-num">${level.id}</span>
+        <span class="level-info">
+          <span class="level-name">${level.cards} CARDS – ${modeLabel(level)}</span>
+          <span class="level-meta">${pairs} PAIRS ${badgeHtml}</span>
+        </span>
+        <span class="level-play">${isDone ? "✓" : "▶"}</span>
+      `;
+      btn.addEventListener("click", () => startLevel(i));
+      levelList.appendChild(btn);
+    });
+  }
+
+  function doExit() {
+    stopTimer();
+    hideAllOverlays();
+    window.close();
+    document.body.innerHTML = `
+      <div style="
+        min-height:100vh;display:flex;flex-direction:column;align-items:center;
+        justify-content:center;background:#0f172a;color:#f1f5f9;
+        font-family:Nunito,system-ui,sans-serif;text-align:center;padding:2rem;
+      ">
+        <h1 style="font-size:2rem;margin-bottom:0.5rem;">Thanks for playing!</h1>
+        <p style="color:#94a3b8;margin-bottom:1.5rem;">You can close this tab now.</p>
+        <button onclick="location.reload()" style="
+          font-family:inherit;font-weight:700;font-size:1rem;background:#38bdf8;
+          color:#0f172a;border:none;border-radius:8px;padding:0.6rem 1.5rem;cursor:pointer;
+        ">Play Again</button>
+      </div>
+    `;
+  }
+
+  // Events
+  document.getElementById("how-to-play").addEventListener("click", () => {
+    hideAllOverlays();
+    overlayHelp.classList.remove("hidden");
+  });
+  document.getElementById("how-to-play-game").addEventListener("click", () => {
+    hideAllOverlays();
+    overlayHelp.classList.remove("hidden");
+  });
+  document.getElementById("close-help").addEventListener("click", () => overlayHelp.classList.add("hidden"));
+
+  document.getElementById("exit-game").addEventListener("click", () => {
+    hideAllOverlays();
+    overlayExit.classList.remove("hidden");
+  });
+  document.getElementById("exit-from-game").addEventListener("click", () => {
+    hideAllOverlays();
+    overlayExit.classList.remove("hidden");
+  });
+  document.getElementById("confirm-exit").addEventListener("click", doExit);
+  document.getElementById("cancel-exit").addEventListener("click", () => overlayExit.classList.add("hidden"));
+
+  document.getElementById("back-to-levels").addEventListener("click", showLevels);
+  document.getElementById("back-levels-win").addEventListener("click", showLevels);
+  document.getElementById("back-levels-lose").addEventListener("click", showLevels);
+
+  document.getElementById("restart-level").addEventListener("click", () => {
+    hideAllOverlays();
+    restartBoard();
+  });
+  document.getElementById("play-again").addEventListener("click", () => {
+    hideAllOverlays();
+    restartBoard();
+  });
+  document.getElementById("retry-level").addEventListener("click", () => {
+    hideAllOverlays();
+    restartBoard();
+  });
+
+  document.getElementById("next-level").addEventListener("click", () => {
+    if (currentLevelIndex < LEVELS.length - 1) {
+      startLevel(currentLevelIndex + 1);
+    } else {
+      showLevels();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hideAllOverlays();
+  });
+
+  // Init
+  renderLevelList();
+})();
+
+</script>
+<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
+<style>
+  html,body{overflow-x:clip}
+  img,canvas,video{max-width:100%}
+  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+  .wingora-back:hover{background:#241a45;color:#ffc078}
+  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
+  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
+
+  /* Responsive fix (2026-12-23 audit): the floating back button must never
+     cover game controls. Inside the Wingora player the player bar already
+     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
+     bottom strip for it so every control stays reachable. */
+  html.wingora-embedded .wingora-back{display:none !important}
+  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
+</style>
+<a class="wingora-back" href="/" aria-label="Back to Wingora home">← Wingora</a>
+<script>
+(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+</script>
+</body>
+</html>

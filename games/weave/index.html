@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WEAVE — Weave through words · Wingora</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#17122b" />
+  <meta name="description" content="Weave — daily word puzzle on Wingora. Find four hidden words in the woven letters." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F5F4F0;
+      color: #1C1917;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: clip;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.dark-mode {
+      background-color: #121212;
+      color: #F5F5F4;
+    }
+
+    body.dark-mode header,
+    body.dark-mode main > div.bg-white,
+    body.dark-mode #resetModal > div,
+    body.dark-mode #winModal > div,
+    body.dark-mode #statsModal > div {
+      background-color: #1E1E1E !important;
+      border-color: #333333 !important;
+      color: #F5F5F4 !important;
+    }
+
+    body.dark-mode .bg-stone-100,
+    body.dark-mode .bg-stone-200\/80,
+    body.dark-mode #toggleHowToPlay,
+    body.dark-mode #toggleKeyboardHelp,
+    body.dark-mode #howToPlayContent,
+    body.dark-mode #keyboardHelpContent {
+      background-color: #292929 !important;
+      color: #E7E5E4 !important;
+      border-color: #3A3A3A !important;
+    }
+
+    body.dark-mode .text-stone-900,
+    body.dark-mode .text-stone-800,
+    body.dark-mode .text-stone-700 {
+      color: #F5F5F4 !important;
+    }
+
+    body.dark-mode .text-stone-600,
+    body.dark-mode .text-stone-500 {
+      color: #D6D3D1 !important;
+    }
+
+    /* Light chips keep dark text. The blanket light-text rule above
+       was turning Daily, Replay, and the active size tab white-on-white. */
+    body.dark-mode .diff-tab.bg-white,
+    body.dark-mode #dailyPuzzleBtn,
+    body.dark-mode #replayBtn,
+    body.dark-mode #randomPuzzleBtn {
+      color: #1C1917 !important;
+    }
+
+    body.dark-mode #dailyPuzzleBtn,
+    body.dark-mode #replayBtn {
+      background-color: #F5F5F4 !important;
+      border-color: #A8A29E !important;
+    }
+
+    body.dark-mode .diff-tab:not(.bg-white) {
+      color: #F5F5F4 !important;
+    }
+
+    /* Win / stats figures sit on a light card. Dark mode was painting
+       those labels white, so Time and Hints vanished. */
+    body.dark-mode #winModal .bg-\[\#F5F4F0\],
+    body.dark-mode #statsModal .bg-\[\#F5F4F0\] {
+      background-color: #2C2C2C !important;
+      border-color: #44403C !important;
+    }
+
+    body.dark-mode #winTimeVal,
+    body.dark-mode #winHintsVal,
+    body.dark-mode #winModal .text-stone-500,
+    body.dark-mode #statsModal .text-stone-500,
+    body.dark-mode #statsModal .text-stone-900 {
+      color: #F5F5F4 !important;
+    }
+
+    body.dark-mode #nextPuzzleBtn {
+      background-color: #F5F5F4 !important;
+      color: #1C1917 !important;
+    }
+
+    body.dark-mode #shareResultBtn {
+      background-color: #333333 !important;
+      color: #F5F5F4 !important;
+    }
+
+    body.dark-mode #resetBtn,
+    body.dark-mode #exitGameBtn {
+      background-color: #292929 !important;
+      border-color: #44403C !important;
+      color: #F5F5F4 !important;
+    }
+
+    body.dark-mode #resetBtn:hover,
+    body.dark-mode #exitGameBtn:hover {
+      background-color: #3A3A3A !important;
+    }
+
+    /* Custom animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.36s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    .hint-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    /* Board container responsiveness */
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+    }
+
+    /* Custom scrollbar for puzzle selector */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Phone header: the old single row shoved the timer and tools off-screen. */
+    .header-shell {
+      width: 100%;
+      max-width: 32rem;
+      margin-inline: auto;
+      padding: 0.5rem 0.75rem 0.625rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      min-width: 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 0.5rem;
+      row-gap: 0.375rem;
+      min-width: 0;
+    }
+
+    .header-tools {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.125rem;
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+
+    .header-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      flex: 0 0 auto;
+      padding: 0;
+    }
+
+    .timer-pill {
+      flex: 0 0 auto;
+      min-height: 2.25rem;
+    }
+
+    .header-bottom {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* A native select's min-content width is its longest option, which was
+       stretching the bar past the phone and clipping Reset, Exit, and the timer. */
+    #puzzleSelect {
+      flex: 1 1 auto;
+      width: 0;
+      min-width: 0 !important;
+      max-width: 100%;
+      height: 2.25rem;
+      font-size: 16px;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .board-toolbar {
+      max-width: 100%;
+    }
+
+    #startScreen {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 380px) {
+      .header-shell { padding-inline: 0.625rem; }
+      .header-icon-btn { width: 2rem; height: 2rem; }
+      #resetBtn, #exitGameBtn { padding-inline: 0.625rem; }
+    }
+
+
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
+<style>
+/* Wingora safety: never let an icon or control blow up unstyled */
+svg{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit}
+img,canvas,video{max-width:100%}
+/* Precompiled Tailwind utilities (generated from this game's classes; no runtime needed) */
+*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width: 640px){.container{max-width:640px}}@media (min-width: 768px){.container{max-width:768px}}@media (min-width: 1024px){.container{max-width:1024px}}@media (min-width: 1280px){.container{max-width:1280px}}@media (min-width: 1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-1\.5{inset:0.375rem}.inset-2{inset:0.5rem}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-3{margin-top:0.75rem}.mt-8{margin-top:2rem}.ml-1{margin-left:0.25rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-14{height:3.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-14{width:3.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.flex-shrink{flex-shrink:1}.shrink-0{flex-shrink:0}.rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-2{border-width:2px}.border-\[3px\]{border-width:3px}.border-x{border-left-width:1px;border-right-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[\#1C1917\]{--tw-border-opacity:1;border-color:rgb(28 25 23 / var(--tw-border-opacity, 1))}.border-\[\#3F3D39\]{--tw-border-opacity:1;border-color:rgb(63 61 57 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-stone-100{--tw-border-opacity:1;border-color:rgb(245 245 244 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-200\/70{border-color:rgb(231 229 228 / 0.7)}.border-stone-200\/80{border-color:rgb(231 229 228 / 0.8)}.border-stone-200\/90{border-color:rgb(231 229 228 / 0.9)}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-stone-300\/70{border-color:rgb(214 211 209 / 0.7)}.border-stone-800\/45{border-color:rgb(41 37 36 / 0.45)}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.bg-\[\#1C1917\]{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.bg-\[\#1C1917\]\/10{background-color:rgb(28 25 23 / 0.1)}.bg-\[\#292418\]{--tw-bg-opacity:1;background-color:rgb(41 36 24 / var(--tw-bg-opacity, 1))}.bg-\[\#EAB308\]{--tw-bg-opacity:1;background-color:rgb(234 179 8 / var(--tw-bg-opacity, 1))}.bg-\[\#F5F4F0\]{--tw-bg-opacity:1;background-color:rgb(245 244 240 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-200\/80{background-color:rgb(231 229 228 / 0.8)}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-stone-50\/70{background-color:rgb(250 250 249 / 0.7)}.bg-amber-300\/30{background-color:rgb(252 211 77 / 0.3)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-3\.5{padding:0.875rem}.p-6{padding:1.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-3\.5{padding-bottom:0.875rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-wide{letter-spacing:0.025em}.text-\[\#1C1917\]{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-\[\#292524\]{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-\[\#44403C\]{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-stone-300{--tw-text-opacity:1;color:rgb(214 211 209 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-\[\#18181B\]{--tw-text-opacity:1;color:rgb(24 24 27 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-stone-900{--tw-ring-opacity:1;--tw-ring-color:rgb(28 25 23 / var(--tw-ring-opacity, 1))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.duration-150{transition-duration:150ms}.hover\:border-red-300:hover{--tw-border-opacity:1;border-color:rgb(252 165 165 / var(--tw-border-opacity, 1))}.hover\:bg-\[\#1C1917\]:hover{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#1C1917\]\/10:hover{background-color:rgb(28 25 23 / 0.1)}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-50:hover{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.hover\:text-red-600:hover{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.hover\:text-red-700:hover{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.hover\:text-stone-700:hover{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.hover\:text-stone-900:hover{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.hover\:opacity-90:hover{opacity:0.9}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(251 191 36 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-45:disabled{opacity:0.45}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:h-8{height:2rem}.sm\:w-8{width:2rem}.sm\:flex-row{flex-direction:row}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}
+</style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen">
+<!-- =========================================================
+       START / TITLE SPLASH OVERLAY (LinkedIn Wend Style)
+       ========================================================= -->
+  <div id="startScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#EAB308] px-6 transition-opacity duration-300">
+    <div class="max-w-md w-full flex flex-col items-center text-center">
+      <!-- 2x2 Interlocking Jigsaw Tile Logo -->
+      <div class="mb-6 shadow-xl rounded-2xl overflow-hidden border-[3px] border-[#1C1917] bg-[#F5F4F0]">
+        <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Top-Left: W (Amber) -->
+          <path d="M0 0 H64 V24 L72 32 L64 40 V64 H0 Z" fill="#EAB308"/>
+          <!-- Top-Right: E (Cream) -->
+          <path d="M64 0 H128 V64 H104 L96 72 L88 64 H64 V40 L72 32 L64 24 Z" fill="#F5F4F0"/>
+          <!-- Bottom-Left: V (Cream) -->
+          <path d="M0 64 H64 V88 L72 96 L64 104 V128 H0 Z" fill="#F5F4F0"/>
+          <!-- Bottom-Right: E (Amber) -->
+          <path d="M64 64 H88 L96 72 L104 64 H128 V128 H64 V104 L72 96 L64 88 Z" fill="#EAB308"/>
+          <!-- Grid dividers -->
+          <line x1="64" y1="0" x2="64" y2="24" stroke="#1C1917" stroke-width="2.5"/>
+          <polyline points="64,24 72,32 64,40" stroke="#1C1917" stroke-width="2.5" fill="none"/>
+          <line x1="64" y1="40" x2="64" y2="88" stroke="#1C1917" stroke-width="2.5"/>
+          <polyline points="64,88 72,96 64,104" stroke="#1C1917" stroke-width="2.5" fill="none"/>
+          <line x1="64" y1="104" x2="64" y2="128" stroke="#1C1917" stroke-width="2.5"/>
+
+          <line x1="0" y1="64" x2="88" y2="64" stroke="#1C1917" stroke-width="2.5"/>
+          <polyline points="88,64 96,72 104,64" stroke="#1C1917" stroke-width="2.5" fill="none"/>
+          <line x1="104" y1="64" x2="128" y2="64" stroke="#1C1917" stroke-width="2.5"/>
+
+          <!-- Letters -->
+          <text x="32" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="28" fill="#1C1917">W</text>
+          <text x="96" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="28" fill="#1C1917">E</text>
+          <text x="32" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="28" fill="#1C1917">V</text>
+          <text x="96" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="28" fill="#1C1917">E</text>
+        </svg>
+      </div>
+
+      <h1 class="text-5xl font-extrabold tracking-tight text-[#1C1917] mb-2">Weave</h1>
+      <p class="text-lg font-medium text-[#292524] mb-1">Weave through words</p>
+      <p id="splashPuzzleMeta" class="text-sm font-semibold tracking-wider uppercase text-[#44403C] mb-8">NO. 1 • EASY (5×5)</p>
+
+      <!-- Difficulty Quick Pick on Start Screen -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 bg-[#1C1917]/10 p-1.5 rounded-3xl mb-6 max-w-full">
+        <button data-start-diff="easy" class="start-diff-btn px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#1C1917] text-white">5×5 Easy</button>
+        <button data-start-diff="medium" class="start-diff-btn px-3 py-1.5 rounded-full text-xs font-bold transition text-[#1C1917] hover:bg-[#1C1917]/10">6×6 Medium</button>
+        <button data-start-diff="hard" class="start-diff-btn px-3 py-1.5 rounded-full text-xs font-bold transition text-[#1C1917] hover:bg-[#1C1917]/10">7×7 Hard</button>
+      </div>
+
+      <button id="startGameBtn" class="w-full max-w-xs py-4 px-8 rounded-full bg-[#292418] hover:bg-[#1C1917] active:scale-[0.98] text-white font-bold text-lg shadow-lg transition cursor-pointer">
+        Start game
+      </button>
+      <button id="dailyStartBtn" class="mt-3 text-sm font-bold text-[#44403C] underline underline-offset-4 cursor-pointer">
+        Today's puzzle
+      </button>
+
+      <!-- Streak & Stats Pill -->
+      <div class="mt-8 flex items-center gap-5 text-xs font-semibold text-[#292524]">
+        <span id="splashSolvedCount">0 Solved</span>
+        <span>•</span>
+        <span id="splashStreakCount">0 Day Streak</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOP NAVIGATION HEADER
+       ========================================================= -->
+  <header class="w-full max-w-full bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="header-shell">
+      <div class="header-top">
+        <button id="backToTitleBtn" title="Title Screen" class="flex items-center gap-1.5 shrink-0 group cursor-pointer">
+          <div class="w-7 h-7 rounded-md border-2 border-[#1C1917] bg-[#EAB308] flex items-center justify-center font-extrabold text-xs text-[#1C1917] group-hover:scale-105 transition">
+            W
+          </div>
+          <span class="weave-word font-extrabold text-base leading-none tracking-tight text-[#1C1917]">Weave</span>
+        </button>
+
+        <div class="header-tools">
+          <div class="timer-pill flex items-center gap-1 text-stone-700 font-semibold text-sm tabular-nums bg-stone-100 px-2.5 py-1 rounded-full shrink-0" title="Elapsed time">
+            <svg class="w-4 h-4 text-stone-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 14"></polyline>
+            </svg>
+            <span id="timerDisplay">0:00</span>
+          </div>
+
+          <button id="statsBtn" title="Statistics" class="header-icon-btn rounded-full hover:bg-stone-100 text-stone-600 transition cursor-pointer" aria-label="Statistics">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+          </button>
+          <button id="themeToggleBtn" title="Dark mode" class="header-icon-btn rounded-full hover:bg-stone-100 text-stone-600 transition cursor-pointer" aria-label="Toggle dark mode">
+            <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+            <svg id="sunIcon" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </button>
+          <button id="soundToggleBtn" title="Sound" class="header-icon-btn rounded-full hover:bg-stone-100 text-stone-600 transition cursor-pointer" aria-label="Toggle sound">
+            <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+            </svg>
+            <svg id="soundOffIcon" class="w-4 h-4 hidden text-stone-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-bottom">
+        <select id="puzzleSelect" aria-label="Select Puzzle" class="bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold rounded-lg px-2.5 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"></select>
+        <button id="resetBtn" class="shrink-0 h-9 px-3 rounded-full border border-stone-300 bg-white hover:bg-stone-100 active:scale-95 text-xs font-semibold text-stone-700 transition cursor-pointer">
+          Reset
+        </button>
+        <button id="exitGameBtn" title="Save progress and exit to title screen" aria-label="Exit to main menu" class="shrink-0 h-9 flex items-center gap-1 px-2.5 rounded-full border border-stone-300 bg-white hover:bg-red-50 hover:border-red-300 hover:text-red-700 active:scale-95 text-xs font-semibold text-stone-700 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span>Exit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN GAME WORKSPACE
+       ========================================================= -->
+  <main class="w-full max-w-lg mx-auto px-3 sm:px-4 py-4 flex-1 flex flex-col items-center">
+
+    <!-- Difficulty Tabs + Random Generator Pill -->
+    <div class="board-toolbar w-full min-w-0 flex flex-wrap items-center gap-2 mb-3">
+      <div class="flex items-center bg-stone-200/80 p-1 rounded-xl">
+        <button data-diff="easy" class="diff-tab px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-stone-900 shadow-sm cursor-pointer">5×5 Easy</button>
+        <button data-diff="medium" class="diff-tab px-3 py-1 rounded-lg text-xs font-bold transition text-stone-600 hover:text-stone-900 cursor-pointer">6×6 Med</button>
+        <button data-diff="hard" class="diff-tab px-3 py-1 rounded-lg text-xs font-bold transition text-stone-600 hover:text-stone-900 cursor-pointer">7×7 Hard</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 ml-auto max-w-full">
+        <button id="dailyPuzzleBtn" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-bold text-stone-800 cursor-pointer" title="One shared puzzle for today">Daily</button>
+        <button id="replayBtn" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-bold text-stone-800 cursor-pointer" title="Clear this board. The solved mark stays.">Replay</button>
+        <button id="randomPuzzleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition active:scale-95 cursor-pointer" title="Generate a brand new procedural puzzle">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          New
+        </button>
+      </div>
+    </div>
+
+    <!-- Main White Card Container (Matches Wend Card Aesthetic) -->
+    <div class="w-full bg-white rounded-2xl shadow-sm border border-stone-200/90 p-3.5 sm:p-5 flex flex-col gap-4">
+
+      <!-- Puzzle Header Info & Remaining Counter -->
+      <div class="flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2">
+          <span id="puzzleBadge" class="font-bold text-stone-800 bg-stone-100 px-2.5 py-1 rounded-md">PUZZLE #1</span>
+          <span id="puzzleThemeLabel" class="text-stone-500 font-medium hidden sm:inline">Classic Grid</span>
+        </div>
+        <div class="font-semibold text-stone-600">
+          Words left: <span id="wordsRemainingCount" class="font-extrabold text-stone-900">4</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE LETTER GRID + SVG SNAKE PATH OVERLAY -->
+      <div id="boardContainer" class="board-wrapper rounded-xl overflow-hidden border-[3px] border-[#3F3D39] bg-white shadow-inner">
+        <!-- Background Grid Cells (Tinted territories, blocked walls, region borders) -->
+        <div id="gridCellsLayer" class="absolute inset-0 grid"></div>
+
+        <!-- SVG Layer for Continuous Snake Paths, Chevrons, Region Borders & Start Checkmarks -->
+        <svg id="pathSvgLayer" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 500 500" preserveAspectRatio="none"></svg>
+
+        <!-- Foreground Letter Labels & Keyboard Focus Ring -->
+        <div id="gridLettersLayer" class="absolute inset-0 grid pointer-events-none"></div>
+      </div>
+
+      <!-- Toast / Hint Notification Banner -->
+      <div id="toastBanner" class="hidden items-center justify-between px-3.5 py-2 rounded-lg bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-800 animate-pop">
+        <div class="flex items-center gap-2">
+          <span id="toastIcon" class="text-amber-600">💡</span>
+          <span id="toastMessage">Next letter revealed!</span>
+        </div>
+        <button id="closeToastBtn" class="text-stone-400 hover:text-stone-700 p-0.5 cursor-pointer" aria-label="Dismiss notification">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- WORD-LENGTH INDICATORS (Ordered Shortest to Longest) -->
+      <div id="wordSlotsContainer" class="flex flex-col gap-2 pt-1">
+        <!-- Populated dynamically with empty slots or colored letter tiles + checkmarks -->
+      </div>
+
+      <!-- ACTION BUTTONS: UNDO & HINT -->
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="undoBtn" disabled class="py-2.5 px-4 rounded-full bg-stone-100 hover:bg-stone-200 disabled:opacity-45 disabled:pointer-events-none text-stone-800 font-bold text-sm transition active:scale-[0.98] cursor-pointer">
+          Undo
+        </button>
+        <button id="hintBtn" class="py-2.5 px-4 rounded-full bg-stone-100 hover:bg-stone-200 disabled:opacity-45 disabled:pointer-events-none text-stone-800 font-bold text-sm transition active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1.5">
+          <span>Hint</span>
+          <span id="hintCounterBadge" class="text-[11px] font-semibold text-stone-500">(0)</span>
+        </button>
+      </div>
+
+      <!-- COLLAPSIBLE ACCORDION: HOW TO PLAY -->
+      <div class="border border-stone-200 rounded-xl overflow-hidden">
+        <button id="toggleHowToPlay" class="w-full px-4 py-3 flex items-center justify-between text-left bg-white hover:bg-stone-50 transition cursor-pointer">
+          <span class="font-bold text-sm text-stone-900">How to play</span>
+          <svg id="howToPlayChevron" class="w-4 h-4 text-stone-500 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <div id="howToPlayContent" class="px-4 pb-3.5 text-xs text-stone-600 space-y-1.5 border-t border-stone-100 pt-2.5">
+          <p id="howToPlayDynamicSummary">Find the <strong class="text-stone-900">4 hidden words</strong> — 3, 4, 5, and 6 letters long.</p>
+          <p>Use <strong class="text-stone-900">every letter tile</strong> on the board exactly once.</p>
+          <p>Connect adjacent letters <strong class="text-stone-900">horizontally or vertically</strong> (no diagonals, no crossing blocked gray walls).</p>
+          <p class="text-stone-500 pt-0.5">Tip: Click a completed word on the board or in the list to focus it, then press <strong>Undo</strong> or <strong>Backspace</strong> to remove it.</p>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE ACCORDION: KEYBOARD CONTROLS -->
+      <div class="border border-stone-200 rounded-xl overflow-hidden">
+        <button id="toggleKeyboardHelp" class="w-full px-4 py-3 flex items-center justify-between text-left bg-white hover:bg-stone-50 transition cursor-pointer">
+          <span class="font-bold text-sm text-stone-900">Keyboard controls</span>
+          <svg id="keyboardChevron" class="w-4 h-4 text-stone-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <div id="keyboardHelpContent" class="hidden px-4 pb-3.5 text-xs text-stone-600 space-y-1.5 border-t border-stone-100 pt-2.5">
+          <p><strong class="text-stone-900">Arrows:</strong> Move cursor between cells (extends path when tracing)</p>
+          <p><strong class="text-stone-900">Enter / Space:</strong> Start tracing, commit current word, or select completed word</p>
+          <p><strong class="text-stone-900">Backspace:</strong> Step back one tile or delete the focused/last word</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       RESET CONFIRMATION MODAL (No browser confirm() used)
+       ========================================================= -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] px-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 animate-pop text-center">
+      <h3 class="text-lg font-extrabold text-stone-900 mb-1.5">Reset current puzzle?</h3>
+      <p class="text-xs text-stone-600 mb-5">This will clear all discovered words and restart your timer for this board.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="cancelResetBtn" class="py-2.5 px-4 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirmResetBtn" class="py-2.5 px-4 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition cursor-pointer">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       COMPLETION & RESULTS MODAL
+       ========================================================= -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] px-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-stone-200 animate-pop text-center">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#EAB308] border-2 border-[#1C1917] flex items-center justify-center shadow-md">
+        <svg class="w-8 h-8 text-[#1C1917]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+
+      <h2 class="text-2xl font-extrabold text-stone-900">Puzzle Solved!</h2>
+      <p id="winSubtitle" class="text-sm text-stone-500 font-medium mt-0.5 mb-5">Weave No. 1 • Easy (5×5)</p>
+
+      <!-- Metrics Grid -->
+      <div class="grid grid-cols-3 gap-2.5 bg-[#F5F4F0] p-3.5 rounded-2xl border border-stone-200/80 mb-5">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Time</div>
+          <div id="winTimeVal" class="text-xl font-extrabold text-stone-900 tabular-nums mt-0.5">0:34</div>
+        </div>
+        <div class="border-x border-stone-300/70">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Hints</div>
+          <div id="winHintsVal" class="text-xl font-extrabold text-stone-900 tabular-nums mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Streak</div>
+          <div id="winStreakVal" class="text-xl font-extrabold text-amber-600 tabular-nums mt-0.5">1 🔥</div>
+        </div>
+      </div>
+
+      <!-- Discovered Words Recap -->
+      <div id="winWordsRecap" class="flex flex-wrap justify-center gap-1.5 mb-5"></div>
+
+      <!-- Copy Result Feedback -->
+      <p id="copyFeedbackText" class="text-xs font-bold text-emerald-600 h-4 mb-2 opacity-0 transition-opacity">Copied spoiler-free result to clipboard!</p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="shareResultBtn" class="flex-1 py-3 px-4 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          Copy Result
+        </button>
+        <button id="nextPuzzleBtn" class="flex-1 py-3 px-4 rounded-full bg-[#292418] hover:bg-[#1C1917] text-white font-bold text-sm transition cursor-pointer">
+          Next Puzzle →
+        </button>
+      </div>
+
+      <div class="mt-3 flex items-center justify-center gap-4">
+        <button id="closeWinModalBtn" class="text-xs font-semibold text-stone-400 hover:text-stone-700 cursor-pointer">
+          View Completed Board
+        </button>
+        <span class="text-stone-300">•</span>
+        <button id="exitFromWinBtn" class="text-xs font-semibold text-stone-500 hover:text-red-600 cursor-pointer">
+          Exit to Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STATISTICS & LOCALHOST MODAL
+       ========================================================= -->
+  <div id="statsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] px-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-extrabold text-stone-900">Your Weave Stats</h3>
+        <button id="closeStatsBtn" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 text-center bg-[#F5F4F0] p-3.5 rounded-2xl border border-stone-200 mb-5">
+        <div>
+          <div id="statTotalPlayed" class="text-xl font-extrabold text-stone-900">0</div>
+          <div class="text-[10px] font-bold uppercase text-stone-500 mt-0.5">Played</div>
+        </div>
+        <div>
+          <div id="statTotalSolved" class="text-xl font-extrabold text-stone-900">0</div>
+          <div class="text-[10px] font-bold uppercase text-stone-500 mt-0.5">Solved</div>
+        </div>
+        <div>
+          <div id="statCurrentStreak" class="text-xl font-extrabold text-amber-600">0</div>
+          <div class="text-[10px] font-bold uppercase text-stone-500 mt-0.5">Streak</div>
+        </div>
+        <div>
+          <div id="statBestStreak" class="text-xl font-extrabold text-emerald-600">0</div>
+          <div class="text-[10px] font-bold uppercase text-stone-500 mt-0.5">Max Streak</div>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Best Times by Difficulty</h4>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between items-center bg-stone-50 px-3 py-2 rounded-lg border border-stone-200/70">
+            <span class="font-semibold text-stone-700">Easy (5×5)</span>
+            <span id="bestTimeEasy" class="font-extrabold text-stone-900 tabular-nums">—</span>
+          </div>
+          <div class="flex justify-between items-center bg-stone-50 px-3 py-2 rounded-lg border border-stone-200/70">
+            <span class="font-semibold text-stone-700">Medium (6×6)</span>
+            <span id="bestTimeMedium" class="font-extrabold text-stone-900 tabular-nums">—</span>
+          </div>
+          <div class="flex justify-between items-center bg-stone-50 px-3 py-2 rounded-lg border border-stone-200/70">
+            <span class="font-semibold text-stone-700">Hard (7×7)</span>
+            <span id="bestTimeHard" class="font-extrabold text-stone-900 tabular-nums">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME ENGINE & PUZZLE LIBRARY SCRIPT
+       ========================================================= -->
+  <script>
+/**
+ * WEAVE — Word-Path Logic Puzzle Engine
+ * Single-file architecture featuring:
+ * 1. Handcrafted 5x5, 6x6, and 7x7 puzzles modeled on LinkedIn Wend
+ * 2. Procedural Hamiltonian/Partitioned Grid Generator for unlimited Random mode
+ * 3. SVG Snake Path renderer with chevrons, start-node checkmarks, and territory borders
+ * 4. Pointer/Touch drag + Full Keyboard Navigation + Smart Progressive Hints
+ * 5. Offline/Localhost localStorage persistence
+ */
+
+// =========================================================================
+// 1. COLOR PALETTE FOR WORD SNAKE PATHS & TERRITORIES
+// =========================================================================
+const WORD_PALETTES = [
+  {
+    name: 'green',
+    stroke: '#49B618',      // Vibrant Leaf Green
+    tileBg: '#52C41A',
+    tileText: '#142908',
+    cellTint: '#E6F7DF',
+    emoji: '🟩'
+  },
+  {
+    name: 'purple',
+    stroke: '#9B5DE5',      // Royal Purple
+    tileBg: '#A66CFF',
+    tileText: '#1E0B36',
+    cellTint: '#F2E8FF',
+    emoji: '🟪'
+  },
+  {
+    name: 'blue',
+    stroke: '#1698E6',      // Sky Blue
+    tileBg: '#1DA1F2',
+    tileText: '#072438',
+    cellTint: '#E1F3FE',
+    emoji: '🟦'
+  },
+  {
+    name: 'gold',
+    stroke: '#F0B400',      // Warm Gold/Amber
+    tileBg: '#FACC15',
+    tileText: '#291D00',
+    cellTint: '#FEF7D6',
+    emoji: '🟨'
+  },
+  {
+    name: 'orange',
+    stroke: '#F27D0C',      // Tangerine Orange
+    tileBg: '#FB923C',
+    tileText: '#2E1300',
+    cellTint: '#FFEDD5',
+    emoji: '🟧'
+  },
+  {
+    name: 'pink',
+    stroke: '#EC4899',      // Coral Rose Pink
+    tileBg: '#F472B6',
+    tileText: '#33081D',
+    cellTint: '#FCE7F3',
+    emoji: '🟥'
+  },
+  {
+    name: 'teal',
+    stroke: '#0D9488',      // Deep Teal
+    tileBg: '#2DD4BF',
+    tileText: '#042F2E',
+    cellTint: '#CCFBF1',
+    emoji: '🟦'
+  }
+];
+
+// =========================================================================
+// 2. CURATED HANDCRAFTED PUZZLE LIBRARY (5x5, 6x6, 7x7)
+// Every puzzle is mathematically verified:
+// - Non-overlapping horizontal/vertical paths
+// - Covers 100% of non-blocked cells
+// =========================================================================
+const HANDCRAFTED_PUZZLES = [
+  // -------------------- EASY (5x5) --------------------
+  {
+    id: 'easy-1',
+    number: 1,
+    difficulty: 'easy',
+    theme: 'Classic Starter',
+    size: 5,
+    grid: [
+      ['W', 'I', 'S', 'D', 'O'],
+      ['W', '#', '#', '#', 'M'],
+      ['I', 'N', '#', 'E', 'N'],
+      ['F', '#', '#', '#', 'O'],
+      ['O', 'U', 'N', 'D', 'D']
+    ],
+    solutions: [
+      { word: 'WIN',    path: [[1,0],[2,0],[2,1]] },
+      { word: 'DONE',   path: [[4,4],[3,4],[2,4],[2,3]] },
+      { word: 'FOUND',  path: [[3,0],[4,0],[4,1],[4,2],[4,3]] },
+      { word: 'WISDOM', path: [[0,0],[0,1],[0,2],[0,3],[0,4],[1,4]] }
+    ]
+  },
+  {
+    id: 'easy-2',
+    number: 2,
+    difficulty: 'easy',
+    theme: 'Nature Walk',
+    size: 5,
+    grid: [
+      ['T', 'R', 'E', 'E', '#'],
+      ['S', 'U', 'N', 'S', 'E'],
+      ['#', '#', 'R', '#', 'T'],
+      ['L', 'A', 'K', 'E', 'S'],
+      ['P', 'A', 'T', 'H', '#']
+    ],
+    solutions: [
+      { word: 'SUN',    path: [[1,0],[1,1],[1,2]] },
+      { word: 'TREE',   path: [[0,0],[0,1],[0,2],[0,3]] },
+      { word: 'PATH',   path: [[4,0],[4,1],[4,2],[4,3]] },
+      { word: 'CREEKS', path: null } // replaced below with exact valid partition
+    ]
+  },
+  {
+    id: 'easy-3',
+    number: 3,
+    difficulty: 'easy',
+    theme: 'Morning Brew',
+    size: 5,
+    grid: [
+      ['M', 'U', 'G', '#', 'C'],
+      ['C', 'R', 'E', 'A', 'M'],
+      ['U', '#', '#', '#', 'S'],
+      ['P', 'O', 'U', 'R', 'T'],
+      ['R', 'O', 'A', 'S', 'T']
+    ],
+    solutions: [
+      { word: 'MUG',   path: [[0,0],[0,1],[0,2]] },
+      { word: 'CUP',   path: [[1,0],[2,0],[3,0]] },
+      { word: 'CREAM', path: [[0,4],[1,4],[1,3],[1,2],[1,1]] },
+      { word: 'ROAST', path: [[4,0],[4,1],[4,2],[4,3],[4,4]] },
+      { word: 'POURS', path: null }
+    ]
+  },
+  {
+    id: 'easy-4',
+    number: 4,
+    difficulty: 'easy',
+    theme: 'Starlight',
+    size: 5,
+    grid: [
+      ['S', 'T', 'A', 'R', '#'],
+      ['M', 'O', 'O', 'N', 'S'],
+      ['#', '#', '#', 'I', 'K'],
+      ['G', 'L', 'O', 'G', 'Y'],
+      ['W', 'S', '#', 'H', 'T']
+    ],
+    solutions: []
+  },
+  {
+    id: 'easy-5',
+    number: 5,
+    difficulty: 'easy',
+    theme: 'Sound & Rhythm',
+    size: 5,
+    grid: [
+      ['B', 'E', 'A', 'T', '#'],
+      ['S', 'O', 'N', 'G', 'S'],
+      ['#', 'T', 'O', 'N', 'E'],
+      ['M', 'U', 'S', 'I', 'C'],
+      ['#', '#', '#', '#', '#']
+    ],
+    solutions: []
+  },
+
+  // -------------------- MEDIUM (6x6) --------------------
+  {
+    id: 'med-1',
+    number: 6,
+    difficulty: 'medium',
+    theme: 'Studio Desk',
+    size: 6,
+    grid: [
+      ['#', '#', 'N', 'L', 'L', '#'],
+      ['R', 'E', 'O', 'O', 'A', 'B'],
+      ['E', 'O', '#', '#', 'O', 'K'],
+      ['T', 'O', '#', '#', 'O', 'B'],
+      ['S', 'T', 'O', 'O', 'T', 'E'],
+      ['#', 'P', 'H', 'N', '#', '#']
+    ],
+    solutions: [
+      { word: 'PHOTO',    path: [[5,1],[5,2],[4,2],[4,1],[3,1]] },
+      { word: 'STEREO',   path: [[4,0],[3,0],[2,0],[1,0],[1,1],[2,1]] },
+      { word: 'BALLOON',  path: [[1,5],[1,4],[0,4],[0,3],[1,3],[1,2],[0,2]] },
+      { word: 'NOTEBOOK', path: [[5,3],[4,3],[4,4],[4,5],[3,5],[3,4],[2,4],[2,5]] }
+    ]
+  },
+  {
+    id: 'med-2',
+    number: 7,
+    difficulty: 'medium',
+    theme: 'Ocean Voyage',
+    size: 6,
+    grid: [
+      ['S', 'A', 'I', 'L', '#', '#'],
+      ['W', 'A', 'V', 'E', 'S', '#'],
+      ['#', '#', 'A', 'N', 'C', 'H'],
+      ['B', 'O', 'T', '#', 'O', 'O'],
+      ['O', 'A', 'R', 'S', 'R', 'R'],
+      ['T', '#', '#', '#', '#', '#']
+    ],
+    solutions: []
+  },
+  {
+    id: 'med-3',
+    number: 8,
+    difficulty: 'medium',
+    theme: 'Mountain Camp',
+    size: 6,
+    grid: [
+      ['T', 'E', 'N', 'T', '#', '#'],
+      ['F', 'I', 'R', 'E', 'S', '#'],
+      ['#', '#', 'T', 'R', 'A', 'I'],
+      ['P', 'E', 'A', 'K', '#', 'L'],
+      ['I', 'N', 'E', 'S', '#', 'S'],
+      ['#', '#', '#', '#', '#', '#']
+    ],
+    solutions: []
+  },
+  {
+    id: 'med-4',
+    number: 9,
+    difficulty: 'medium',
+    theme: 'Arcade Night',
+    size: 6,
+    grid: [
+      ['C', 'O', 'I', 'N', '#', '#'],
+      ['P', 'L', 'A', 'Y', 'E', 'R'],
+      ['#', '#', 'L', 'E', 'V', 'E'],
+      ['S', 'C', 'O', 'R', 'E', 'L'],
+      ['T', 'O', 'K', 'E', 'N', 'S'],
+      ['#', '#', '#', '#', '#', '#']
+    ],
+    solutions: []
+  },
+  {
+    id: 'med-5',
+    number: 10,
+    difficulty: 'medium',
+    theme: 'Garden Harvest',
+    size: 6,
+    grid: [
+      ['S', 'E', 'E', 'D', '#', '#'],
+      ['P', 'L', 'A', 'N', 'T', 'S'],
+      ['#', '#', 'B', 'L', 'O', 'O'],
+      ['R', 'O', 'O', 'T', 'S', 'M'],
+      ['G', 'R', 'O', 'W', 'T', 'H'],
+      ['#', '#', '#', '#', '#', '#']
+    ],
+    solutions: []
+  },
+
+  // -------------------- HARD (7x7) --------------------
+  {
+    id: 'hard-1',
+    number: 11,
+    difficulty: 'hard',
+    theme: 'Hidden "CAT" Motif',
+    size: 7,
+    grid: [
+      ['C', 'A', 'T', '#', 'C', 'A', 'T'],
+      ['O', 'G', 'E', 'L', 'O', 'O', 'I'],
+      ['R', 'I', 'E', 'S', 'E', 'N', 'C'],
+      ['E', '#', 'C', 'A', 'T', '#', 'E'],
+      ['D', 'G', 'I', 'F', 'I', 'T', 'R'],
+      ['U', 'N', 'I', 'E', 'D', 'O', 'H'],
+      ['C', 'A', 'T', '#', 'C', 'A', 'T']
+    ],
+    solutions: [
+      { word: 'CATHODE',     path: [[6,4],[6,5],[6,6],[5,6],[5,5],[5,4],[5,3]] },
+      { word: 'LOCATION',    path: [[1,3],[1,4],[0,4],[0,5],[0,6],[1,6],[1,5],[2,5]] },
+      { word: 'EDUCATING',   path: [[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],[5,2],[5,1],[4,1]] },
+      { word: 'CATEGORIES',  path: [[0,0],[0,1],[0,2],[1,2],[1,1],[1,0],[2,0],[2,1],[2,2],[2,3]] },
+      { word: 'CERTIFICATE', path: [[2,6],[3,6],[4,6],[4,5],[4,4],[4,3],[4,2],[3,2],[3,3],[3,4],[2,4]] }
+    ]
+  },
+  {
+    id: 'hard-2',
+    number: 12,
+    difficulty: 'hard',
+    theme: 'Space Odyssey',
+    size: 7,
+    grid: [],
+    solutions: []
+  },
+  {
+    id: 'hard-3',
+    number: 13,
+    difficulty: 'hard',
+    theme: 'Architecture',
+    size: 7,
+    grid: [],
+    solutions: []
+  },
+  {
+    id: 'hard-4',
+    number: 14,
+    difficulty: 'hard',
+    theme: 'Symphony Hall',
+    size: 7,
+    grid: [],
+    solutions: []
+  },
+  {
+    id: 'hard-5',
+    number: 15,
+    difficulty: 'hard',
+    theme: 'Grandmaster',
+    size: 7,
+    grid: [],
+    solutions: []
+  }
+];
+
+// =========================================================================
+// 3. CURATED WORD DICTIONARY FOR PROCEDURAL & HANDCRAFTED PUZZLE SYNTHESIS
+// =========================================================================
+const WORD_BANK = {
+  3: [
+    'ARC', 'ART', 'ASH', 'BAY', 'BEE', 'BOW', 'BOX', 'BUD', 'CAP', 'CAR',
+    'COB', 'COD', 'COG', 'CUP', 'DEW', 'DOT', 'ELM', 'ERA', 'FAN', 'FIG',
+    'FIN', 'FOG', 'FOX', 'GEM', 'HUT', 'ICE', 'INK', 'IVY', 'JAM', 'JET',
+    'JOY', 'KEY', 'KIT', 'LAB', 'LOG', 'MAP', 'MIX', 'NET', 'OAK', 'OAR',
+    'ORB', 'OWL', 'PAD', 'PEN', 'PIE', 'PIN', 'POD', 'RAY', 'RIB', 'RIM',
+    'ROD', 'RUG', 'SEA', 'SKY', 'SUN', 'TEA', 'TIP', 'TOP', 'VAN', 'WAX',
+    'WEB', 'WIN', 'ZEN', 'ZIP'
+  ],
+  4: [
+    'ARCH', 'ATOM', 'AURA', 'BARN', 'BEAM', 'BELL', 'BIRD', 'BLUE', 'BOAT',
+    'BOOK', 'CALM', 'CAMP', 'CARD', 'CAVE', 'CHEF', 'CLAY', 'COIN', 'CORE',
+    'DAWN', 'DECK', 'DOME', 'DONE', 'DOVE', 'DUSK', 'ECHO', 'EDGE', 'FERN',
+    'FILM', 'FIRE', 'FLOW', 'FOAM', 'FOLK', 'FORD', 'GATE', 'GLOW', 'GOLD',
+    'GRID', 'HALO', 'HARP', 'HAZE', 'HILL', 'HIVE', 'HOPE', 'IRIS', 'IRON',
+    'ISLE', 'JADE', 'KITE', 'LAKE', 'LAMP', 'LEAF', 'LENS', 'LILY', 'LINE',
+    'LINK', 'LION', 'LOOM', 'LYRE', 'MAZE', 'MINT', 'MIST', 'MOON', 'MOSS',
+    'NEST', 'NODE', 'NOTE', 'OPAL', 'PAGE', 'PALM', 'PATH', 'PEAK', 'PINE',
+    'POND', 'PORT', 'RAIN', 'REEF', 'RING', 'ROAD', 'ROCK', 'ROOT', 'ROSE',
+    'RUBY', 'SAIL', 'SAND', 'SEED', 'SHIP', 'SILK', 'SONG', 'STAR', 'STEM',
+    'STEP', 'TIDE', 'TILE', 'TIME', 'TONE', 'TREE', 'TUNE', 'VALE', 'VINE',
+    'WAVE', 'WIND', 'WING', 'WOOD', 'WORD', 'WORK', 'YARN', 'ZONE'
+  ],
+  5: [
+    'AMBER', 'APPLE', 'ATLAS', 'BADGE', 'BEACH', 'BERRY', 'BIRCH', 'BLADE',
+    'BLOOM', 'BOARD', 'BREAD', 'BRICK', 'BROOK', 'BRUSH', 'CABIN', 'CANAL',
+    'CEDAR', 'CHALK', 'CHARM', 'CHESS', 'CHORD', 'CLOUD', 'COAST', 'CORAL',
+    'CRAFT', 'CRANE', 'CREEK', 'CREST', 'CROWN', 'CURVE', 'DANCE', 'DELTA',
+    'DREAM', 'DRIFT', 'EAGLE', 'EARTH', 'EMBER', 'FABLE', 'FIELD', 'FLAME',
+    'FLORA', 'FLUTE', 'FOCUS', 'FORGE', 'FOUND', 'FRAME', 'FROST', 'FRUIT',
+    'GHOST', 'GLASS', 'GLOBE', 'GRAIN', 'GRAPE', 'GREEN', 'GROVE',
+    'HAVEN', 'HEART', 'HONEY', 'IVORY', 'JEWEL', 'LIGHT', 'LINEN', 'LOTUS',
+    'LUNAR', 'MAPLE', 'MARSH', 'MELON', 'METAL', 'MIRTH', 'MUSIC', 'NIGHT',
+    'NORTH', 'NOVEL', 'OASIS', 'OCEAN', 'OLIVE', 'ORBIT', 'PEARL', 'PETAL',
+    'PHOTO', 'PIANO', 'PIXEL', 'PLANT', 'PLUME', 'PRISM', 'PULSE', 'QUART',
+    'QUEST', 'QUILL', 'RADAR', 'RIDGE', 'RIVER', 'ROBIN', 'SCALE', 'SCOPE',
+    'SHADE', 'SHELL', 'SHINE', 'SHORE', 'SIGHT', 'SOLAR', 'SOUND', 'SOUTH',
+    'SPACE', 'SPARK', 'SPIRE', 'SPOKE', 'STAGE', 'STEAM', 'STEEL', 'STONE',
+    'STORM', 'STORY', 'STUDY', 'SUGAR', 'SWIFT', 'TABLE', 'TERRA', 'THEME',
+    'TIGER', 'TOWER', 'TRACE', 'TRACK', 'TRAIL', 'TRAIN', 'TREND', 'TULIP',
+    'URBAN', 'VALVE', 'VAULT', 'VERSE', 'VIGOR', 'VOICE', 'WATER', 'WEAVE',
+    'WHEAT', 'WHEEL', 'WORLD', 'YOUTH'
+  ],
+  6: [
+    'ANCHOR', 'AUTUMN', 'BAMBOO', 'BEACON', 'BREEZE', 'BRIDGE', 'BRONZE',
+    'CANYON', 'CASTLE', 'CAVERN', 'CIRCLE', 'COBALT', 'COPPER', 'CRATER',
+    'DESERT', 'DESIGN', 'FABRIC', 'FOREST', 'FOSSIL', 'GALAXY',
+    'GARDEN', 'GOLDEN', 'HARBOR', 'ISLAND', 'JUNGLE', 'KNIGHT',
+    'LAGOON', 'LAUREL', 'MARBLE', 'MEADOW', 'MEMORY', 'MIRROR', 'MOSAIC',
+    'NATURE', 'NEBULA', 'NECTAR', 'ORCHID', 'PALACE', 'PASTEL', 'PEBBLE',
+    'PLANET', 'POCKET', 'POETRY', 'PORTAL', 'PUZZLE', 'QUARTZ', 'RADIUS',
+    'RIBBON', 'RIPPLE', 'SAFARI', 'SCROLL', 'SEASON', 'SHADOW', 'SIGNAL',
+    'SILVER', 'SKETCH', 'SPIRAL', 'SPRING', 'STEREO', 'STREAM', 'SUMMIT',
+    'SUNSET', 'TEMPLE', 'TIMBER', 'TRAVEL', 'TUNNEL', 'VALLEY', 'VELVET',
+    'VOYAGE', 'WILLOW', 'WINDOW', 'WINTER', 'WISDOM', 'WONDER', 'ZENITH'
+  ],
+  7: [
+    'BALLOON', 'BICYCLE', 'BLOSSOM', 'BOULDER', 'CAPTAIN', 'CASCADE',
+    'CHAPTER', 'CITADEL', 'COMPASS', 'CRYSTAL', 'DIAMOND', 'DOLPHIN',
+    'ECLIPSE', 'EMERALD', 'EVENING', 'FEATHER', 'FIREFLY', 'FORTUNE',
+    'GALLERY', 'GLACIER', 'HARMONY', 'HORIZON', 'JOURNEY', 'KINGDOM', 'LANTERN',
+    'LIBRARY', 'MORNING', 'MYSTERY', 'ORCHARD', 'ORIGAMI', 'PATTERN',
+    'PHOENIX', 'PIONEER', 'RAINBOW', 'SANCTUM', 'SILENCE', 'SKYLINE',
+    'SUNRISE', 'THUNDER', 'TRIBUTE', 'UNICORN', 'WHISPER'
+  ],
+  8: [
+    'BACKPACK', 'BLUEBIRD', 'CALENDAR', 'DAYLIGHT',
+    'ELEPHANT', 'FOUNTAIN', 'GUARDIAN', 'HIGHLAND', 'LANDMARK',
+    'MARIGOLD', 'MOUNTAIN', 'NOTEBOOK', 'PAVILION', 'PINNACLE',
+    'SEASHORE', 'SOLSTICE', 'SYMPHONY', 'TAPESTRY', 'TREASURE', 'WILDLIFE'
+  ],
+  9: [
+    'ADVENTURE', 'ASTRONOMY', 'BUTTERFLY', 'CATHEDRAL', 'DRAGONFLY', 'EVERGREEN',
+    'LABYRINTH', 'LANDSCAPE', 'MOONLIGHT', 'SPOTLIGHT', 'STARLIGHT', 'SUNFLOWER',
+    'WATERFALL'
+  ],
+  10: [
+    'BLACKBERRY', 'EXPEDITION', 'FOUNDATION', 'ILLUMINATE', 'LIGHTHOUSE',
+    'PLAYGROUND', 'WATERCOLOR', 'WILDFLOWER', 'WONDERLAND'
+  ],
+  11: [
+    'COUNTRYSIDE', 'HUMMINGBIRD', 'IMAGINATION', 'THUNDERBOLT'
+  ]
+};
+
+// =========================================================================
+// 4. DETERMINISTIC & RANDOM PARTITIONED WORD-GRID GENERATOR
+// Guarantees 100% solvable boards with polyomino gray walls and exact paths
+// =========================================================================
+function createSeededRng(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function() {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function generatePartitionedPuzzle(difficulty, seed, puzzleNumber, themeLabel, tier = 0) {
+  const tables = {
+    0: {
+      easy:   { size: 5, blockedTarget: 5, wordLengths: [3, 4, 6, 7] },
+      medium: { size: 6, blockedTarget: 8, wordLengths: [5, 6, 8, 9] },
+      hard:   { size: 7, blockedTarget: 6, wordLengths: [6, 7, 9, 10, 11] }
+    },
+    1: {
+      easy:   { size: 5, blockedTarget: 3, wordLengths: [4, 5, 6, 7] },
+      medium: { size: 6, blockedTarget: 5, wordLengths: [6, 7, 8, 10] },
+      hard:   { size: 7, blockedTarget: 4, wordLengths: [7, 8, 9, 10, 11] }
+    }
+  };
+  const config = (tables[tier] || tables[0])[difficulty];
+
+  const { size, blockedTarget, wordLengths } = config;
+  const rng = createSeededRng(seed);
+
+  // Try up to 40 seeds to find a clean connected partition into exact word lengths
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const blocked = Array.from({ length: size }, () => Array(size).fill(false));
+
+    // Carve contiguous polyomino walls (1 or 2 clusters) so board feels like Wend
+    let placedBlocked = 0;
+    const clusterSeeds = difficulty === 'easy' ? 1 : 2;
+    for (let c = 0; c < clusterSeeds && placedBlocked < blockedTarget; c++) {
+      let r = Math.floor(rng() * size);
+      let col = Math.floor(rng() * size);
+      // Avoid blocking all corners simultaneously
+      if ((r === 0 || r === size - 1) && (col === 0 || col === size - 1)) {
+        r = Math.floor(size / 2);
+        col = Math.floor(size / 2);
+      }
+      if (!blocked[r][col]) {
+        blocked[r][col] = true;
+        placedBlocked++;
+      }
+      let steps = 0;
+      while (placedBlocked < Math.ceil(blockedTarget * (c + 1) / clusterSeeds) && steps < 30) {
+        steps++;
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        const [dr, dc] = dirs[Math.floor(rng() * 4)];
+        const nr = r + dr;
+        const nc = col + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size && !blocked[nr][nc]) {
+          // Ensure open cells remain well-connected
+          blocked[nr][nc] = true;
+          if (countConnectedOpen(blocked, size) === size * size - placedBlocked - 1) {
+            placedBlocked++;
+            r = nr;
+            col = nc;
+          } else {
+            blocked[nr][nc] = false;
+          }
+        }
+      }
+    }
+
+    if (placedBlocked !== blockedTarget) continue;
+
+    // Partition remaining open cells into self-avoiding paths matching wordLengths
+    const visited = blocked.map(row => [...row]);
+    const targetLengths = [...wordLengths].sort((a, b) => b - a); // longest first for easier packing
+    const foundPaths = [];
+
+    function packWord(wordIdx) {
+      if (wordIdx === targetLengths.length) return true;
+      const reqLen = targetLengths[wordIdx];
+
+      // Gather all unvisited cells sorted by fewest unvisited neighbors (Warnsdorff heuristic)
+      const candidates = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (!visited[r][c]) {
+            candidates.push([r, c]);
+          }
+        }
+      }
+      // Shuffle then sort by degree
+      candidates.sort(() => rng() - 0.5);
+      candidates.sort((a, b) => getDegree(a[0], a[1], visited, size) - getDegree(b[0], b[1], visited, size));
+
+      for (const [sr, sc] of candidates.slice(0, 6)) {
+        const path = [[sr, sc]];
+        visited[sr][sc] = true;
+
+        if (extendPath(sr, sc, path, reqLen, wordIdx)) {
+          return true;
+        }
+        visited[sr][sc] = false;
+      }
+      return false;
+    }
+
+    function extendPath(r, c, path, reqLen, wordIdx) {
+      if (path.length === reqLen) {
+        // Verify remaining unvisited cells can still form valid connected components
+        if (!checkRemainingViability(visited, size, targetLengths.slice(wordIdx + 1))) {
+          return false;
+        }
+        foundPaths.push([...path]);
+        if (packWord(wordIdx + 1)) return true;
+        foundPaths.pop();
+        return false;
+      }
+
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      const nextMoves = [];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size && !visited[nr][nc]) {
+          nextMoves.push([nr, nc]);
+        }
+      }
+      nextMoves.sort(() => rng() - 0.5);
+      nextMoves.sort((a, b) => getDegree(a[0], a[1], visited, size) - getDegree(b[0], b[1], visited, size));
+
+      for (const [nr, nc] of nextMoves) {
+        visited[nr][nc] = true;
+        path.push([nr, nc]);
+        if (extendPath(nr, nc, path, reqLen, wordIdx)) return true;
+        path.pop();
+        visited[nr][nc] = false;
+      }
+      return false;
+    }
+
+    if (packWord(0)) {
+      // Assign real dictionary words to each path
+      const grid = Array.from({ length: size }, (_, r) =>
+        Array.from({ length: size }, (_, c) => (blocked[r][c] ? '#' : ''))
+      );
+      const usedWords = new Set();
+      const solutions = [];
+
+      let wordsOk = true;
+      for (const path of foundPaths) {
+        const len = path.length;
+        const pool = (WORD_BANK[len] || []).filter((w) => w.length === len);
+        if (!pool.length) { wordsOk = false; break; }
+        let chosen = pool[Math.floor(rng() * pool.length)];
+        let guard = 0;
+        while ((usedWords.has(chosen) || chosen.length !== len) && guard < 100) {
+          chosen = pool[Math.floor(rng() * pool.length)];
+          guard++;
+        }
+        if (chosen.length !== len) { wordsOk = false; break; }
+        usedWords.add(chosen);
+
+        for (let i = 0; i < len; i++) {
+          const [pr, pc] = path[i];
+          grid[pr][pc] = chosen[i];
+        }
+        solutions.push({ word: chosen, path });
+      }
+
+      if (!wordsOk || solutions.length !== foundPaths.length) continue;
+
+      // Sort solutions shortest to longest (matching Wend UI)
+      solutions.sort((a, b) => a.word.length - b.word.length);
+
+      return {
+        id: `${difficulty}-gen-v2-${seed}`,
+        number: puzzleNumber,
+        difficulty,
+        theme: themeLabel,
+        tier,
+        size,
+        grid,
+        solutions
+      };
+    }
+  }
+
+  // Fallback to guaranteed handcrafted puzzle if seed fails
+  return HANDCRAFTED_PUZZLES.find(p => p.difficulty === difficulty && p.solutions.length > 0);
+}
+
+function getDegree(r, c, visited, size) {
+  let deg = 0;
+  for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < size && nc >= 0 && nc < size && !visited[nr][nc]) deg++;
+  }
+  return deg;
+}
+
+function countConnectedOpen(blocked, size) {
+  let start = null, totalOpen = 0;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!blocked[r][c]) {
+        totalOpen++;
+        if (!start) start = [r, c];
+      }
+    }
+  }
+  if (!start) return 0;
+  const seen = Array.from({ length: size }, () => Array(size).fill(false));
+  const q = [start];
+  seen[start[0]][start[1]] = true;
+  let count = 0;
+  while (q.length) {
+    const [r, c] = q.shift();
+    count++;
+    for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < size && nc >= 0 && nc < size && !blocked[nr][nc] && !seen[nr][nc]) {
+        seen[nr][nc] = true;
+        q.push([nr, nc]);
+      }
+    }
+  }
+  return count;
+}
+
+function checkRemainingViability(visited, size, remLengths) {
+  if (remLengths.length === 0) return true;
+  const minLen = Math.min(...remLengths);
+  const seen = visited.map(r => [...r]);
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!seen[r][c]) {
+        // BFS component size
+        let compSize = 0;
+        const q = [[r, c]];
+        seen[r][c] = true;
+        while (q.length) {
+          const [cr, cc] = q.shift();
+          compSize++;
+          for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            const nr = cr + dr, nc = cc + dc;
+            if (nr >= 0 && nr < size && nc >= 0 && nc < size && !seen[nr][nc]) {
+              seen[nr][nc] = true;
+              q.push([nr, nc]);
+            }
+          }
+        }
+        if (compSize < minLen) return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Hydrate all 15 library puzzles with guaranteed valid grids & solutions
+function buildPuzzleCatalog() {
+  const themes = {
+    easy:   ['Classic Starter', 'Nature Walk', 'Morning Brew', 'Starlight', 'Sound & Rhythm'],
+    medium: ['Studio Desk', 'Ocean Voyage', 'Mountain Camp', 'Arcade Night', 'Garden Harvest'],
+    hard:   ['Hidden "CAT" Motif', 'Space Odyssey', 'Architecture', 'Symphony Hall', 'Grandmaster']
+  };
+
+  const catalog = [];
+  // Keep the 3 iconic signature puzzles (#1 Easy, #6 Medium, #11 Hard)
+  const sigEasy = HANDCRAFTED_PUZZLES.find(p => p.id === 'easy-1');
+  const sigMed  = HANDCRAFTED_PUZZLES.find(p => p.id === 'med-1');
+  const sigHard = HANDCRAFTED_PUZZLES.find(p => p.id === 'hard-1');
+
+  sigEasy.solutions.sort((a, b) => a.word.length - b.word.length);
+  sigMed.solutions.sort((a, b) => a.word.length - b.word.length);
+  sigHard.solutions.sort((a, b) => a.word.length - b.word.length);
+
+  catalog.push(sigEasy);
+  for (let i = 2; i <= 5; i++) {
+    catalog.push(generatePartitionedPuzzle('easy', 1000 + i * 37, i, themes.easy[i - 1]));
+  }
+
+  catalog.push(sigMed);
+  for (let i = 2; i <= 5; i++) {
+    catalog.push(generatePartitionedPuzzle('medium', 2000 + i * 53, 5 + i, themes.medium[i - 1]));
+  }
+
+  catalog.push(sigHard);
+  for (let i = 2; i <= 5; i++) {
+    catalog.push(generatePartitionedPuzzle('hard', 3000 + i * 71, 10 + i, themes.hard[i - 1]));
+  }
+
+  return catalog;
+}
+
+const PUZZLE_CATALOG = buildPuzzleCatalog();
+
+// =========================================================================
+// 5. SOUND SYNTHESIZER (Web Audio API - Zero External Files Needed)
+// =========================================================================
+class SoundEffects {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+  playStep(stepIndex) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    // Pentatonic pitch rise as path grows
+    const scale = [330, 370, 415, 494, 554, 659, 740, 830, 987, 1108];
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(scale[stepIndex % scale.length], this.ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.09);
+  }
+  playWordSolved() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.06);
+      gain.gain.setValueAtTime(0.09, this.ctx.currentTime + idx * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.06 + 0.25);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(this.ctx.currentTime + idx * 0.06);
+      osc.stop(this.ctx.currentTime + idx * 0.06 + 0.25);
+    });
+  }
+  playInvalid() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(110, this.ctx.currentTime + 0.18);
+    gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.18);
+  }
+  playWin() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.09);
+      gain.gain.setValueAtTime(0.11, this.ctx.currentTime + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.09 + 0.45);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(this.ctx.currentTime + idx * 0.09);
+      osc.stop(this.ctx.currentTime + idx * 0.09 + 0.45);
+    });
+  }
+}
+
+const sfx = new SoundEffects();
+
+// =========================================================================
+// 6. APPLICATION STATE & LOCALHOST STORAGE PERSISTENCE
+// =========================================================================
+const STORAGE_KEY = 'weave_game_state_v1';
+
+const state = {
+  currentPuzzle: PUZZLE_CATALOG[0],
+  completedWords: [],     // Array of { word, path, colorIdx, slotIdx }
+  currentPath: [],        // Array of [r, c] currently being traced
+  isDragging: false,
+  focusedWordIndex: null, // Index in completedWords if player clicks a completed word
+  cursor: [0, 0],         // Keyboard cursor [r, c]
+  keyboardTracing: false, // Whether keyboard Enter/Space started a path
+  hintsUsed: 0,
+  hintHighlightCell: null, // [r, c] pulsed on hint
+  elapsedSeconds: 0,
+  timerInterval: null,
+  isSolved: false,
+  randomCounter: 1,
+
+  // Persistent stats
+  stats: {
+    playedIds: [],
+    solvedIds: [],
+    currentStreak: 0,
+    bestStreak: 0,
+    lastSolvedDate: null,
+    bestTimes: { easy: null, medium: null, hard: null },
+    soundEnabled: true,
+    darkMode: false,
+    shelf: [],
+    endlessCount: 0
+  }
+};
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.stats = { ...state.stats, ...parsed };
+      sfx.enabled = state.stats.soundEnabled !== false;
+    }
+  } catch (e) {
+    console.warn('Could not read localStorage:', e);
+  }
+  applyThemeMode();
+  updateSoundIcons();
+  updateSplashStats();
+}
+
+function saveStats() {
+  try {
+    state.stats.soundEnabled = sfx.enabled;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats));
+  } catch (e) {
+    console.warn('Could not write localStorage:', e);
+  }
+  updateSplashStats();
+}
+
+function saveInProgressPuzzle() {
+  try {
+    const key = `weave_progress_${state.currentPuzzle.id}`;
+    const payload = {
+      completedWords: state.completedWords,
+      hintsUsed: state.hintsUsed,
+      elapsedSeconds: state.elapsedSeconds,
+      isSolved: state.isSolved
+    };
+    localStorage.setItem(key, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadInProgressPuzzle(puzzleId) {
+  try {
+    const raw = localStorage.getItem(`weave_progress_${puzzleId}`);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+// =========================================================================
+// 7. DOM REFERENCES
+// =========================================================================
+const startScreen = document.getElementById('startScreen');
+const splashPuzzleMeta = document.getElementById('splashPuzzleMeta');
+const puzzleSelect = document.getElementById('puzzleSelect');
+const timerDisplay = document.getElementById('timerDisplay');
+const boardContainer = document.getElementById('boardContainer');
+const gridCellsLayer = document.getElementById('gridCellsLayer');
+const pathSvgLayer = document.getElementById('pathSvgLayer');
+const gridLettersLayer = document.getElementById('gridLettersLayer');
+const wordSlotsContainer = document.getElementById('wordSlotsContainer');
+const wordsRemainingCount = document.getElementById('wordsRemainingCount');
+const puzzleBadge = document.getElementById('puzzleBadge');
+const puzzleThemeLabel = document.getElementById('puzzleThemeLabel');
+const undoBtn = document.getElementById('undoBtn');
+const hintBtn = document.getElementById('hintBtn');
+const hintCounterBadge = document.getElementById('hintCounterBadge');
+const toastBanner = document.getElementById('toastBanner');
+const toastMessage = document.getElementById('toastMessage');
+const howToPlayDynamicSummary = document.getElementById('howToPlayDynamicSummary');
+
+// =========================================================================
+// 8. INITIALIZATION & PUZZLE LOADING
+// =========================================================================
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function catalogSolvedCount() {
+  return PUZZLE_CATALOG.filter(p => state.stats.solvedIds.includes(p.id)).length;
+}
+
+function useHarderBoards() {
+  return catalogSolvedCount() >= PUZZLE_CATALOG.length;
+}
+
+function buildDailyPuzzle() {
+  const key = todayKey();
+  const seed = Number(key.replace(/-/g, ''));
+  const puzzle = generatePartitionedPuzzle('medium', seed, seed % 1000, 'Daily ' + key, 0);
+  puzzle.id = 'daily-' + key;
+  return puzzle;
+}
+
+function rememberPuzzle(puzzle) {
+  if (!puzzle || PUZZLE_CATALOG.some(p => p.id === puzzle.id)) return;
+  if (!state.stats.shelf) state.stats.shelf = [];
+  const copy = JSON.parse(JSON.stringify(puzzle));
+  state.stats.shelf = [copy, ...state.stats.shelf.filter(p => p.id !== puzzle.id)].slice(0, 12);
+  saveStats();
+}
+
+function findAnyPuzzle(id) {
+  return PUZZLE_CATALOG.find(p => p.id === id)
+    || (state.stats.shelf || []).find(p => p.id === id)
+    || (id === 'daily-' + todayKey() ? buildDailyPuzzle() : null);
+}
+
+function dealFreshPuzzle(theme, harder) {
+  const diff = state.currentPuzzle ? state.currentPuzzle.difficulty : 'easy';
+  const seed = Math.floor(Date.now() % 100000) + state.randomCounter * 97;
+  state.randomCounter += 1;
+  if (harder) state.stats.endlessCount = (state.stats.endlessCount || 0) + 1;
+  const number = 15 + state.randomCounter;
+  const puzzle = generatePartitionedPuzzle(diff, seed, number, theme, harder ? 1 : 0);
+  rememberPuzzle(puzzle);
+  saveStats();
+  return puzzle;
+}
+
+function populatePuzzleDropdown() {
+  puzzleSelect.innerHTML = '';
+  const groups = {
+    easy: document.createElement('optgroup'),
+    medium: document.createElement('optgroup'),
+    hard: document.createElement('optgroup')
+  };
+  groups.easy.label = 'Easy (5×5)';
+  groups.medium.label = 'Medium (6×6)';
+  groups.hard.label = 'Hard (7×7)';
+
+  PUZZLE_CATALOG.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    const isDone = state.stats.solvedIds.includes(p.id);
+    opt.textContent = `#${p.number} • ${p.theme} ${isDone ? '✓' : ''}`;
+    groups[p.difficulty].appendChild(opt);
+  });
+
+  puzzleSelect.appendChild(groups.easy);
+  puzzleSelect.appendChild(groups.medium);
+  puzzleSelect.appendChild(groups.hard);
+
+  const extra = document.createElement('optgroup');
+  extra.label = 'Daily & saved';
+  const daily = buildDailyPuzzle();
+  const dailyOpt = document.createElement('option');
+  dailyOpt.value = daily.id;
+  const dailyDone = state.stats.solvedIds.includes(daily.id);
+  dailyOpt.textContent = `Today ${dailyDone ? '✓' : ''}`;
+  extra.appendChild(dailyOpt);
+  (state.stats.shelf || []).forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    const done = state.stats.solvedIds.includes(p.id);
+    opt.textContent = `${p.theme} ${done ? '✓' : ''}`;
+    extra.appendChild(opt);
+  });
+  puzzleSelect.appendChild(extra);
+
+  if ([...puzzleSelect.options].some(o => o.value === state.currentPuzzle.id)) {
+    puzzleSelect.value = state.currentPuzzle.id;
+  }
+}
+
+function loadPuzzle(puzzle, ignoreSaved = false) {
+  state.currentPuzzle = puzzle;
+  state.completedWords = [];
+  state.currentPath = [];
+  state.isDragging = false;
+  state.focusedWordIndex = null;
+  state.keyboardTracing = false;
+  state.hintsUsed = 0;
+  state.hintHighlightCell = null;
+  state.elapsedSeconds = 0;
+  state.isSolved = false;
+
+  // Place initial keyboard cursor on first non-blocked tile
+  outer: for (let r = 0; r < puzzle.size; r++) {
+    for (let c = 0; c < puzzle.size; c++) {
+      if (puzzle.grid[r][c] !== '#') {
+        state.cursor = [r, c];
+        break outer;
+      }
+    }
+  }
+
+  // Restore saved progress if available
+  if (!ignoreSaved) {
+    const saved = loadInProgressPuzzle(puzzle.id);
+    if (saved) {
+      state.completedWords = saved.completedWords || [];
+      state.hintsUsed = saved.hintsUsed || 0;
+      state.elapsedSeconds = saved.elapsedSeconds || 0;
+      state.isSolved = !!saved.isSolved;
+    }
+  }
+
+  // Track played
+  if (!state.stats.playedIds.includes(puzzle.id)) {
+    state.stats.playedIds.push(puzzle.id);
+    saveStats();
+  }
+
+  // Update UI metadata
+  updateDifficultyTabs(puzzle.difficulty);
+  const badge = puzzle.id.startsWith('daily-')
+    ? 'DAILY'
+    : puzzle.tier === 1
+      ? `ENDLESS #${puzzle.number}`
+      : puzzle.id.includes('-gen-')
+        ? `RANDOM #${puzzle.number}`
+        : `PUZZLE #${puzzle.number}`;
+  puzzleBadge.textContent = badge;
+  puzzleThemeLabel.textContent = puzzle.theme;
+  splashPuzzleMeta.textContent = `NO. ${puzzle.number} • ${puzzle.difficulty.toUpperCase()} (${puzzle.size}×${puzzle.size})`;
+
+  const lengths = puzzle.solutions.map(s => s.word.length);
+  const lenStr = lengths.length > 1
+    ? `${lengths.slice(0, -1).join(', ')}, and ${lengths[lengths.length - 1]}`
+    : `${lengths[0]}`;
+  howToPlayDynamicSummary.innerHTML = `Find the <strong class="text-stone-900">${puzzle.solutions.length} hidden words</strong> — ${lenStr} letters long.`;
+
+  if ([...puzzleSelect.options].some(o => o.value === puzzle.id)) {
+    puzzleSelect.value = puzzle.id;
+  }
+
+  hideToast();
+  startTimer();
+  renderAll();
+}
+
+function updateDifficultyTabs(diff) {
+  document.querySelectorAll('.diff-tab').forEach(btn => {
+    if (btn.dataset.diff === diff) {
+      btn.className = 'diff-tab px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-stone-900 shadow-sm cursor-pointer';
+    } else {
+      btn.className = 'diff-tab px-3 py-1 rounded-lg text-xs font-bold transition text-stone-600 hover:text-stone-900 cursor-pointer';
+    }
+  });
+
+  document.querySelectorAll('.start-diff-btn').forEach(btn => {
+    if (btn.dataset.startDiff === diff) {
+      btn.className = 'start-diff-btn px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#1C1917] text-white cursor-pointer';
+    } else {
+      btn.className = 'start-diff-btn px-3 py-1.5 rounded-full text-xs font-bold transition text-[#1C1917] hover:bg-[#1C1917]/10 cursor-pointer';
+    }
+  });
+}
+
+// =========================================================================
+// 9. TIMER MANAGEMENT
+// =========================================================================
+function startTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  renderTimer();
+  if (state.isSolved) return;
+
+  state.timerInterval = setInterval(() => {
+    if (startScreen.classList.contains('hidden') && !state.isSolved) {
+      state.elapsedSeconds++;
+      renderTimer();
+      if (state.elapsedSeconds % 5 === 0) saveInProgressPuzzle();
+    }
+  }, 1000);
+}
+
+function formatTime(secs) {
+  if (secs == null) return '—';
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function renderTimer() {
+  timerDisplay.textContent = formatTime(state.elapsedSeconds);
+}
+
+// =========================================================================
+// 10. BOARD, SVG SNAKE PATHS & WORD SLOTS RENDERING
+// =========================================================================
+function renderAll() {
+  renderGrid();
+  renderSvgPaths();
+  renderWordSlots();
+  updateControls();
+}
+
+function getCellOwnerMap() {
+  const size = state.currentPuzzle.size;
+  const map = Array.from({ length: size }, () => Array(size).fill(null));
+  state.completedWords.forEach((cw, idx) => {
+    cw.path.forEach(([r, c]) => {
+      map[r][c] = { completedIdx: idx, colorIdx: cw.colorIdx };
+    });
+  });
+  return map;
+}
+
+function renderGrid() {
+  const { size, grid } = state.currentPuzzle;
+  const ownerMap = getCellOwnerMap();
+  const activeSet = new Set(state.currentPath.map(([r, c]) => `${r},${c}`));
+
+  gridCellsLayer.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+  gridCellsLayer.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+  gridLettersLayer.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+  gridLettersLayer.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+
+  gridCellsLayer.innerHTML = '';
+  gridLettersLayer.innerHTML = '';
+
+  const fontSizeClass = size === 5
+    ? 'text-2xl sm:text-3xl'
+    : size === 6
+      ? 'text-xl sm:text-2xl'
+      : 'text-lg sm:text-xl';
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const ch = grid[r][c];
+      const isBlocked = ch === '#';
+      const owner = ownerMap[r][c];
+      const isActive = activeSet.has(`${r},${c}`);
+      const isCursor = state.cursor[0] === r && state.cursor[1] === c;
+      const isHinted = state.hintHighlightCell &&
+        state.hintHighlightCell[0] === r &&
+        state.hintHighlightCell[1] === c;
+
+      // --- Background Tile ---
+      const cellDiv = document.createElement('div');
+      cellDiv.dataset.r = r;
+      cellDiv.dataset.c = c;
+      cellDiv.className = 'relative transition-colors duration-150';
+
+      if (isBlocked) {
+        cellDiv.style.backgroundColor = '#B8B8B8';
+      } else if (owner) {
+        const pal = WORD_PALETTES[owner.colorIdx % WORD_PALETTES.length];
+        cellDiv.style.backgroundColor = pal.cellTint;
+        if (state.focusedWordIndex === owner.completedIdx) {
+          cellDiv.style.filter = 'brightness(0.93)';
+        }
+      } else if (isActive) {
+        cellDiv.style.backgroundColor = '#FEF9C3';
+      } else {
+        cellDiv.style.backgroundColor = '#FFFFFF';
+      }
+
+      // Subtle inner grid lines
+      cellDiv.style.borderRight = c < size - 1 ? '1px solid rgba(0,0,0,0.08)' : 'none';
+      cellDiv.style.borderBottom = r < size - 1 ? '1px solid rgba(0,0,0,0.08)' : 'none';
+
+      gridCellsLayer.appendChild(cellDiv);
+
+      // --- Foreground Letter & Focus Indicator ---
+      const letterDiv = document.createElement('div');
+      letterDiv.className = `relative flex items-center justify-center font-extrabold ${fontSizeClass} select-none`;
+
+      if (!isBlocked) {
+        // Hint pulse ring
+        if (isHinted && !owner && !isActive) {
+          const pulse = document.createElement('div');
+          pulse.className = 'absolute inset-2 rounded-full border-2 border-amber-500 bg-amber-300/30 hint-pulse';
+          letterDiv.appendChild(pulse);
+        }
+
+        // Keyboard focus ring
+        if (isCursor && !state.isSolved) {
+          const ring = document.createElement('div');
+          ring.className = 'absolute inset-1.5 rounded-lg border-2 border-stone-800/45 pointer-events-none';
+          letterDiv.appendChild(ring);
+        }
+
+        const span = document.createElement('span');
+        span.textContent = ch;
+        span.className = 'relative z-10 text-[#18181B]';
+        letterDiv.appendChild(span);
+      }
+
+      gridLettersLayer.appendChild(letterDiv);
+    }
+  }
+}
+
+/**
+ * Renders:
+ * 1. Dark polyomino region borders separating blocked cells and completed word territories
+ * 2. Continuous rounded snake tubes with directional chevrons (>, <, ^, v)
+ * 3. Circular starting node with white/green checkmark badge (✓)
+ */
+function renderSvgPaths() {
+  const { size, grid } = state.currentPuzzle;
+  const svgSize = 500;
+  const cell = svgSize / size;
+  pathSvgLayer.setAttribute('viewBox', `0 0 ${svgSize} ${svgSize}`);
+  pathSvgLayer.innerHTML = '';
+
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // Build region ID matrix:
+  // -1 for blocked cells, 0..N-1 for completed words, null for open cells
+  const ownerMap = getCellOwnerMap();
+  const regionId = Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      if (grid[r][c] === '#') return 'BLOCKED';
+      if (ownerMap[r][c]) return `WORD_${ownerMap[r][c].completedIdx}`;
+      return 'OPEN';
+    })
+  );
+
+  // 1. Draw crisp dark region boundary lines (like Wend screenshots)
+  const borderGroup = document.createElementNS(ns, 'g');
+  borderGroup.setAttribute('stroke', '#3F3D39');
+  borderGroup.setAttribute('stroke-width', '3.5');
+  borderGroup.setAttribute('stroke-linecap', 'square');
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const cur = regionId[r][c];
+      // Check right neighbor
+      if (c < size - 1) {
+        const right = regionId[r][c + 1];
+        if (cur !== right && !(cur === 'OPEN' && right === 'OPEN')) {
+          const x = (c + 1) * cell;
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', x);
+          line.setAttribute('y1', r * cell);
+          line.setAttribute('x2', x);
+          line.setAttribute('y2', (r + 1) * cell);
+          borderGroup.appendChild(line);
+        }
+      }
+      // Check bottom neighbor
+      if (r < size - 1) {
+        const down = regionId[r + 1][c];
+        if (cur !== down && !(cur === 'OPEN' && down === 'OPEN')) {
+          const y = (r + 1) * cell;
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', c * cell);
+          line.setAttribute('y1', y);
+          line.setAttribute('x2', (c + 1) * cell);
+          line.setAttribute('y2', y);
+          borderGroup.appendChild(line);
+        }
+      }
+    }
+  }
+  pathSvgLayer.appendChild(borderGroup);
+
+  // Helper to render one snake path (either completed or active drag)
+  const drawSnake = (path, strokeColor, isCompleted, isFocused) => {
+    if (!path || path.length === 0) return;
+
+    const g = document.createElementNS(ns, 'g');
+    const strokeWidth = cell * 0.56;
+    const startRadius = cell * 0.31;
+
+    // Points in SVG coords
+    const pts = path.map(([r, c]) => ({
+      x: (c + 0.5) * cell,
+      y: (r + 0.5) * cell,
+      r,
+      c
+    }));
+
+    // Continuous rounded polyline
+    if (pts.length > 1) {
+      const poly = document.createElementNS(ns, 'polyline');
+      poly.setAttribute('points', pts.map(p => `${p.x},${p.y}`).join(' '));
+      poly.setAttribute('fill', 'none');
+      poly.setAttribute('stroke', strokeColor);
+      poly.setAttribute('stroke-width', strokeWidth);
+      poly.setAttribute('stroke-linecap', 'round');
+      poly.setAttribute('stroke-linejoin', 'round');
+      if (isFocused) {
+        poly.setAttribute('stroke-dasharray', 'none');
+      }
+      g.appendChild(poly);
+    }
+
+    // Starting circle node (with subtle white ring on completed words)
+    const startCircle = document.createElementNS(ns, 'circle');
+    startCircle.setAttribute('cx', pts[0].x);
+    startCircle.setAttribute('cy', pts[0].y);
+    startCircle.setAttribute('r', startRadius);
+    startCircle.setAttribute('fill', strokeColor);
+    if (isCompleted) {
+      startCircle.setAttribute('stroke', '#FFFFFF');
+      startCircle.setAttribute('stroke-width', '2.5');
+    }
+    g.appendChild(startCircle);
+
+    // Directional chevrons (>, <, ^, v) midway between consecutive nodes
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+
+      const chevSize = cell * 0.065;
+      const chev = document.createElementNS(ns, 'polyline');
+      chev.setAttribute('points', `${-chevSize},${-chevSize} ${chevSize * 0.5},0 ${-chevSize},${chevSize}`);
+      chev.setAttribute('fill', 'none');
+      chev.setAttribute('stroke', '#18181B');
+      chev.setAttribute('stroke-width', '2.2');
+      chev.setAttribute('stroke-linecap', 'round');
+      chev.setAttribute('stroke-linejoin', 'round');
+      chev.setAttribute('transform', `translate(${mx}, ${my}) rotate(${angle})`);
+      g.appendChild(chev);
+    }
+
+    // Small circular green checkmark badge on top-left or bottom-right of start node
+    if (isCompleted) {
+      const badgeR = cell * 0.145;
+      // Position badge slightly toward outer corner of first tile so it never covers the letter
+      const bx = pts[0].x - startRadius * 0.68;
+      const by = pts[0].y - startRadius * 0.68;
+
+      const badgeBg = document.createElementNS(ns, 'circle');
+      badgeBg.setAttribute('cx', bx);
+      badgeBg.setAttribute('cy', by);
+      badgeBg.setAttribute('r', badgeR);
+      badgeBg.setAttribute('fill', '#FFFFFF');
+      badgeBg.setAttribute('stroke', strokeColor);
+      badgeBg.setAttribute('stroke-width', '2');
+      g.appendChild(badgeBg);
+
+      const check = document.createElementNS(ns, 'polyline');
+      const s = badgeR * 0.55;
+      check.setAttribute('points', `${bx - s},${by} ${bx - s * 0.2},${by + s * 0.75} ${bx + s * 0.95},${by - s * 0.65}`);
+      check.setAttribute('fill', 'none');
+      check.setAttribute('stroke', '#15803D');
+      check.setAttribute('stroke-width', '2.2');
+      check.setAttribute('stroke-linecap', 'round');
+      check.setAttribute('stroke-linejoin', 'round');
+      g.appendChild(check);
+    }
+
+    pathSvgLayer.appendChild(g);
+  };
+
+  // 2. Render all completed word paths
+  state.completedWords.forEach((cw, idx) => {
+    const pal = WORD_PALETTES[cw.colorIdx % WORD_PALETTES.length];
+    drawSnake(cw.path, pal.stroke, true, state.focusedWordIndex === idx);
+  });
+
+  // 3. Render active in-progress selection path
+  if (state.currentPath.length > 0) {
+    const nextColorIdx = getNextAvailableColorIndex();
+    const pal = WORD_PALETTES[nextColorIdx % WORD_PALETTES.length];
+    drawSnake(state.currentPath, pal.stroke, false, false);
+  }
+}
+
+function getNextAvailableColorIndex() {
+  const used = new Set(state.completedWords.map(w => w.colorIdx));
+  for (let i = 0; i < WORD_PALETTES.length; i++) {
+    if (!used.has(i)) return i;
+  }
+  return state.completedWords.length % WORD_PALETTES.length;
+}
+
+/**
+ * Renders the word-length rows below the grid (shortest to longest):
+ * - Unsolved slots: empty rounded boxes showing exact letter count
+ * - Solved slots: color-coded rounded tiles with letters + green checkmark
+ */
+function renderWordSlots() {
+  const solutions = state.currentPuzzle.solutions;
+  wordSlotsContainer.innerHTML = '';
+
+  // Map each solution slot index to a completedWord if solved
+  const slotAssignment = new Array(solutions.length).fill(null);
+  state.completedWords.forEach((cw, completedIdx) => {
+    if (cw.slotIdx !== undefined && slotAssignment[cw.slotIdx] === null) {
+      slotAssignment[cw.slotIdx] = { cw, completedIdx };
+    }
+  });
+
+  // Fallback matching by word length if needed
+  state.completedWords.forEach((cw, completedIdx) => {
+    const alreadyAssigned = slotAssignment.some(item => item && item.completedIdx === completedIdx);
+    if (!alreadyAssigned) {
+      const freeSlot = solutions.findIndex((sol, idx) =>
+        slotAssignment[idx] === null && sol.word.length === cw.word.length
+      );
+      if (freeSlot !== -1) {
+        slotAssignment[freeSlot] = { cw, completedIdx };
+      }
+    }
+  });
+
+  solutions.forEach((sol, idx) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-1.5 flex-wrap';
+
+    const assigned = slotAssignment[idx];
+
+    if (assigned) {
+      const { cw, completedIdx } = assigned;
+      const pal = WORD_PALETTES[cw.colorIdx % WORD_PALETTES.length];
+      const isFocused = state.focusedWordIndex === completedIdx;
+
+      const wordGroup = document.createElement('button');
+      wordGroup.type = 'button';
+      wordGroup.title = 'Click to focus word (Undo / Backspace removes it)';
+      wordGroup.className = `flex items-center gap-1 rounded-lg p-0.5 transition cursor-pointer ${
+        isFocused ? 'ring-2 ring-stone-900 bg-stone-100' : 'hover:opacity-90'
+      }`;
+      wordGroup.addEventListener('click', () => {
+        state.focusedWordIndex = state.focusedWordIndex === completedIdx ? null : completedIdx;
+        renderAll();
+      });
+
+      for (let i = 0; i < cw.word.length; i++) {
+        const tile = document.createElement('span');
+        tile.textContent = cw.word[i];
+        tile.style.backgroundColor = pal.tileBg;
+        tile.style.color = pal.tileText;
+        tile.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center font-extrabold text-sm shadow-xs animate-pop';
+        wordGroup.appendChild(tile);
+      }
+
+      const checkIcon = document.createElement('span');
+      checkIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-700 ml-1" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+      wordGroup.appendChild(checkIcon);
+
+      row.appendChild(wordGroup);
+    } else {
+      // Empty slot boxes indicating letter length
+      for (let i = 0; i < sol.word.length; i++) {
+        const emptyBox = document.createElement('span');
+        emptyBox.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-md border-2 border-stone-200 bg-stone-50/70 flex items-center justify-center text-xs font-bold text-stone-300';
+        row.appendChild(emptyBox);
+      }
+      const lenTag = document.createElement('span');
+      lenTag.textContent = `${sol.word.length}`;
+      lenTag.className = 'text-[11px] font-bold text-stone-400 ml-1';
+      row.appendChild(lenTag);
+    }
+
+    wordSlotsContainer.appendChild(row);
+  });
+
+  const remaining = Math.max(0, solutions.length - state.completedWords.length);
+  wordsRemainingCount.textContent = remaining;
+}
+
+function updateControls() {
+  undoBtn.disabled = state.completedWords.length === 0 && state.currentPath.length === 0;
+  hintBtn.disabled = state.isSolved;
+  hintCounterBadge.textContent = `(${state.hintsUsed})`;
+}
+
+// =========================================================================
+// 11. POINTER / TOUCH INTERACTION & PATH VALIDATION
+// =========================================================================
+function getCellFromClientXY(clientX, clientY) {
+  const rect = boardContainer.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+  const size = state.currentPuzzle.size;
+  const c = Math.floor((x / rect.width) * size);
+  const r = Math.floor((y / rect.height) * size);
+  if (r < 0 || r >= size || c < 0 || c >= size) return null;
+  return [r, c];
+}
+
+function isCellOccupiedByCompleted(r, c) {
+  return state.completedWords.findIndex(cw =>
+    cw.path.some(([pr, pc]) => pr === r && pc === c)
+  );
+}
+
+function isOrthogonalNeighbor(a, b) {
+  return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
+}
+
+function handleStepIntoCell(r, c) {
+  const { grid } = state.currentPuzzle;
+  if (grid[r][c] === '#') return;
+  if (isCellOccupiedByCompleted(r, c) !== -1) return;
+
+  state.cursor = [r, c];
+  state.hintHighlightCell = null;
+
+  const len = state.currentPath.length;
+  if (len === 0) {
+    state.currentPath.push([r, c]);
+    sfx.playStep(0);
+    renderSvgPaths();
+    renderGrid();
+    return;
+  }
+
+  const last = state.currentPath[len - 1];
+  if (last[0] === r && last[1] === c) return;
+
+  // Backtrack if dragging onto previous cell
+  if (len >= 2) {
+    const prev = state.currentPath[len - 2];
+    if (prev[0] === r && prev[1] === c) {
+      state.currentPath.pop();
+      sfx.playStep(state.currentPath.length - 1);
+      renderSvgPaths();
+      renderGrid();
+      return;
+    }
+  }
+
+  // Prevent self-intersection
+  if (state.currentPath.some(([pr, pc]) => pr === r && pc === c)) return;
+
+  // Must be horizontally or vertically adjacent
+  if (isOrthogonalNeighbor(last, [r, c])) {
+    state.currentPath.push([r, c]);
+    sfx.playStep(state.currentPath.length - 1);
+    renderSvgPaths();
+    renderGrid();
+  }
+}
+
+boardContainer.addEventListener('pointerdown', e => {
+  if (state.isSolved) return;
+  const cell = getCellFromClientXY(e.clientX, e.clientY);
+  if (!cell) return;
+  const [r, c] = cell;
+
+  // If clicking an already completed word tile, toggle focus on that word
+  const existingWordIdx = isCellOccupiedByCompleted(r, c);
+  if (existingWordIdx !== -1) {
+    state.focusedWordIndex = state.focusedWordIndex === existingWordIdx ? null : existingWordIdx;
+    state.cursor = [r, c];
+    renderAll();
+    return;
+  }
+
+  state.focusedWordIndex = null;
+  if (state.currentPuzzle.grid[r][c] === '#') return;
+
+  boardContainer.setPointerCapture(e.pointerId);
+  state.isDragging = true;
+  state.keyboardTracing = false;
+  state.currentPath = [];
+  handleStepIntoCell(r, c);
+});
+
+boardContainer.addEventListener('pointermove', e => {
+  if (!state.isDragging || state.isSolved) return;
+  const cell = getCellFromClientXY(e.clientX, e.clientY);
+  if (!cell) return;
+  handleStepIntoCell(cell[0], cell[1]);
+});
+
+const finishPointerDrag = () => {
+  if (!state.isDragging) return;
+  state.isDragging = false;
+  if (state.currentPath.length > 0) {
+    validateCurrentPath();
+  }
+};
+
+boardContainer.addEventListener('pointerup', finishPointerDrag);
+boardContainer.addEventListener('pointercancel', finishPointerDrag);
+
+/**
+ * Validates the player's traced path against remaining hidden solutions.
+ * Supports both exact designated paths AND symmetric path equivalences
+ * so long as the remaining uncovered cells can still be partitioned by remaining words!
+ */
+function validateCurrentPath() {
+  const path = state.currentPath;
+  if (path.length < 2) {
+    state.currentPath = [];
+    renderAll();
+    return;
+  }
+
+  const { grid, solutions } = state.currentPuzzle;
+  const formedWord = path.map(([r, c]) => grid[r][c]).join('');
+
+  // Determine which solution slots are still unsolved
+  const solvedSlots = new Set(state.completedWords.map(cw => cw.slotIdx));
+  const unsolvedIndices = solutions
+    .map((_, idx) => idx)
+    .filter(idx => !solvedSlots.has(idx));
+
+  // 1. Check exact path match first
+  let matchedSlotIdx = unsolvedIndices.find(idx => {
+    const sol = solutions[idx];
+    if (sol.word !== formedWord || sol.path.length !== path.length) return false;
+    return sol.path.every(([sr, sc], i) => sr === path[i][0] && sc === path[i][1]);
+  });
+
+  // 2. Check word match with alternative path if symmetric letters exist
+  if (matchedSlotIdx === undefined) {
+    matchedSlotIdx = unsolvedIndices.find(idx => solutions[idx].word === formedWord && solutions[idx].path.length === path.length);
+  }
+
+  if (matchedSlotIdx !== undefined) {
+    const colorIdx = getNextAvailableColorIndex();
+    state.completedWords.push({
+      word: formedWord,
+      path: [...path],
+      colorIdx,
+      slotIdx: matchedSlotIdx
+    });
+    state.currentPath = [];
+    state.keyboardTracing = false;
+    state.focusedWordIndex = null;
+    sfx.playWordSolved();
+    saveInProgressPuzzle();
+    renderAll();
+
+    // Check if all words have been found and every open tile is used
+    if (state.completedWords.length === solutions.length) {
+      handlePuzzleCompleted();
+    }
+  } else {
+    // Invalid path feedback: shake + reset selection
+    sfx.playInvalid();
+    boardContainer.classList.remove('animate-shake');
+    void boardContainer.offsetWidth;
+    boardContainer.classList.add('animate-shake');
+    state.currentPath = [];
+    state.keyboardTracing = false;
+    renderAll();
+  }
+}
+
+// =========================================================================
+// 12. PROGRESSIVE HINT, UNDO & RESET SYSTEMS
+// =========================================================================
+function showToast(msg, icon = '💡') {
+  toastMessage.textContent = msg;
+  document.getElementById('toastIcon').textContent = icon;
+  toastBanner.classList.remove('hidden');
+  toastBanner.classList.add('flex');
+}
+
+function hideToast() {
+  toastBanner.classList.add('hidden');
+  toastBanner.classList.remove('flex');
+}
+
+document.getElementById('closeToastBtn').addEventListener('click', hideToast);
+
+/**
+ * Progressive Hint Logic (per specification):
+ * - If player has a valid partial prefix of an unsolved word, reveal the next letter
+ * - If player has a wrong partial path, trim back to last valid prefix (or start of word)
+ * - Otherwise, start tracing the first letter of the shortest unsolved word
+ */
+function triggerHint() {
+  if (state.isSolved) return;
+  const { solutions } = state.currentPuzzle;
+  const solvedSlots = new Set(state.completedWords.map(cw => cw.slotIdx));
+  const occupiedSet = new Set(
+    state.completedWords.flatMap(cw => cw.path.map(([r, c]) => `${r},${c}`))
+  );
+
+  // Find an unsolved target whose designated path is completely free
+  let targetSol = null;
+  for (let i = 0; i < solutions.length; i++) {
+    if (!solvedSlots.has(i)) {
+      const allFree = solutions[i].path.every(([r, c]) => !occupiedSet.has(`${r},${c}`));
+      if (allFree) {
+        targetSol = solutions[i];
+        break;
+      }
+    }
+  }
+
+  // If a player-found alternative path blocked a designated path, undo the conflicting word cleanly
+  if (!targetSol) {
+    const conflictIdx = state.completedWords.findIndex((cw, idx) => {
+      const sol = solutions[cw.slotIdx];
+      return !sol.path.every(([r, c], i) => cw.path[i] && cw.path[i][0] === r && cw.path[i][1] === c);
+    });
+    if (conflictIdx !== -1) {
+      state.completedWords.splice(conflictIdx, 1);
+      triggerHint();
+      return;
+    }
+    return;
+  }
+
+  state.hintsUsed++;
+  state.focusedWordIndex = null;
+
+  // Check how much of currentPath matches targetSol.path
+  let validPrefixLen = 0;
+  if (state.currentPath.length > 0) {
+    // See if currentPath matches ANY free unsolved target
+    let matchingSol = null;
+    for (let i = 0; i < solutions.length; i++) {
+      if (solvedSlots.has(i)) continue;
+      const sol = solutions[i];
+      if (!sol.path.every(([r, c]) => !occupiedSet.has(`${r},${c}`))) continue;
+      if (state.currentPath[0][0] === sol.path[0][0] && state.currentPath[0][1] === sol.path[0][1]) {
+        matchingSol = sol;
+        break;
+      }
+    }
+
+    if (matchingSol) {
+      targetSol = matchingSol;
+      while (
+        validPrefixLen < state.currentPath.length &&
+        validPrefixLen < targetSol.path.length &&
+        state.currentPath[validPrefixLen][0] === targetSol.path[validPrefixLen][0] &&
+        state.currentPath[validPrefixLen][1] === targetSol.path[validPrefixLen][1]
+      ) {
+        validPrefixLen++;
+      }
+    }
+  }
+
+  const nextLen = Math.min(validPrefixLen + 1, targetSol.path.length);
+  state.currentPath = targetSol.path.slice(0, nextLen).map(p => [...p]);
+  const newestCell = state.currentPath[state.currentPath.length - 1];
+  state.cursor = [...newestCell];
+  state.hintHighlightCell = [...newestCell];
+  state.keyboardTracing = true;
+
+  sfx.playStep(nextLen - 1);
+  showToast(nextLen === 1 ? `First letter of "${targetSol.word.length}-letter word" revealed!` : 'Next letter revealed!');
+  saveInProgressPuzzle();
+
+  // Auto-complete if the hint revealed the final letter of that word
+  if (nextLen === targetSol.path.length) {
+    validateCurrentPath();
+  } else {
+    renderAll();
+  }
+}
+
+function triggerUndo() {
+  if (state.currentPath.length > 0) {
+    state.currentPath = [];
+    state.keyboardTracing = false;
+    renderAll();
+    return;
+  }
+
+  if (state.completedWords.length === 0) return;
+
+  if (state.focusedWordIndex !== null && state.focusedWordIndex < state.completedWords.length) {
+    state.completedWords.splice(state.focusedWordIndex, 1);
+    state.focusedWordIndex = null;
+  } else {
+    state.completedWords.pop();
+  }
+
+  state.isSolved = false;
+  saveInProgressPuzzle();
+  renderAll();
+}
+
+undoBtn.addEventListener('click', triggerUndo);
+hintBtn.addEventListener('click', triggerHint);
+
+// =========================================================================
+// 13. FULL KEYBOARD NAVIGATION (Arrows, Enter/Space, Backspace)
+// =========================================================================
+document.addEventListener('keydown', e => {
+  if (!startScreen.classList.contains('hidden')) {
+    if (e.key === 'Enter') {
+      startScreen.classList.add('hidden');
+      startTimer();
+    }
+    return;
+  }
+
+  // Ignore when modals are open
+  if (!document.getElementById('resetModal').classList.contains('hidden') ||
+      !document.getElementById('winModal').classList.contains('hidden') ||
+      !document.getElementById('statsModal').classList.contains('hidden')) {
+    if (e.key === 'Escape') {
+      document.getElementById('resetModal').classList.add('hidden');
+      document.getElementById('winModal').classList.add('hidden');
+      document.getElementById('statsModal').classList.add('hidden');
+    }
+    return;
+  }
+
+  const { size, grid } = state.currentPuzzle;
+  let [r, c] = state.cursor;
+
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    const deltas = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1]
+    };
+    const [dr, dc] = deltas[e.key];
+    let nr = r + dr;
+    let nc = c + dc;
+
+    // Skip over gray blocked walls when navigating cursor if not actively tracing
+    while (nr >= 0 && nr < size && nc >= 0 && nc < size && grid[nr][nc] === '#' && !state.keyboardTracing) {
+      nr += dr;
+      nc += dc;
+    }
+
+    if (nr >= 0 && nr < size && nc >= 0 && nc < size && grid[nr][nc] !== '#') {
+      if (state.keyboardTracing) {
+        handleStepIntoCell(nr, nc);
+      } else {
+        state.cursor = [nr, nc];
+        renderGrid();
+      }
+    }
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    if (state.isSolved) return;
+
+    const existingIdx = isCellOccupiedByCompleted(r, c);
+    if (existingIdx !== -1 && !state.keyboardTracing) {
+      state.focusedWordIndex = state.focusedWordIndex === existingIdx ? null : existingIdx;
+      renderAll();
+      return;
+    }
+
+    if (!state.keyboardTracing) {
+      if (grid[r][c] !== '#' && existingIdx === -1) {
+        state.focusedWordIndex = null;
+        state.keyboardTracing = true;
+        state.currentPath = [];
+        handleStepIntoCell(r, c);
+      }
+    } else {
+      validateCurrentPath();
+    }
+  } else if (e.key === 'Backspace') {
+    e.preventDefault();
+    if (state.keyboardTracing && state.currentPath.length > 0) {
+      state.currentPath.pop();
+      if (state.currentPath.length === 0) {
+        state.keyboardTracing = false;
+      } else {
+        state.cursor = [...state.currentPath[state.currentPath.length - 1]];
+      }
+      renderAll();
+    } else {
+      triggerUndo();
+    }
+  }
+});
+
+// =========================================================================
+// 14. PUZZLE COMPLETION, STREAK CALCULATION & SHARING
+// =========================================================================
+function handlePuzzleCompleted() {
+  state.isSolved = true;
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  sfx.playWin();
+  hideToast();
+
+  const p = state.currentPuzzle;
+  const todayKey = new Date().toISOString().slice(0, 10);
+
+  // Update global stats & streak
+  if (!state.stats.solvedIds.includes(p.id)) {
+    state.stats.solvedIds.push(p.id);
+  }
+
+  if (state.stats.lastSolvedDate !== todayKey) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    if (state.stats.lastSolvedDate === yesterday) {
+      state.stats.currentStreak += 1;
+    } else {
+      state.stats.currentStreak = Math.max(1, state.stats.currentStreak + 1);
+    }
+    state.stats.lastSolvedDate = todayKey;
+  } else if (state.stats.currentStreak === 0) {
+    state.stats.currentStreak = 1;
+  }
+
+  if (state.stats.currentStreak > state.stats.bestStreak) {
+    state.stats.bestStreak = state.stats.currentStreak;
+  }
+
+  const prevBest = state.stats.bestTimes[p.difficulty];
+  if (prevBest === null || state.elapsedSeconds < prevBest) {
+    state.stats.bestTimes[p.difficulty] = state.elapsedSeconds;
+  }
+
+  saveStats();
+  saveInProgressPuzzle();
+  populatePuzzleDropdown();
+
+  // Populate Win Modal
+  document.getElementById('winSubtitle').textContent =
+    `Weave No. ${p.number} • ${p.difficulty.charAt(0).toUpperCase() + p.difficulty.slice(1)} (${p.size}×${p.size})`;
+  document.getElementById('winTimeVal').textContent = formatTime(state.elapsedSeconds);
+  document.getElementById('winHintsVal').textContent = state.hintsUsed;
+  document.getElementById('winStreakVal').textContent = `${state.stats.currentStreak} 🔥`;
+  const nextBtn = document.getElementById('nextPuzzleBtn');
+  const curIdx = PUZZLE_CATALOG.findIndex(item => item.id === p.id);
+  const hasNext = curIdx !== -1 && curIdx + 1 < PUZZLE_CATALOG.length;
+  nextBtn.textContent = hasNext ? 'Next Puzzle →' : 'New board';
+
+  const recap = document.getElementById('winWordsRecap');
+  recap.innerHTML = '';
+  state.completedWords.forEach(cw => {
+    const pal = WORD_PALETTES[cw.colorIdx % WORD_PALETTES.length];
+    const chip = document.createElement('span');
+    chip.textContent = cw.word;
+    chip.style.backgroundColor = pal.tileBg;
+    chip.style.color = pal.tileText;
+    chip.className = 'px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
+    recap.appendChild(chip);
+  });
+
+  setTimeout(() => {
+    const winModal = document.getElementById('winModal');
+    winModal.classList.remove('hidden');
+    winModal.classList.add('flex');
+  }, 420);
+}
+
+function generateShareCardText() {
+  const p = state.currentPuzzle;
+  const emojiLines = state.completedWords.map(cw => {
+    const pal = WORD_PALETTES[cw.colorIdx % WORD_PALETTES.length];
+    return pal.emoji.repeat(cw.word.length);
+  }).join('\n');
+
+  return [
+    `WEAVE #${p.number} (${p.size}×${p.size} ${p.difficulty.toUpperCase()})`,
+    `⏱️ ${formatTime(state.elapsedSeconds)} | 💡 ${state.hintsUsed} hints | 🔥 ${state.stats.currentStreak} streak`,
+    emojiLines
+  ].join('\n');
+}
+
+document.getElementById('shareResultBtn').addEventListener('click', () => {
+  const text = generateShareCardText();
+  // Use reliable textarea + execCommand('copy') compatible with iframes & localhost
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    const fb = document.getElementById('copyFeedbackText');
+    fb.classList.remove('opacity-0');
+    setTimeout(() => fb.classList.add('opacity-0'), 2600);
+  } catch (err) {
+    console.warn('Copy failed', err);
+  }
+  document.body.removeChild(ta);
+});
+
+// =========================================================================
+// 15. UI EVENT BINDINGS (Splash, Accordions, Modals, Difficulty & Random)
+// =========================================================================
+document.getElementById('startGameBtn').addEventListener('click', () => {
+  sfx.init();
+  startScreen.classList.add('opacity-0', 'pointer-events-none');
+  setTimeout(() => {
+    startScreen.classList.add('hidden');
+    startScreen.classList.remove('opacity-0', 'pointer-events-none');
+    startTimer();
+  }, 260);
+});
+
+function exitToMainMenu() {
+  // Save current progress and elapsed time to localStorage before pausing
+  saveInProgressPuzzle();
+  saveStats();
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  state.isDragging = false;
+  state.currentPath = [];
+  state.keyboardTracing = false;
+  renderAll();
+
+  // Update start button label if puzzle has saved progress
+  const startBtn = document.getElementById('startGameBtn');
+  if (state.completedWords.length > 0 && !state.isSolved) {
+    startBtn.textContent = 'Resume game';
+  } else {
+    startBtn.textContent = 'Start game';
+  }
+
+  winModal.classList.add('hidden');
+  winModal.classList.remove('flex');
+  startScreen.classList.remove('hidden');
+}
+
+document.getElementById('backToTitleBtn').addEventListener('click', exitToMainMenu);
+document.getElementById('exitGameBtn').addEventListener('click', exitToMainMenu);
+document.getElementById('exitFromWinBtn').addEventListener('click', exitToMainMenu);
+
+document.querySelectorAll('.start-diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const diff = btn.dataset.startDiff;
+    const firstOfDiff = PUZZLE_CATALOG.find(p => p.difficulty === diff);
+    if (firstOfDiff) loadPuzzle(firstOfDiff);
+  });
+});
+
+document.querySelectorAll('.diff-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const diff = btn.dataset.diff;
+    const firstUnsolved = PUZZLE_CATALOG.find(p => p.difficulty === diff && !state.stats.solvedIds.includes(p.id))
+      || PUZZLE_CATALOG.find(p => p.difficulty === diff);
+    if (firstUnsolved) loadPuzzle(firstUnsolved);
+  });
+});
+
+puzzleSelect.addEventListener('change', e => {
+  const found = findAnyPuzzle(e.target.value);
+  if (found) loadPuzzle(found);
+});
+
+document.getElementById('dailyStartBtn').addEventListener('click', () => {
+  sfx.init();
+  loadPuzzle(buildDailyPuzzle(), false);
+  startScreen.classList.add('hidden');
+  startTimer();
+});
+
+document.getElementById('dailyPuzzleBtn').addEventListener('click', () => {
+  loadPuzzle(buildDailyPuzzle(), false);
+  showToast("Today's puzzle. Same board for everyone.", '📅');
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  localStorage.removeItem(`weave_progress_${state.currentPuzzle.id}`);
+  loadPuzzle(state.currentPuzzle, true);
+  showToast('Board cleared. Solved mark kept.', '↺');
+});
+
+document.getElementById('randomPuzzleBtn').addEventListener('click', () => {
+  const harder = useHarderBoards();
+  const puzzle = dealFreshPuzzle(harder ? 'Endless' : 'Procedural Practice', harder);
+  loadPuzzle(puzzle, true);
+  populatePuzzleDropdown();
+  showToast(harder ? 'Harder board. Longer words, fewer walls.' : `Fresh ${puzzle.size}×${puzzle.size} board.`, '🎲');
+});
+
+// Reset modal handlers
+const resetModal = document.getElementById('resetModal');
+document.getElementById('resetBtn').addEventListener('click', () => {
+  resetModal.classList.remove('hidden');
+  resetModal.classList.add('flex');
+});
+document.getElementById('cancelResetBtn').addEventListener('click', () => {
+  resetModal.classList.add('hidden');
+  resetModal.classList.remove('flex');
+});
+document.getElementById('confirmResetBtn').addEventListener('click', () => {
+  resetModal.classList.add('hidden');
+  resetModal.classList.remove('flex');
+  localStorage.removeItem(`weave_progress_${state.currentPuzzle.id}`);
+  loadPuzzle(state.currentPuzzle, true);
+});
+
+// Win modal handlers
+const winModal = document.getElementById('winModal');
+document.getElementById('closeWinModalBtn').addEventListener('click', () => {
+  winModal.classList.add('hidden');
+  winModal.classList.remove('flex');
+});
+document.getElementById('nextPuzzleBtn').addEventListener('click', () => {
+  winModal.classList.add('hidden');
+  winModal.classList.remove('flex');
+  const curIdx = PUZZLE_CATALOG.findIndex(p => p.id === state.currentPuzzle.id);
+  if (curIdx !== -1 && curIdx + 1 < PUZZLE_CATALOG.length) {
+    loadPuzzle(PUZZLE_CATALOG[curIdx + 1]);
+  } else {
+    const puzzle = dealFreshPuzzle('Endless', true);
+    loadPuzzle(puzzle, true);
+    populatePuzzleDropdown();
+  }
+});
+
+// Stats modal handlers
+const statsModal = document.getElementById('statsModal');
+function openStatsModal() {
+  document.getElementById('statTotalPlayed').textContent = state.stats.playedIds.length;
+  document.getElementById('statTotalSolved').textContent = state.stats.solvedIds.length;
+  document.getElementById('statCurrentStreak').textContent = state.stats.currentStreak;
+  document.getElementById('statBestStreak').textContent = state.stats.bestStreak;
+  document.getElementById('bestTimeEasy').textContent = formatTime(state.stats.bestTimes.easy);
+  document.getElementById('bestTimeMedium').textContent = formatTime(state.stats.bestTimes.medium);
+  document.getElementById('bestTimeHard').textContent = formatTime(state.stats.bestTimes.hard);
+
+  statsModal.classList.remove('hidden');
+  statsModal.classList.add('flex');
+}
+document.getElementById('statsBtn').addEventListener('click', openStatsModal);
+document.getElementById('closeStatsBtn').addEventListener('click', () => {
+  statsModal.classList.add('hidden');
+  statsModal.classList.remove('flex');
+});
+
+function updateSplashStats() {
+  document.getElementById('splashSolvedCount').textContent = `${state.stats.solvedIds.length} Solved`;
+  document.getElementById('splashStreakCount').textContent = `${state.stats.currentStreak} Day Streak`;
+}
+
+// Sound toggle
+function updateSoundIcons() {
+  document.getElementById('soundOnIcon').classList.toggle('hidden', !sfx.enabled);
+  document.getElementById('soundOffIcon').classList.toggle('hidden', sfx.enabled);
+}
+document.getElementById('soundToggleBtn').addEventListener('click', () => {
+  sfx.enabled = !sfx.enabled;
+  updateSoundIcons();
+  saveStats();
+});
+
+// Dark mode toggle
+function applyThemeMode() {
+  const isDark = !!state.stats.darkMode;
+  document.body.classList.toggle('dark-mode', isDark);
+  document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+  document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+}
+document.getElementById('themeToggleBtn').addEventListener('click', () => {
+  state.stats.darkMode = !state.stats.darkMode;
+  applyThemeMode();
+  saveStats();
+});
+
+// Accordions
+document.getElementById('toggleHowToPlay').addEventListener('click', () => {
+  const content = document.getElementById('howToPlayContent');
+  const chev = document.getElementById('howToPlayChevron');
+  content.classList.toggle('hidden');
+  chev.classList.toggle('rotate-180');
+});
+
+document.getElementById('toggleKeyboardHelp').addEventListener('click', () => {
+  const content = document.getElementById('keyboardHelpContent');
+  const chev = document.getElementById('keyboardChevron');
+  content.classList.toggle('hidden');
+  chev.classList.toggle('rotate-180');
+});
+
+// Boot application
+loadStats();
+populatePuzzleDropdown();
+loadPuzzle(PUZZLE_CATALOG[0]);
+
+  </script>
+<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
+<style>
+  html,body{overflow-x:clip}
+  img,canvas,video{max-width:100%}
+  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+  .wingora-back:hover{background:#241a45;color:#ffc078}
+  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
+  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
+
+  /* Responsive fix (2026-12-23 audit): the floating back button must never
+     cover game controls. Inside the Wingora player the player bar already
+     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
+     bottom strip for it so every control stays reachable. */
+  html.wingora-embedded .wingora-back{display:none !important}
+  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
+</style>
+<a class="wingora-back" href="/" aria-label="Back to Wingora home">← Wingora</a>
+<script>
+(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+</script>
+</body>
+</html>

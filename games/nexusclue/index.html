@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NexusClue — Connect the Clues, Find the Theme · Wingora</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#17122b" />
+  <meta name="description" content="NexusClue — daily clue puzzle on Wingora. Guess the theme linking the clues." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom 3D Card Flip & Tactile Game Animations */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2.4s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+  </style>
+<style>
+/* Wingora safety: never let an icon or control blow up unstyled */
+svg{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit}
+img,canvas,video{max-width:100%}
+/* Precompiled Tailwind utilities (generated from this game's classes; no runtime needed) */
+*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width: 640px){.container{max-width:640px}}@media (min-width: 768px){.container{max-width:768px}}@media (min-width: 1024px){.container{max-width:1024px}}@media (min-width: 1280px){.container{max-width:1280px}}@media (min-width: 1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-bottom-24{bottom:-6rem}.-left-24{left:-6rem}.-right-24{right:-6rem}.-top-24{top:-6rem}.left-1\/2{left:50%}.top-0{top:0px}.top-20{top:5rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-5{margin-bottom:1.25rem}.mb-8{margin-bottom:2rem}.ml-1{margin-left:0.25rem}.ml-2{margin-left:0.5rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-6{margin-top:1.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-56{height:14rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-2\.5{height:0.625rem}.h-7{height:1.75rem}.h-full{height:100%}.max-h-\[85vh\]{max-height:85vh}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-56{width:14rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-px{width:1px}.w-2\.5{width:0.625rem}.w-7{width:1.75rem}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}.cursor-pointer{cursor:pointer}.select-all{-webkit-user-select:all;user-select:all}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-500\/20{border-color:rgb(245 158 11 / 0.2)}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-blue-200\/70{border-color:rgb(191 219 254 / 0.7)}.border-blue-200\/80{border-color:rgb(191 219 254 / 0.8)}.border-blue-500\/40{border-color:rgb(59 130 246 / 0.4)}.border-rose-200\/70{border-color:rgb(254 205 211 / 0.7)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-rose-200\/80{border-color:rgb(254 205 211 / 0.8)}.border-slate-300\/80{border-color:rgb(203 213 225 / 0.8)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/90{background-color:rgb(255 251 235 / 0.9)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-50\/50{background-color:rgb(239 246 255 / 0.5)}.bg-blue-500\/10{background-color:rgb(59 130 246 / 0.1)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/10{background-color:rgb(99 102 241 / 0.1)}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-100\/80{background-color:rgb(241 245 249 / 0.8)}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-200\/70{background-color:rgb(226 232 240 / 0.7)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-950\/60{background-color:rgb(2 6 23 / 0.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-white\/85{background-color:rgb(255 255 255 / 0.85)}.bg-emerald-50\/70{background-color:rgb(236 253 245 / 0.7)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/30{background-color:rgb(16 185 129 / 0.3)}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-slate-100\/70{background-color:rgb(241 245 249 / 0.7)}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184 / var(--tw-bg-opacity, 1))}.bg-slate-50\/90{background-color:rgb(248 250 252 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-blue-600{--tw-gradient-from:#2563eb var(--tw-gradient-from-position);--tw-gradient-to:rgb(37 99 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-indigo-600{--tw-gradient-to:rgb(79 70 229 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #4f46e5 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.to-indigo-700{--tw-gradient-to:#4338ca var(--tw-gradient-to-position)}.to-slate-700{--tw-gradient-to:#334155 var(--tw-gradient-to-position)}.to-violet-600{--tw-gradient-to:#7c3aed var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:0.25rem}.pt-2{padding-top:0.5rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-display{font-family:Plus Jakarta Sans, Inter, sans-serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-blue-100{--tw-text-opacity:1;color:rgb(219 234 254 / var(--tw-text-opacity, 1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-violet-600{--tw-text-opacity:1;color:rgb(124 58 237 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.line-through{-webkit-text-decoration-line:line-through;text-decoration-line:line-through}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.opacity-50{opacity:0.5}.opacity-70{opacity:0.7}.opacity-80{opacity:0.8}.opacity-85{opacity:0.85}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-card{--tw-shadow:0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);--tw-shadow-colored:0 10px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-600\/20{--tw-shadow-color:rgb(37 99 235 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/25{--tw-shadow-color:rgb(37 99 235 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/20{--tw-shadow-color:rgb(5 150 105 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-rose-600\/20{--tw-shadow-color:rgb(225 29 72 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-blue-500\/20{--tw-ring-color:rgb(59 130 246 / 0.2)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.ease-in-out{transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1)}.selection\:bg-blue-600 *::selection{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-blue-600::selection{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-\[1\.02\]:hover{--tw-scale-x:1.02;--tw-scale-y:1.02;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-blue-400:hover{--tw-border-opacity:1;border-color:rgb(96 165 250 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200\/70:hover{background-color:rgb(226 232 240 / 0.7)}.hover\:bg-slate-200\/80:hover{background-color:rgb(226 232 240 / 0.8)}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:shadow-blue-600\/40:hover{--tw-shadow-color:rgb(37 99 235 / 0.4);--tw-shadow:var(--tw-shadow-colored)}.focus\:border-transparent:focus{border-color:transparent}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-600:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(37 99 235 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.dark\:block:is(.dark *){display:block}.dark\:hidden:is(.dark *){display:none}.dark\:border-amber-800\/60:is(.dark *){border-color:rgb(146 64 14 / 0.6)}.dark\:border-amber-800\/70:is(.dark *){border-color:rgb(146 64 14 / 0.7)}.dark\:border-blue-500\/30:is(.dark *){border-color:rgb(59 130 246 / 0.3)}.dark\:border-blue-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 64 175 / var(--tw-border-opacity, 1))}.dark\:border-blue-800\/70:is(.dark *){border-color:rgb(30 64 175 / 0.7)}.dark\:border-blue-900\/70:is(.dark *){border-color:rgb(30 58 138 / 0.7)}.dark\:border-rose-800\/60:is(.dark *){border-color:rgb(159 18 57 / 0.6)}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-700\/70:is(.dark *){border-color:rgb(51 65 85 / 0.7)}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:border-slate-800\/80:is(.dark *){border-color:rgb(30 41 59 / 0.8)}.dark\:border-emerald-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(4 120 87 / var(--tw-border-opacity, 1))}.dark\:border-emerald-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(6 95 70 / var(--tw-border-opacity, 1))}.dark\:border-slate-800\/70:is(.dark *){border-color:rgb(30 41 59 / 0.7)}.dark\:bg-amber-950\/40:is(.dark *){background-color:rgb(69 26 3 / 0.4)}.dark\:bg-amber-950\/60:is(.dark *){background-color:rgb(69 26 3 / 0.6)}.dark\:bg-blue-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(23 37 84 / var(--tw-bg-opacity, 1))}.dark\:bg-blue-950\/30:is(.dark *){background-color:rgb(23 37 84 / 0.3)}.dark\:bg-blue-950\/80:is(.dark *){background-color:rgb(23 37 84 / 0.8)}.dark\:bg-emerald-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 44 34 / var(--tw-bg-opacity, 1))}.dark\:bg-rose-950\/60:is(.dark *){background-color:rgb(76 5 25 / 0.6)}.dark\:bg-rose-950\/80:is(.dark *){background-color:rgb(76 5 25 / 0.8)}.dark\:bg-slate-700:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/40:is(.dark *){background-color:rgb(30 41 59 / 0.4)}.dark\:bg-slate-800\/70:is(.dark *){background-color:rgb(30 41 59 / 0.7)}.dark\:bg-slate-800\/80:is(.dark *){background-color:rgb(30 41 59 / 0.8)}.dark\:bg-slate-800\/90:is(.dark *){background-color:rgb(30 41 59 / 0.9)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900\/85:is(.dark *){background-color:rgb(15 23 42 / 0.85)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.dark\:bg-emerald-950\/30:is(.dark *){background-color:rgb(2 44 34 / 0.3)}.dark\:bg-purple-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(59 7 100 / var(--tw-bg-opacity, 1))}.dark\:bg-rose-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(76 5 25 / var(--tw-bg-opacity, 1))}.dark\:bg-rose-950\/50:is(.dark *){background-color:rgb(76 5 25 / 0.5)}.dark\:bg-slate-900\/40:is(.dark *){background-color:rgb(15 23 42 / 0.4)}.dark\:bg-slate-900\/60:is(.dark *){background-color:rgb(15 23 42 / 0.6)}.dark\:bg-white:is(.dark *){--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.dark\:from-white:is(.dark *){--tw-gradient-from:#fff var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 255 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.dark\:to-slate-300:is(.dark *){--tw-gradient-to:#cbd5e1 var(--tw-gradient-to-position)}.dark\:text-amber-200:is(.dark *){--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.dark\:text-amber-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.dark\:text-blue-300:is(.dark *){--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.dark\:text-blue-400:is(.dark *){--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.dark\:text-emerald-300:is(.dark *){--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-indigo-400:is(.dark *){--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.dark\:text-rose-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-violet-400:is(.dark *){--tw-text-opacity:1;color:rgb(167 139 250 / var(--tw-text-opacity, 1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:text-purple-300:is(.dark *){--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.dark\:text-rose-300:is(.dark *){--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.dark\:text-slate-600:is(.dark *){--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.dark\:text-slate-900:is(.dark *){--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.dark\:shadow-card-dark:is(.dark *){--tw-shadow:0 10px 30px -5px rgba(0, 0, 0, 0.45);--tw-shadow-colored:0 10px 30px -5px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.dark\:hover\:bg-amber-900\/60:hover:is(.dark *){background-color:rgb(120 53 15 / 0.6)}.dark\:hover\:bg-rose-900\/60:hover:is(.dark *){background-color:rgb(136 19 55 / 0.6)}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:hover\:text-white:hover:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:w-auto{width:auto}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:p-10{padding:2.5rem}.sm\:p-7{padding:1.75rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-blue-600 selection:text-white">
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <button onclick="navigateHomePrompt()" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <circle cx="6" cy="12" r="2.5" />
+            <circle cx="18" cy="6" r="2.5" />
+            <circle cx="18" cy="18" r="2.5" />
+            <path stroke-linecap="round" d="M8.3 10.9l7.4-3.8M8.3 13.1l7.4 3.8" />
+          </svg>
+        </div>
+        <div class="text-left">
+          <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">NexusClue</span>
+          <span id="header-mode-badge" class="hidden sm:inline-block ml-2 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Daily</span>
+        </div>
+      </button>
+
+      <!-- Header Utility Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- XP / Score Pill -->
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Total Career Score">
+          <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <span id="header-xp">0 XP</span>
+        </div>
+
+        <!-- How to Play Button -->
+        <button onclick="openModal('modal-howto')" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="How to Play" aria-label="How to Play">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <!-- Stats Button -->
+        <button onclick="openStatsModal()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Statistics" aria-label="Statistics">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Switch Theme" aria-label="Switch Theme">
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <!-- Exit Button (Always Accessible) -->
+        <button onclick="handleExitClick()" class="ml-1 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-400 dark:hover:bg-rose-900/60 border border-rose-200/70 dark:border-rose-800/60 transition-all" title="Exit Game">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span class="hidden sm:inline">Exit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT CONTAINER -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- ==================== SCREEN 1: MAIN MENU / TITLE SCREEN ==================== -->
+    <section id="screen-menu" class="animate-pop-in space-y-6">
+      <!-- Hero Banner Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 shadow-card dark:shadow-card-dark text-center">
+        <!-- Decorative Background Blobs -->
+        <div class="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-56 h-56 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none"></div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/80 border border-blue-200/70 dark:border-blue-800/70 text-blue-700 dark:text-blue-300 text-xs font-bold tracking-wide uppercase mb-5">
+          <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+          Daily Deduction & Wordplay
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-3">
+          Nexus<span class="text-blue-600 dark:text-blue-400">Clue</span>
+        </h1>
+        <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg max-w-md mx-auto leading-relaxed mb-8">
+          Connect the clues, uncover the hidden theme. Solve in as few reveals as possible!
+        </p>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-lg mx-auto">
+          <!-- Play Daily Challenge -->
+          <button onclick="startDailyGame()" class="group relative flex flex-col items-start justify-between p-5 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-0.5 transition-all text-left">
+            <div class="w-full flex items-center justify-between mb-3">
+              <span class="p-2 rounded-xl bg-white/15 backdrop-blur-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </span>
+              <span id="daily-status-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/20">
+                Today's #1
+              </span>
+            </div>
+            <div>
+              <div class="font-display font-bold text-lg">Daily Challenge</div>
+              <div class="text-xs text-blue-100 mt-0.5">One global puzzle every 24h</div>
+            </div>
+          </button>
+
+          <!-- Play Endless Arcade -->
+          <button onclick="startEndlessGame()" class="group flex flex-col items-start justify-between p-5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/90 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:-translate-y-0.5 transition-all text-left">
+            <div class="w-full flex items-center justify-between mb-3">
+              <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </span>
+              <span id="endless-progress-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                30 Puzzles
+              </span>
+            </div>
+            <div>
+              <div class="font-display font-bold text-lg">Endless Mode</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Play curated brain-teasers nonstop</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Secondary Menu Links -->
+        <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="openModal('modal-howto')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors">
+            <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
+            How to Play
+          </button>
+          <button onclick="openPuzzleBrowser()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors">
+            <svg class="w-4 h-4 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Level Select
+          </button>
+          <button onclick="openStatsModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors">
+            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Your Stats
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini Quick Stats Bar -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 text-center shadow-sm">
+          <div id="menu-stat-played" class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">0</div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Solved</div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 text-center shadow-sm">
+          <div id="menu-stat-streak" class="font-display text-2xl font-extrabold text-blue-600 dark:text-blue-400">0</div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Win Streak</div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 text-center shadow-sm">
+          <div id="menu-stat-xp" class="font-display text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Total XP</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: ACTIVE GAMEPLAY BOARD ==================== -->
+    <section id="screen-game" class="hidden space-y-5">
+      <!-- Top Game Status Ribbon -->
+      <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <button onclick="navigateHomePrompt()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Back to Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="game-puzzle-label" class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Puzzle #1</span>
+              <span id="game-difficulty-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Medium</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Find what links all 5 clues</p>
+          </div>
+        </div>
+
+        <!-- Potential Points & Hint Trigger -->
+        <div class="flex items-center gap-2">
+          <div class="text-right mr-1">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reward</div>
+            <div id="game-potential-xp" class="font-display font-extrabold text-sm text-blue-600 dark:text-blue-400">+500 XP</div>
+          </div>
+          <button id="btn-hint" onclick="useHint()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 transition-all active:scale-95" title="Use Tactical Hint">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span>Hint (<span id="hint-count">2</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Hint Banner (Appears when hint is used) -->
+      <div id="hint-banner" class="hidden animate-pop-in rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 p-3.5 flex items-start gap-3">
+        <div class="p-1.5 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/></svg>
+        </div>
+        <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200 space-y-1" id="hint-text-container"></div>
+      </div>
+
+      <!-- 5 Clue Cards Stack -->
+      <div id="clues-stack" class="space-y-3">
+        <!-- Clue cards dynamically injected here -->
+      </div>
+
+      <!-- Interactive Guess Input Dock (Hidden once round completes) -->
+      <div id="guess-dock" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-card dark:shadow-card-dark space-y-3">
+        <form id="guess-form" onsubmit="submitGuess(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input
+              type="text"
+              id="guess-input"
+              autocomplete="off"
+              placeholder="Type the common category or theme..."
+              class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent font-medium text-base transition-all"
+            />
+          </div>
+          <div class="flex gap-2">
+            <button
+              type="submit"
+              id="btn-submit-guess"
+              class="flex-1 sm:flex-none px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-display font-bold text-sm sm:text-base shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+            >
+              Guess
+            </button>
+            <button
+              type="button"
+              id="btn-skip-clue"
+              onclick="skipToNextClue()"
+              class="px-3.5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs sm:text-sm transition-colors"
+              title="Reveal next clue without guessing"
+            >
+              Next Clue
+            </button>
+          </div>
+        </form>
+
+        <!-- Attempt Indicator Dots -->
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+          <div class="flex items-center gap-1.5" id="attempt-dots">
+            <!-- Dots rendered by JS -->
+          </div>
+          <span id="clues-remaining-text">Clue 1 of 5 revealed</span>
+        </div>
+      </div>
+
+      <!-- Previous Wrong Guesses Log -->
+      <div id="wrong-guesses-box" class="hidden space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">Previous Guesses</div>
+        <div id="wrong-guesses-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Post-Game Result Summary Card (Shown on Win or Loss) -->
+      <div id="result-card" class="hidden animate-pop-in rounded-3xl bg-white dark:bg-slate-900 border-2 border-blue-500/40 dark:border-blue-500/30 p-6 shadow-card dark:shadow-card-dark space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span id="result-badge" class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 mb-2">
+              Brilliant! Solved in 2 Clues
+            </span>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">The Common Theme Was</div>
+            <h2 id="result-category-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+              Category Name
+            </h2>
+          </div>
+          <div id="result-xp-badge" class="shrink-0 text-center px-3.5 py-2 rounded-2xl bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800">
+            <div class="font-display font-extrabold text-lg text-blue-600 dark:text-blue-400">+400</div>
+            <div class="text-[10px] font-bold uppercase text-blue-500">XP Earned</div>
+          </div>
+        </div>
+
+        <p id="result-explanation" class="text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/70 leading-relaxed">
+          Explanation of why all 5 clues connect to this theme.
+        </p>
+
+        <!-- Emoji Pattern Grid Preview -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <div id="result-emoji-strip" class="text-2xl tracking-widest select-all bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl">
+            🟥🟩⬜⬜⬜
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            <button onclick="shareResult()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm shadow-md shadow-emerald-600/20 transition-all active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              Share Score
+            </button>
+            <button onclick="playNextPuzzle()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-sm shadow-md shadow-blue-600/20 transition-all active:scale-95">
+              <span>Next Puzzle</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: EXIT / GOODBYE SCREEN ==================== -->
+    <section id="screen-goodbye" class="hidden animate-pop-in">
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 text-center shadow-card dark:shadow-card-dark space-y-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">Session Saved!</h2>
+          <p class="text-slate-600 dark:text-slate-400 mt-2 max-w-md mx-auto">
+            Thanks for playing <strong class="text-slate-900 dark:text-white">NexusClue</strong>. Your progress, streak, and XP have been safely stored on this device.
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-6 px-6 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+          <div>
+            <div id="bye-solved" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">0</div>
+            <div class="text-xs text-slate-500">Puzzles Solved</div>
+          </div>
+          <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
+          <div>
+            <div id="bye-xp" class="font-display text-xl font-extrabold text-amber-500">0 XP</div>
+            <div class="text-xs text-slate-500">Total Earned</div>
+          </div>
+        </div>
+        <div>
+          <button onclick="showScreen('screen-menu')" class="px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-sm shadow-md transition-all">
+            Return to NexusClue
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL 1: HOW TO PLAY ==================== -->
+  <div id="modal-howto" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-howto')">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">How to Play NexusClue</h3>
+        <button onclick="closeModal('modal-howto')" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        Guess the single <strong class="text-blue-600 dark:text-blue-400">hidden category or theme</strong> that connects 5 clues—using as few clues as possible!
+      </p>
+
+      <div class="space-y-3 text-sm">
+        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Start with Clue #1</div>
+            <div class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Only the first clue is visible at the start. Make your best guess!</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Wrong Guesses Unlock Clues</div>
+            <div class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Each incorrect guess (or clicking "Next Clue") flips open the next clue, up to 5 total.</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Smart Matching & Tactical Hints</div>
+            <div class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Close synonyms are accepted! Stuck? Use up to <strong>2 Hints</strong> per round for a structural clue and word length.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Visual Example -->
+      <div class="rounded-2xl border border-blue-200/80 dark:border-blue-900/70 bg-blue-50/50 dark:bg-blue-950/30 p-4 space-y-2.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">Example Round</div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-xs font-bold shadow-sm">1. Mercury</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-xs font-bold shadow-sm">2. Venus</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/40 text-slate-400 text-xs font-semibold">3. Locked</span>
+        </div>
+        <div class="text-xs text-slate-600 dark:text-slate-300">
+          Correct Theme: <span class="font-bold text-emerald-600 dark:text-emerald-400">"Planets in our Solar System"</span> (Solved in 2 clues = +400 XP!)
+        </div>
+      </div>
+
+      <button onclick="closeModal('modal-howto')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-sm transition-colors">
+        Got It, Let's Play!
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: STATISTICS ==================== -->
+  <div id="modal-stats" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-stats')">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-pop-in space-y-6">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Player Statistics</h3>
+        <button onclick="closeModal('modal-stats')" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <div id="stat-played" class="font-display text-xl font-extrabold">0</div>
+          <div class="text-[11px] text-slate-500">Played</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <div id="stat-winpct" class="font-display text-xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</div>
+          <div class="text-[11px] text-slate-500">Win %</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <div id="stat-streak" class="font-display text-xl font-extrabold text-blue-600 dark:text-blue-400">0</div>
+          <div class="text-[11px] text-slate-500">Streak</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <div id="stat-maxstreak" class="font-display text-xl font-extrabold text-violet-600 dark:text-violet-400">0</div>
+          <div class="text-[11px] text-slate-500">Best</div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Clues Needed Distribution</div>
+        <div id="guess-distribution-bars" class="space-y-2">
+          <!-- Bars generated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: LEVEL SELECTOR ==================== -->
+  <div id="modal-levels" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-levels')">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-pop-in max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Curated Puzzle Archive</h3>
+          <p class="text-xs text-slate-500">Jump into any puzzle directly</p>
+        </div>
+        <button onclick="closeModal('modal-levels')" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="level-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto py-4 pr-1">
+        <!-- Puzzle level buttons generated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: EXIT CONFIRMATION ==================== -->
+  <div id="modal-exit" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'modal-exit')">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-in text-center space-y-5">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </div>
+      <div>
+        <h3 id="exit-modal-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Exit Current Round?</h3>
+        <p id="exit-modal-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+          Your progress on this active puzzle won't be counted if you leave now.
+        </p>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('modal-exit')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-sm text-slate-700 dark:text-slate-200 transition-colors">
+          Keep Playing
+        </button>
+        <button id="btn-confirm-exit" onclick="confirmExitAction()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 transition-colors">
+          Exit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. CURATED PUZZLE BANK (30 Hand-Crafted Logic & Wordplay Puzzles)
+     * =========================================================================
+     */
+    const PUZZLES = [
+      {
+        id: 1,
+        difficulty: "Easy",
+        category: "Planets in our Solar System",
+        aliases: ["planets", "solar system", "planets of the solar system", "our solar system", "the planets"],
+        clues: ["Mercury", "Venus", "Mars", "Saturn", "Neptune"],
+        hint1: "Think astronomy and celestial bodies orbiting the Sun.",
+        explanation: "Mercury, Venus, Mars, Saturn, and Neptune are five of the eight major planets orbiting our Sun."
+      },
+      {
+        id: 2,
+        difficulty: "Medium",
+        category: "Things with Keys",
+        aliases: ["things that have keys", "has keys", "objects with keys", "keys", "items with keys"],
+        clues: ["Piano", "Computer Keyboard", "Padlock", "Florida", "Map Legend"],
+        hint1: "A clever play on the multiple meanings of the word 'Key'.",
+        explanation: "A piano has musical keys, a keyboard has typing keys, a padlock uses a metal key, Florida has the Florida Keys, and a map has a legend key!"
+      },
+      {
+        id: 3,
+        difficulty: "Medium",
+        category: "Words that follow 'Red'",
+        aliases: ["red", "after red", "red things", "preceded by red", "starts with red", "red words"],
+        clues: ["Carpet", "Herring", "Velvet", "Bull", "Panda"],
+        hint1: "Wordplay! Put a specific color word right before each of these clues.",
+        explanation: "Red Carpet, Red Herring, Red Velvet, Red Bull, and Red Panda all start with the word 'Red'."
+      },
+      {
+        id: 4,
+        difficulty: "Easy",
+        category: "Types of Pasta",
+        aliases: ["pasta", "pastas", "italian pasta", "pasta shapes", "noodles"],
+        clues: ["Penne", "Fusilli", "Rigatoni", "Farfalle", "Ravioli"],
+        hint1: "Italian culinary staples made from durum wheat dough.",
+        explanation: "Penne, Fusilli, Rigatoni, Farfalle (bow-tie), and Ravioli are classic varieties of Italian pasta."
+      },
+      {
+        id: 5,
+        difficulty: "Medium",
+        category: "Things in a Wallet",
+        aliases: ["wallet", "inside a wallet", "items in a wallet", "things found in a wallet", "wallet items"],
+        clues: ["Driver's License", "Credit Card", "Cash", "Receipt", "Business Card"],
+        hint1: "Everyday items you carry folded inside your pocket.",
+        explanation: "All five items are commonly tucked into a wallet or billfold."
+      },
+      {
+        id: 6,
+        difficulty: "Hard",
+        category: "Things that can be 'Broken'",
+        aliases: ["things you can break", "can be broken", "broken", "things that break"],
+        clues: ["A Promise", "A World Record", "Silence", "The Ice", "A Habit"],
+        hint1: "Abstract concepts or idioms paired with the verb 'to break'.",
+        explanation: "You can break a promise, break a record, break the silence, break the ice, and break a habit."
+      },
+      {
+        id: 7,
+        difficulty: "Easy",
+        category: "Programming Languages",
+        aliases: ["coding languages", "computer languages", "programming", "code languages", "software languages"],
+        clues: ["Python", "Ruby", "Swift", "Rust", "Kotlin"],
+        hint1: "Notice how each word is also a snake, gem, bird, metal oxide, or island—yet together they share a tech theme.",
+        explanation: "Python, Ruby, Swift, Rust, and Kotlin are all popular modern software programming languages."
+      },
+      {
+        id: 8,
+        difficulty: "Medium",
+        category: "Famous Bridges",
+        aliases: ["bridges", "world bridges", "landmarks bridges", "suspension bridges"],
+        clues: ["Golden Gate", "Tower", "Brooklyn", "Sydney Harbour", "Rialto"],
+        hint1: "Iconic architectural structures spanning water around the globe.",
+        explanation: "Golden Gate (San Francisco), Tower (London), Brooklyn (NYC), Sydney Harbour, and Rialto (Venice) are world-famous bridges."
+      },
+      {
+        id: 9,
+        difficulty: "Hard",
+        category: "Words that precede 'Ball'",
+        aliases: ["ball", "before ball", "followed by ball", "ends with ball", "ball words"],
+        clues: ["Snow", "Cannon", "Crystal", "Meat", "Disco"],
+        hint1: "Wordplay! Add a single 4-letter round object after each clue.",
+        explanation: "Snowball, Cannonball, Crystal ball, Meatball, and Disco ball all precede the word 'Ball'."
+      },
+      {
+        id: 10,
+        difficulty: "Easy",
+        category: "Card Games",
+        aliases: ["playing card games", "cards", "games with cards", "deck of cards"],
+        clues: ["Poker", "Blackjack", "Solitaire", "Bridge", "Uno"],
+        hint1: "Tabletop games played by shuffling and dealing hands.",
+        explanation: "Poker, Blackjack, Solitaire, Bridge, and Uno are classic card games."
+      },
+      {
+        id: 11,
+        difficulty: "Medium",
+        category: "Chemical Elements",
+        aliases: ["elements", "periodic table", "periodic table elements", "elements on the periodic table"],
+        clues: ["Gold", "Neon", "Helium", "Titanium", "Krypton"],
+        hint1: "Found organized by atomic number on a famous scientific chart.",
+        explanation: "Gold (Au), Neon (Ne), Helium (He), Titanium (Ti), and Krypton (Kr) are chemical elements on the Periodic Table."
+      },
+      {
+        id: 12,
+        difficulty: "Medium",
+        category: "Things that Bounce",
+        aliases: ["bouncy things", "things which bounce", "bounce"],
+        clues: ["Basketball", "Trampoline", "Kangaroo", "Rubber Band", "Bad Check"],
+        hint1: "Four rebound physically, and one rebounds from the bank!",
+        explanation: "Basketballs, trampolines, kangaroos, rubber bands, and bad checks are all famous for bouncing."
+      },
+      {
+        id: 13,
+        difficulty: "Hard",
+        category: "Silent First Letter Words",
+        aliases: ["silent letters", "silent first letter", "words with silent first letters", "silent consonants"],
+        clues: ["Knight", "Gnome", "Pneumonia", "Tsunami", "Wrist"],
+        hint1: "Pay attention to how each word is spelled versus how it is pronounced.",
+        explanation: "Knight (K), Gnome (G), Pneumonia (P), Tsunami (T), and Wrist (W) all begin with a silent consonant."
+      },
+      {
+        id: 14,
+        difficulty: "Easy",
+        category: "Coffee Drinks",
+        aliases: ["coffee", "types of coffee", "espresso drinks", "cafe drinks"],
+        clues: ["Espresso", "Cappuccino", "Americano", "Macchiato", "Flat White"],
+        hint1: "Ordered every morning at your local café.",
+        explanation: "Espresso, Cappuccino, Americano, Macchiato, and Flat White are classic barista coffee drinks."
+      },
+      {
+        id: 15,
+        difficulty: "Medium",
+        category: "Things with Rings",
+        aliases: ["has rings", "rings", "objects with rings"],
+        clues: ["Saturn", "Olympics", "Tree Trunk", "Boxing Arena", "Wedding"],
+        hint1: "Circular bands, logos, growth layers, or sports venues.",
+        explanation: "Saturn has planetary rings, the Olympics has 5 interlocking rings, tree trunks have age rings, boxers fight in a ring, and weddings feature wedding rings."
+      },
+      {
+        id: 16,
+        difficulty: "Hard",
+        category: "Palindromes",
+        aliases: ["palindrome", "words spelled the same backwards", "spelled same forwards and backwards"],
+        clues: ["Kayak", "Radar", "Level", "Civic", "Refer"],
+        hint1: "Look closely at the spelling of each word from left to right and right to left.",
+        explanation: "Kayak, Radar, Level, Civic, and Refer are palindromes—they read identically forwards and backwards."
+      },
+      {
+        id: 17,
+        difficulty: "Easy",
+        category: "Board Games",
+        aliases: ["tabletop games", "classic board games", "games"],
+        clues: ["Monopoly", "Chess", "Scrabble", "Catan", "Risk"],
+        hint1: "Played on a tabletop with dice, tiles, or pieces.",
+        explanation: "Monopoly, Chess, Scrabble, Catan, and Risk are iconic strategy and family board games."
+      },
+      {
+        id: 18,
+        difficulty: "Medium",
+        category: "Words that follow 'Black'",
+        aliases: ["black", "after black", "preceded by black", "black words"],
+        clues: ["Hole", "Friday", "Belt", "Berry", "Smith"],
+        hint1: "Wordplay! Place the darkest color word in front of each clue.",
+        explanation: "Black Hole, Black Friday, Black Belt, Blackberry, and Blacksmith all follow the word 'Black'."
+      },
+      {
+        id: 19,
+        difficulty: "Medium",
+        category: "Parts of a Book",
+        aliases: ["book parts", "sections of a book", "things in a book", "book"],
+        clues: ["Spine", "Index", "Glossary", "Prologue", "Chapter"],
+        hint1: "Structural components found between a front and back cover.",
+        explanation: "Spine, Index, Glossary, Prologue, and Chapter are all standard parts of a book."
+      },
+      {
+        id: 20,
+        difficulty: "Hard",
+        category: "Things with Hands",
+        aliases: ["has hands", "hands", "objects with hands"],
+        clues: ["Analog Clock", "Poker Player", "Clockmaker", "Applause", "Banjoist"],
+        hint1: "Timepieces, card games, clapping, and musicians all rely on these.",
+        explanation: "An analog clock has hour/minute hands, a poker player holds a hand, applause is 'a big hand', and musicians use their hands."
+      },
+      {
+        id: 21,
+        difficulty: "Easy",
+        category: "Currencies of the World",
+        aliases: ["currency", "currencies", "money", "world currencies"],
+        clues: ["Yen", "Euro", "Rupee", "Peso", "Sterling"],
+        hint1: "Used to buy goods in Japan, Europe, India, Mexico, and the UK.",
+        explanation: "Yen, Euro, Rupee, Peso, and Pound Sterling are major world currencies."
+      },
+      {
+        id: 22,
+        difficulty: "Medium",
+        category: "Cloud Types",
+        aliases: ["clouds", "types of clouds", "weather clouds", "meteorology"],
+        clues: ["Cumulus", "Stratus", "Cirrus", "Nimbus", "Cumulonimbus"],
+        hint1: "Look up at the sky during different weather forecasts.",
+        explanation: "Cumulus, Stratus, Cirrus, Nimbus, and Cumulonimbus are meteorological cloud classifications."
+      },
+      {
+        id: 23,
+        difficulty: "Medium",
+        category: "Things that are 'Cold'",
+        aliases: ["cold", "words that follow cold", "cold things", "preceded by cold"],
+        clues: ["Shoulder", "Turkey", "Storage", "Case", "Brew"],
+        hint1: "Wordplay! Put a chilly temperature adjective in front of every clue.",
+        explanation: "Cold Shoulder, Cold Turkey, Cold Storage, Cold Case, and Cold Brew all start with 'Cold'."
+      },
+      {
+        id: 24,
+        difficulty: "Easy",
+        category: "Musical Instruments",
+        aliases: ["instruments", "orchestra instruments", "music instruments"],
+        clues: ["Cello", "Oboe", "Trombone", "Harp", "Timpani"],
+        hint1: "You would hear all five performed together in a symphony hall.",
+        explanation: "Cello, Oboe, Trombone, Harp, and Timpani are orchestral musical instruments."
+      },
+      {
+        id: 25,
+        difficulty: "Hard",
+        category: "Things with Teeth",
+        aliases: ["has teeth", "teeth", "objects with teeth"],
+        clues: ["Shark", "Hair Comb", "Saw Blade", "Zipper", "Gear"],
+        hint1: "One is an ocean predator; the rest are interlocking mechanical or grooming tools.",
+        explanation: "Sharks, combs, saw blades, zippers, and mechanical gears all feature 'teeth'."
+      },
+      {
+        id: 26,
+        difficulty: "Easy",
+        category: "Shades of Green",
+        aliases: ["green", "colors of green", "green shades", "shades of color green"],
+        clues: ["Emerald", "Olive", "Mint", "Chartreuse", "Sage"],
+        hint1: "Different tones of the color associated with nature.",
+        explanation: "Emerald, Olive, Mint, Chartreuse, and Sage are distinct shades of green."
+      },
+      {
+        id: 27,
+        difficulty: "Medium",
+        category: "Words that precede 'House'",
+        aliases: ["house", "before house", "followed by house", "house words"],
+        clues: ["Light", "Green", "Power", "Tree", "Pent"],
+        hint1: "Wordplay! Attach a 5-letter dwelling word to the end of each clue.",
+        explanation: "Lighthouse, Greenhouse, Powerhouse, Treehouse, and Penthouse all precede 'House'."
+      },
+      {
+        id: 28,
+        difficulty: "Medium",
+        category: "Famous Deserts",
+        aliases: ["deserts", "world deserts", "arid regions"],
+        clues: ["Sahara", "Gobi", "Mojave", "Atacama", "Kalahari"],
+        hint1: "Some of the driest landscapes across Africa, Asia, and the Americas.",
+        explanation: "Sahara, Gobi, Mojave, Atacama, and Kalahari are major deserts of the world."
+      },
+      {
+        id: 29,
+        difficulty: "Hard",
+        category: "Things with Crowns",
+        aliases: ["has a crown", "crowns", "objects with crowns"],
+        clues: ["Monarch", "Molar Tooth", "Wristwatch", "Chess King", "Tree Canopy"],
+        hint1: "Royalty, dentistry, horology, board games, and forestry share this term.",
+        explanation: "Monarchs wear crowns, teeth have crowns, watches have winding crowns, Chess Kings have crowns, and treetops form a crown."
+      },
+      {
+        id: 30,
+        difficulty: "Easy",
+        category: "Olympic Sports",
+        aliases: ["olympics", "summer olympic sports", "sports"],
+        clues: ["Fencing", "Archery", "Judo", "Rowing", "Gymnastics"],
+        hint1: "Athletes compete for gold, silver, and bronze medals in these disciplines.",
+        explanation: "Fencing, Archery, Judo, Rowing, and Gymnastics are core Olympic sports."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. SYNTHESIZED WEB AUDIO ENGINE (Zero External Audio Dependencies)
+     * =========================================================================
+     */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.12, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+      flip() {
+        this.playTone(340, 'triangle', 0.12, 0.09, 0);
+        this.playTone(520, 'sine', 0.14, 0.08, 0.04);
+      },
+      wrong() {
+        this.playTone(190, 'sawtooth', 0.16, 0.08, 0);
+        this.playTone(145, 'sawtooth', 0.22, 0.08, 0.1);
+      },
+      hint() {
+        this.playTone(587.33, 'sine', 0.16, 0.1, 0);
+        this.playTone(880, 'sine', 0.24, 0.1, 0.09);
+      },
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((n, idx) => this.playTone(n, 'triangle', 0.28, 0.12, idx * 0.09));
+      },
+      lose() {
+        this.playTone(330, 'triangle', 0.22, 0.09, 0);
+        this.playTone(293.66, 'triangle', 0.22, 0.09, 0.16);
+        this.playTone(261.63, 'triangle', 0.35, 0.09, 0.32);
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. GAME STATE & PERSISTENT STORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'nexusclue_save_v1';
+
+    let userStats = {
+      played: 0,
+      won: 0,
+      streak: 0,
+      maxStreak: 0,
+      xp: 0,
+      distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      solvedIds: [],
+      dailyCompletedDate: null,
+      dailyResult: null,
+      theme: 'light',
+      muted: false
+    };
+
+    let currentGame = {
+      mode: 'daily', // 'daily' | 'endless'
+      puzzle: null,
+      revealedCount: 1,
+      guesses: [], // { text, correct, clueIndex }
+      hintsUsed: 0,
+      maxHints: 2,
+      status: 'playing', // 'playing' | 'won' | 'lost'
+      xpEarned: 0
+    };
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userStats = { ...userStats, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load saved stats:', e);
+      }
+      applyTheme(userStats.theme);
+      SoundFX.muted = !!userStats.muted;
+      updateSoundIcon();
+      refreshMenuUI();
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userStats));
+      } catch (e) {}
+      refreshMenuUI();
+    }
+
+    /**
+     * =========================================================================
+     * 4. DAILY SEED & NAVIGATION LOGIC
+     * =========================================================================
+     */
+    function getTodayDateKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDailyPuzzle() {
+      const epoch = new Date('2025-01-01T00:00:00Z').getTime();
+      const today = new Date();
+      const utcToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      const dayNumber = Math.max(0, Math.floor((utcToday - epoch) / (1000 * 60 * 60 * 24)));
+      const index = dayNumber % PUZZLES.length;
+      return { puzzle: PUZZLES[index], dayNumber: dayNumber + 1 };
+    }
+
+    function showScreen(screenId) {
+      ['screen-menu', 'screen-game', 'screen-goodbye'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshMenuUI() {
+      document.getElementById('header-xp').textContent = `${userStats.xp.toLocaleString()} XP`;
+      document.getElementById('menu-stat-played').textContent = userStats.won;
+      document.getElementById('menu-stat-streak').textContent = userStats.streak;
+      document.getElementById('menu-stat-xp').textContent = userStats.xp.toLocaleString();
+      document.getElementById('endless-progress-pill').textContent = `${userStats.solvedIds.length}/${PUZZLES.length} Solved`;
+
+      const { dayNumber } = getDailyPuzzle();
+      const todayKey = getTodayDateKey();
+      const dailyPill = document.getElementById('daily-status-pill');
+      if (userStats.dailyCompletedDate === todayKey) {
+        dailyPill.textContent = `Day #${dayNumber} ✓`;
+        dailyPill.classList.add('bg-emerald-500/30');
+      } else {
+        dailyPill.textContent = `Day #${dayNumber}`;
+        dailyPill.classList.remove('bg-emerald-500/30');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. START GAME MODES (DAILY, ENDLESS, SPECIFIC LEVEL)
+     * =========================================================================
+     */
+    function startDailyGame() {
+      const { puzzle, dayNumber } = getDailyPuzzle();
+      const todayKey = getTodayDateKey();
+      const badge = document.getElementById('header-mode-badge');
+      badge.textContent = `Daily #${dayNumber}`;
+      badge.classList.remove('hidden');
+
+      initRound(puzzle, 'daily', `Daily #${dayNumber}`);
+
+      // Restore completed daily state if already played today
+      if (userStats.dailyCompletedDate === todayKey && userStats.dailyResult) {
+        currentGame = { ...currentGame, ...userStats.dailyResult, puzzle };
+        renderBoard(true);
+      }
+    }
+
+    function startEndlessGame() {
+      // Find unsolved puzzles first, or pick a random one
+      const unsolved = PUZZLES.filter(p => !userStats.solvedIds.includes(p.id));
+      const pool = unsolved.length > 0 ? unsolved : PUZZLES;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+      const badge = document.getElementById('header-mode-badge');
+      badge.textContent = 'Endless';
+      badge.classList.remove('hidden');
+
+      initRound(chosen, 'endless', `Puzzle #${chosen.id}`);
+    }
+
+    function startSpecificPuzzle(puzzleId) {
+      closeModal('modal-levels');
+      const chosen = PUZZLES.find(p => p.id === puzzleId) || PUZZLES[0];
+      const badge = document.getElementById('header-mode-badge');
+      badge.textContent = 'Archive';
+      badge.classList.remove('hidden');
+
+      initRound(chosen, 'endless', `Puzzle #${chosen.id}`);
+    }
+
+    function initRound(puzzle, mode, label) {
+      currentGame = {
+        mode,
+        puzzle,
+        revealedCount: 1,
+        guesses: [],
+        hintsUsed: 0,
+        maxHints: 2,
+        status: 'playing',
+        xpEarned: 0
+      };
+
+      document.getElementById('game-puzzle-label').textContent = label;
+      const diffBadge = document.getElementById('game-difficulty-badge');
+      diffBadge.textContent = puzzle.difficulty;
+      diffBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ' + (
+        puzzle.difficulty === 'Easy' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' :
+        puzzle.difficulty === 'Medium' ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' :
+        'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+      );
+
+      // Reset UI panels
+      document.getElementById('hint-banner').classList.add('hidden');
+      document.getElementById('hint-text-container').innerHTML = '';
+      document.getElementById('result-card').classList.add('hidden');
+      document.getElementById('guess-dock').classList.remove('hidden');
+      document.getElementById('guess-input').value = '';
+
+      showScreen('screen-game');
+      renderBoard(false);
+      SoundFX.flip();
+      setTimeout(() => document.getElementById('guess-input').focus(), 150);
+    }
+
+    /**
+     * =========================================================================
+     * 6. RENDER CLUE CARDS, ATTEMPTS & POST-GAME UI
+     * =========================================================================
+     */
+    function calculatePotentialXP() {
+      const baseByClue = [500, 400, 300, 200, 100];
+      const base = baseByClue[Math.min(4, currentGame.revealedCount - 1)];
+      const hintPenalty = currentGame.hintsUsed * 50;
+      return Math.max(50, base - hintPenalty);
+    }
+
+    function renderBoard(instantReveal = false) {
+      const stack = document.getElementById('clues-stack');
+      stack.innerHTML = '';
+
+      const isOver = currentGame.status !== 'playing';
+      const cluesToShow = isOver ? 5 : currentGame.revealedCount;
+
+      currentGame.puzzle.clues.forEach((clueText, idx) => {
+        const clueNum = idx + 1;
+        const isRevealed = clueNum <= cluesToShow;
+
+        // Determine card border/accent state
+        let cardStateClasses = 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800';
+        let badgeClasses = 'bg-blue-600 text-white';
+
+        if (isOver) {
+          if (currentGame.status === 'won' && clueNum === currentGame.revealedCount) {
+            cardStateClasses = 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-700';
+            badgeClasses = 'bg-emerald-600 text-white';
+          } else if (clueNum > currentGame.revealedCount) {
+            cardStateClasses = 'bg-slate-50/90 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-800/70 opacity-85';
+            badgeClasses = 'bg-slate-400 dark:bg-slate-700 text-white';
+          }
+        }
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-4 sm:px-5 sm:py-4 transition-all duration-300 shadow-sm ${
+          isRevealed
+            ? `${cardStateClasses} ${!instantReveal && clueNum === cluesToShow ? 'animate-pop-in ring-2 ring-blue-500/20' : ''}`
+            : 'bg-slate-100/70 dark:bg-slate-900/40 border-dashed border-slate-300/80 dark:border-slate-800'
+        }`;
+
+        if (isRevealed) {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <span class="w-7 h-7 rounded-lg ${badgeClasses} font-display font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                  ${clueNum}
+                </span>
+                <span class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight">
+                  ${escapeHTML(clueText)}
+                </span>
+              </div>
+              ${isOver && clueNum > currentGame.revealedCount ? '<span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Bonus Clue</span>' : ''}
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-slate-400 dark:text-slate-600">
+              <div class="flex items-center gap-3.5">
+                <span class="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-slate-800 font-display font-bold text-xs flex items-center justify-center">
+                  ${clueNum}
+                </span>
+                <span class="text-sm font-medium tracking-wide">Locked Clue #${clueNum}</span>
+              </div>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+            </div>
+          `;
+        }
+        stack.appendChild(card);
+      });
+
+      // Update Potential XP & Hint count
+      document.getElementById('game-potential-xp').textContent = `+${calculatePotentialXP()} XP`;
+      const hintsLeft = currentGame.maxHints - currentGame.hintsUsed;
+      document.getElementById('hint-count').textContent = hintsLeft;
+      const hintBtn = document.getElementById('btn-hint');
+      hintBtn.disabled = hintsLeft <= 0 || isOver;
+      hintBtn.classList.toggle('opacity-50', hintsLeft <= 0 || isOver);
+
+      // Update Attempt Dots & Footer text
+      const dotsEl = document.getElementById('attempt-dots');
+      dotsEl.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const dot = document.createElement('span');
+        let dotColor = 'bg-slate-200 dark:bg-slate-700';
+        const guessAtStep = currentGame.guesses[i - 1];
+        if (guessAtStep) {
+          dotColor = guessAtStep.correct ? 'bg-emerald-500' : 'bg-rose-500';
+        } else if (i === currentGame.revealedCount && !isOver) {
+          dotColor = 'bg-blue-600 ring-4 ring-blue-500/20';
+        }
+        dot.className = `w-2.5 h-2.5 rounded-full transition-all ${dotColor}`;
+        dotsEl.appendChild(dot);
+      }
+
+      document.getElementById('clues-remaining-text').textContent = `Clue ${currentGame.revealedCount} of 5 revealed`;
+
+      // Render Wrong Guesses Log
+      const wrongGuesses = currentGame.guesses.filter(g => !g.correct);
+      const wrongBox = document.getElementById('wrong-guesses-box');
+      const wrongList = document.getElementById('wrong-guesses-list');
+      if (wrongGuesses.length > 0) {
+        wrongBox.classList.remove('hidden');
+        wrongList.innerHTML = wrongGuesses.map(g => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60">
+            <span class="text-[10px] opacity-70">#${g.clueIndex}</span>
+            <span class="line-through opacity-80">${escapeHTML(g.text)}</span>
+          </span>
+        `).join('');
+      } else {
+        wrongBox.classList.add('hidden');
+      }
+
+      // Render Post-Game Result Card if finished
+      if (isOver) {
+        document.getElementById('guess-dock').classList.add('hidden');
+        const resultCard = document.getElementById('result-card');
+        resultCard.classList.remove('hidden');
+
+        const badge = document.getElementById('result-badge');
+        const xpBadge = document.getElementById('result-xp-badge');
+        if (currentGame.status === 'won') {
+          const titles = ['Genius! 1-Clue Solve!', 'Brilliant! Solved in 2 Clues', 'Sharp! Solved in 3 Clues', 'Nice! Solved in 4 Clues', 'Clutch! Solved on Clue 5'];
+          badge.textContent = titles[currentGame.revealedCount - 1];
+          badge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 mb-2';
+          xpBadge.classList.remove('hidden');
+          xpBadge.querySelector('div').textContent = `+${currentGame.xpEarned}`;
+        } else {
+          badge.textContent = 'Out of Clues — Better Luck Next Time!';
+          badge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 mb-2';
+          xpBadge.classList.add('hidden');
+        }
+
+        document.getElementById('result-category-title').textContent = currentGame.puzzle.category;
+        document.getElementById('result-explanation').textContent = currentGame.puzzle.explanation;
+        document.getElementById('result-emoji-strip').textContent = generateEmojiGrid();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. SMART FUZZY & SYNONYM MATCHING ENGINE
+     * =========================================================================
+     */
+    function normalizeText(str) {
+      const stopWords = new Set(['a', 'an', 'the', 'of', 'in', 'on', 'with', 'that', 'are', 'to', 'for', 'our', 'your', 'things', 'types', 'words']);
+      return str
+        .toLowerCase()
+        .replace(/['’".,!?;:()-]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 0 && !stopWords.has(w));
+    }
+
+    function levenshtein(a, b) {
+      const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          matrix[i][j] = b[i - 1] === a[j - 1]
+            ? matrix[i - 1][j - 1]
+            : Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function isGuessCorrect(userInput, puzzle) {
+      const cleanRaw = userInput.trim().toLowerCase();
+      if (!cleanRaw) return false;
+
+      const candidateTargets = [puzzle.category, ...(puzzle.aliases || [])];
+
+      // 1. Direct normalized substring or exact match check
+      for (const target of candidateTargets) {
+        const cleanTarget = target.toLowerCase();
+        if (cleanRaw === cleanTarget) return true;
+        if (cleanRaw.length >= 4 && cleanTarget.includes(cleanRaw) && cleanRaw.length >= cleanTarget.length * 0.55) {
+          return true;
+        }
+      }
+
+      // 2. Keyword overlap & typo-tolerant Levenshtein matching
+      const guessTokens = normalizeText(cleanRaw);
+      if (guessTokens.length === 0) return false;
+
+      for (const target of candidateTargets) {
+        const targetTokens = normalizeText(target);
+        if (targetTokens.length === 0) continue;
+
+        let matchedTokens = 0;
+        for (const tWord of targetTokens) {
+          const hasMatch = guessTokens.some(gWord => {
+            if (gWord === tWord) return true;
+            // Singular/plural tolerance
+            if (gWord + 's' === tWord || tWord + 's' === gWord) return true;
+            if (gWord + 'es' === tWord || tWord + 'es' === gWord) return true;
+            // Typo tolerance for words >= 5 chars
+            if (tWord.length >= 5 && levenshtein(gWord, tWord) <= 1) return true;
+            return false;
+          });
+          if (hasMatch) matchedTokens++;
+        }
+
+        if (matchedTokens === targetTokens.length) return true;
+      }
+
+      return false;
+    }
+
+    /**
+     * =========================================================================
+     * 8. PLAYER ACTIONS (GUESS, SKIP CLUE, HINT, SHARE)
+     * =========================================================================
+     */
+    function submitGuess(e) {
+      e.preventDefault();
+      if (currentGame.status !== 'playing') return;
+
+      const input = document.getElementById('guess-input');
+      const guessText = input.value.trim();
+      if (!guessText) {
+        shakeInput();
+        return;
+      }
+
+      // Prevent duplicate guess
+      if (currentGame.guesses.some(g => g.text.toLowerCase() === guessText.toLowerCase())) {
+        showToast('You already guessed that!', 'warning');
+        shakeInput();
+        return;
+      }
+
+      const correct = isGuessCorrect(guessText, currentGame.puzzle);
+      currentGame.guesses.push({
+        text: guessText,
+        correct,
+        clueIndex: currentGame.revealedCount
+      });
+
+      input.value = '';
+
+      if (correct) {
+        handleWin();
+      } else {
+        SoundFX.wrong();
+        shakeInput();
+        if (currentGame.revealedCount < 5) {
+          currentGame.revealedCount++;
+          showToast(`Not quite! Unlocking Clue #${currentGame.revealedCount}...`, 'error');
+          setTimeout(() => SoundFX.flip(), 180);
+          renderBoard(false);
+        } else {
+          handleLoss();
+        }
+      }
+    }
+
+    function skipToNextClue() {
+      if (currentGame.status !== 'playing') return;
+      currentGame.guesses.push({
+        text: '(Skipped)',
+        correct: false,
+        clueIndex: currentGame.revealedCount
+      });
+      SoundFX.flip();
+      if (currentGame.revealedCount < 5) {
+        currentGame.revealedCount++;
+        renderBoard(false);
+      } else {
+        handleLoss();
+      }
+    }
+
+    function useHint() {
+      if (currentGame.status !== 'playing') return;
+      if (currentGame.hintsUsed >= currentGame.maxHints) return;
+
+      currentGame.hintsUsed++;
+      SoundFX.hint();
+
+      const banner = document.getElementById('hint-banner');
+      const container = document.getElementById('hint-text-container');
+      banner.classList.remove('hidden');
+
+      if (currentGame.hintsUsed === 1) {
+        container.innerHTML += `<div><strong>Hint 1 (Theme Style):</strong> ${escapeHTML(currentGame.puzzle.hint1)}</div>`;
+        showToast('Tactical Hint 1 unlocked (-50 XP)', 'info');
+      } else if (currentGame.hintsUsed === 2) {
+        const cat = currentGame.puzzle.category;
+        const words = cat.split(' ');
+        const masked = words.map(w => w[0].toUpperCase() + '•'.repeat(Math.max(1, w.length - 1))).join(' ');
+        container.innerHTML += `<div><strong>Hint 2 (Structure):</strong> ${words.length} word(s) — <code class="font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20">${masked}</code></div>`;
+        showToast('Structure Hint 2 unlocked (-50 XP)', 'info');
+      }
+
+      renderBoard(true);
+    }
+
+    function handleWin() {
+      currentGame.status = 'won';
+      currentGame.xpEarned = calculatePotentialXP();
+
+      // Update Career Stats
+      userStats.played++;
+      userStats.won++;
+      userStats.streak++;
+      userStats.maxStreak = Math.max(userStats.maxStreak, userStats.streak);
+      userStats.xp += currentGame.xpEarned;
+      userStats.distribution[currentGame.revealedCount] = (userStats.distribution[currentGame.revealedCount] || 0) + 1;
+
+      if (!userStats.solvedIds.includes(currentGame.puzzle.id)) {
+        userStats.solvedIds.push(currentGame.puzzle.id);
+      }
+
+      if (currentGame.mode === 'daily') {
+        userStats.dailyCompletedDate = getTodayDateKey();
+        userStats.dailyResult = {
+          revealedCount: currentGame.revealedCount,
+          guesses: currentGame.guesses,
+          hintsUsed: currentGame.hintsUsed,
+          status: 'won',
+          xpEarned: currentGame.xpEarned
+        };
+      }
+
+      saveStats();
+      SoundFX.win();
+      launchConfetti();
+      renderBoard(false);
+    }
+
+    function handleLoss() {
+      currentGame.status = 'lost';
+      currentGame.xpEarned = 0;
+
+      userStats.played++;
+      userStats.streak = 0;
+
+      if (currentGame.mode === 'daily') {
+        userStats.dailyCompletedDate = getTodayDateKey();
+        userStats.dailyResult = {
+          revealedCount: 5,
+          guesses: currentGame.guesses,
+          hintsUsed: currentGame.hintsUsed,
+          status: 'lost',
+          xpEarned: 0
+        };
+      }
+
+      saveStats();
+      SoundFX.lose();
+      renderBoard(false);
+    }
+
+    function playNextPuzzle() {
+      startEndlessGame();
+    }
+
+    function generateEmojiGrid() {
+      const cells = [];
+      for (let i = 1; i <= 5; i++) {
+        if (currentGame.status === 'won') {
+          if (i < currentGame.revealedCount) cells.push('🟥');
+          else if (i === currentGame.revealedCount) cells.push('🟩');
+          else cells.push('⬜');
+        } else {
+          cells.push('🟥');
+        }
+      }
+      return cells.join('');
+    }
+
+    function shareResult() {
+      const label = document.getElementById('game-puzzle-label').textContent;
+      const scoreText = currentGame.status === 'won' ? `${currentGame.revealedCount}/5` : 'X/5';
+      const grid = generateEmojiGrid();
+      const shareStr = `NexusClue ${label} — ${scoreText}\n${grid}\nCan you connect the clues?`;
+
+      // Reliable iFrame-safe Clipboard Copy
+      const textArea = document.createElement('textarea');
+      textArea.value = shareStr;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Result copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Unable to copy automatically', 'error');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    /**
+     * =========================================================================
+     * 9. EXIT FLOW, MODALS, THEME & UTILITIES
+     * =========================================================================
+     */
+    let pendingExitAction = 'menu'; // 'menu' | 'goodbye'
+
+    function handleExitClick() {
+      const isPlaying = !document.getElementById('screen-game').classList.contains('hidden') && currentGame.status === 'playing';
+      const titleEl = document.getElementById('exit-modal-title');
+      const descEl = document.getElementById('exit-modal-desc');
+      const btnEl = document.getElementById('btn-confirm-exit');
+
+      if (isPlaying) {
+        pendingExitAction = 'menu';
+        titleEl.textContent = 'Exit Active Round?';
+        descEl.textContent = 'You are in the middle of solving a puzzle. Leaving now will return you to the Main Menu.';
+        btnEl.textContent = 'Exit to Menu';
+      } else {
+        pendingExitAction = 'goodbye';
+        titleEl.textContent = 'Exit NexusClue?';
+        descEl.textContent = 'Your stats, streak, and XP are automatically saved. Ready to wrap up your session?';
+        btnEl.textContent = 'End Session';
+      }
+      openModal('modal-exit');
+    }
+
+    function navigateHomePrompt() {
+      const isPlaying = !document.getElementById('screen-game').classList.contains('hidden') && currentGame.status === 'playing';
+      if (isPlaying && currentGame.guesses.length > 0) {
+        pendingExitAction = 'menu';
+        document.getElementById('exit-modal-title').textContent = 'Return to Main Menu?';
+        document.getElementById('exit-modal-desc').textContent = 'Your current guesses on this round will be reset.';
+        document.getElementById('btn-confirm-exit').textContent = 'Leave Round';
+        openModal('modal-exit');
+      } else {
+        document.getElementById('header-mode-badge').classList.add('hidden');
+        showScreen('screen-menu');
+      }
+    }
+
+    function confirmExitAction() {
+      closeModal('modal-exit');
+      document.getElementById('header-mode-badge').classList.add('hidden');
+      if (pendingExitAction === 'menu') {
+        showScreen('screen-menu');
+      } else {
+        document.getElementById('bye-solved').textContent = userStats.won;
+        document.getElementById('bye-xp').textContent = `${userStats.xp.toLocaleString()} XP`;
+        showScreen('screen-goodbye');
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openStatsModal() {
+      document.getElementById('stat-played').textContent = userStats.played;
+      const winPct = userStats.played > 0 ? Math.round((userStats.won / userStats.played) * 100) : 0;
+      document.getElementById('stat-winpct').textContent = `${winPct}%`;
+      document.getElementById('stat-streak').textContent = userStats.streak;
+      document.getElementById('stat-maxstreak').textContent = userStats.maxStreak;
+
+      const barsContainer = document.getElementById('guess-distribution-bars');
+      const maxVal = Math.max(1, ...Object.values(userStats.distribution));
+      barsContainer.innerHTML = [1, 2, 3, 4, 5].map(num => {
+        const count = userStats.distribution[num] || 0;
+        const pct = Math.max(8, Math.round((count / maxVal) * 100));
+        return `
+          <div class="flex items-center gap-2.5 text-xs font-bold">
+            <span class="w-4 text-slate-500">${num}</span>
+            <div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-lg h-6 overflow-hidden">
+              <div class="h-full bg-blue-600 text-white flex items-center justify-end px-2 rounded-lg transition-all duration-500" style="width: ${pct}%">
+                ${count}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openModal('modal-stats');
+    }
+
+    function openPuzzleBrowser() {
+      const grid = document.getElementById('level-grid');
+      grid.innerHTML = PUZZLES.map(p => {
+        const solved = userStats.solvedIds.includes(p.id);
+        return `
+          <button onclick="startSpecificPuzzle(${p.id})" class="flex items-center justify-between p-3 rounded-xl border text-left transition-all hover:scale-[1.02] ${
+            solved
+              ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
+              : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+          }">
+            <div>
+              <div class="font-display font-bold text-sm text-slate-900 dark:text-white">#${p.id}</div>
+              <div class="text-[11px] text-slate-500">${p.difficulty}</div>
+            </div>
+            ${solved
+              ? '<span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold">✓</span>'
+              : '<span class="text-xs text-slate-400">Play</span>'}
+          </button>
+        `;
+      }).join('');
+      openModal('modal-levels');
+    }
+
+    function toggleTheme() {
+      userStats.theme = userStats.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(userStats.theme);
+      saveStats();
+    }
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleSound() {
+      SoundFX.muted = !SoundFX.muted;
+      userStats.muted = SoundFX.muted;
+      updateSoundIcon();
+      saveStats();
+    }
+
+    function updateSoundIcon() {
+      document.getElementById('icon-sound-on').classList.toggle('hidden', SoundFX.muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !SoundFX.muted);
+    }
+
+    function shakeInput() {
+      const dock = document.getElementById('guess-dock');
+      dock.classList.remove('animate-shake');
+      void dock.offsetWidth;
+      dock.classList.add('animate-shake');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+      };
+      toast.className = `px-4 py-2.5 rounded-full shadow-lg text-xs sm:text-sm font-bold animate-pop-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2200);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /**
+     * =========================================================================
+     * 10. CELEBRATION CONFETTI PARTICLE SYSTEM
+     * =========================================================================
+     */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const palette = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 13,
+        vy: Math.random() * -13 - 4,
+        size: Math.random() * 7 + 4,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38; // gravity
+          p.vx *= 0.99;
+          p.rotation += p.vRot;
+          if (p.y < canvas.height + 20) active = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        frame++;
+        if (active && frame < 150) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Boot Application
+    window.onload = function () {
+      loadStats();
+    };
+  </script>
+<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
+<style>
+  html,body{overflow-x:clip}
+  img,canvas,video{max-width:100%}
+  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+  .wingora-back:hover{background:#241a45;color:#ffc078}
+  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
+  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
+
+  /* Responsive fix (2026-12-23 audit): the floating back button must never
+     cover game controls. Inside the Wingora player the player bar already
+     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
+     bottom strip for it so every control stays reachable. */
+  html.wingora-embedded .wingora-back{display:none !important}
+  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
+
+  /* Header overflowed phones: Exit button was clipped at 360-390px. */
+  @media (max-width:560px){
+    header .max-w-3xl{padding-left:10px;padding-right:10px}
+    header .max-w-3xl>div:last-child{gap:3px}
+    header .max-w-3xl>div:last-child button{padding:8px;margin-left:0}
+    header .font-display{font-size:17px}
+  }
+</style>
+<a class="wingora-back" href="/" aria-label="Back to Wingora home">← Wingora</a>
+<script>
+(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+</script>
+</body>
+</html>

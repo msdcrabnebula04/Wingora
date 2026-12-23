@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Emoji Equation · Wingora</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#17122b" />
+  <meta name="description" content="Emoji Equation — solve maths equations written in emoji, on Wingora." />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container { width: 100%; max-width: 420px; text-align: center; }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle { font-size: 0.95rem; opacity: 0.7; margin-bottom: 16px; }
+
+    .high-score-display {
+      background: rgba(254, 202, 87, 0.15);
+      border: 1px solid rgba(254, 202, 87, 0.35);
+      border-radius: 12px;
+      padding: 10px 18px;
+      margin-bottom: 20px;
+      font-weight: 700;
+      color: #feca57;
+      font-size: 1rem;
+    }
+
+    .level-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      opacity: 0.85;
+    }
+
+    .level-badge {
+      background: rgba(255,255,255,0.12);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    .score { font-weight: 700; color: #feca57; }
+
+    .timer {
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      min-width: 70px;
+      display: inline-block;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .timer.warning {
+      background: rgba(254, 202, 87, 0.25);
+      color: #feca57;
+    }
+
+    .timer.danger {
+      background: rgba(231, 76, 60, 0.3);
+      color: #ff6b6b;
+      animation: pulse-timer 0.6s infinite;
+    }
+
+    @keyframes pulse-timer {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .puzzle-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 28px 20px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .equation {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 11px 0;
+      letter-spacing: 1px;
+      line-height: 1.5;
+    }
+
+    .emoji { font-size: 1.75rem; vertical-align: middle; }
+
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-group label { font-size: 1.7rem; }
+
+    .input-group input {
+      width: 68px;
+      height: 46px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus { border-color: #48dbfb; }
+
+    .input-group input.correct {
+      border-color: #2ecc71;
+      background: rgba(46, 204, 113, 0.15);
+    }
+
+    .input-group input.wrong {
+      border-color: #e74c3c;
+      background: rgba(231, 76, 60, 0.15);
+      animation: shake 0.4s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #ff6b6b, #feca57);
+      color: #1a1a2e;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 107, 107, 0.35);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .btn-secondary:hover { box-shadow: 0 8px 20px rgba(255,255,255,0.1); }
+
+    .btn-quit {
+      background: rgba(231, 76, 60, 0.25);
+      color: #ff6b6b;
+      border: 1px solid rgba(231, 76, 60, 0.4);
+    }
+
+    .btn-quit:hover {
+      background: rgba(231, 76, 60, 0.4);
+      box-shadow: 0 8px 20px rgba(231, 76, 60, 0.2);
+    }
+
+    .btn-pause {
+      background: rgba(72, 219, 251, 0.2);
+      color: #48dbfb;
+      border: 1px solid rgba(72, 219, 251, 0.4);
+    }
+
+    .btn-pause:hover {
+      background: rgba(72, 219, 251, 0.35);
+      box-shadow: 0 8px 20px rgba(72, 219, 251, 0.2);
+    }
+
+    .btn-reset {
+      background: rgba(155, 89, 182, 0.25);
+      color: #c39bd3;
+      border: 1px solid rgba(155, 89, 182, 0.4);
+    }
+
+    .btn-reset:hover {
+      background: rgba(155, 89, 182, 0.4);
+      box-shadow: 0 8px 20px rgba(155, 89, 182, 0.2);
+    }
+
+    /* Pause Overlay */
+    .pause-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 15, 30, 0.85);
+      border-radius: 20px;
+      z-index: 20;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .pause-overlay.active {
+      display: flex;
+    }
+
+    .pause-overlay h2 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      color: #48dbfb;
+    }
+
+    .pause-overlay p {
+      opacity: 0.7;
+      margin-bottom: 24px;
+    }
+
+    .feedback {
+      min-height: 32px;
+      margin: 12px 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .feedback.success { color: #2ecc71; }
+    .feedback.error { color: #e74c3c; }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .start-screen, .win-screen { display: none; }
+    .start-screen.active, .win-screen.active, .game-screen.active { display: block; }
+    .game-screen { display: none; }
+
+    .hint { font-size: 0.85rem; opacity: 0.6; margin-top: 16px; }
+    .emoji-big { font-size: 3.5rem; margin: 20px 0; }
+
+    .sound-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .sound-toggle:hover { background: rgba(255,255,255,0.22); }
+    .sound-toggle.muted { opacity: 0.5; }
+
+    .difficulty-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-left: 6px;
+      vertical-align: middle;
+      font-weight: 700;
+    }
+
+    .tag-easy { background: #2ecc71; color: #1a1a2e; }
+    .tag-medium { background: #feca57; color: #1a1a2e; }
+    .tag-hard { background: #ff6b6b; color: #fff; }
+    .tag-expert { background: #9b59b6; color: #fff; }
+  </style>
+</head>
+<body>
+  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
+
+  <div class="container">
+    <!-- START SCREEN -->
+    <div class="start-screen active" id="startScreen">
+      <div class="emoji-big">🍎🍌🍇</div>
+      <h1>Emoji Equation</h1>
+      <p class="subtitle">Solve the emoji math puzzles!</p>
+      <div class="high-score-display">
+        🏆 High Score: <span id="highScoreDisplay">0</span>
+      </div>
+      <button class="btn" onclick="startGame()">Play</button>
+      <p class="hint">Find the value of each emoji</p>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="game-screen" id="gameScreen">
+      <div class="level-info">
+        <span class="level-badge">
+          Level <span id="levelNum">1</span>
+          <span class="difficulty-tag" id="diffTag">Easy</span>
+        </span>
+        <span class="timer" id="timer">0:45</span>
+        <span class="score">Score: <span id="score">0</span></span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+
+      <div class="puzzle-card">
+        <div id="equations"></div>
+        <div class="inputs" id="inputs"></div>
+
+        <!-- Pause Overlay -->
+        <div class="pause-overlay" id="pauseOverlay">
+          <h2>⏸ Paused</h2>
+          <p>Take your time</p>
+          <button class="btn" onclick="togglePause()">Resume</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="btn-row">
+        <button class="btn" onclick="checkAnswer()">Check</button>
+        <button class="btn btn-secondary" onclick="showHint()">Hint</button>
+        <button class="btn btn-reset" onclick="resetLevel()">Reset</button>
+        <button class="btn btn-pause" id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button class="btn btn-quit" onclick="quitGame()">Quit</button>
+      </div>
+    </div>
+
+    <!-- WIN SCREEN -->
+    <div class="win-screen" id="winScreen">
+      <div class="emoji-big">🎉</div>
+      <h1>You Win!</h1>
+      <p class="subtitle">Final Score: <span id="finalScore">0</span></p>
+      <div class="high-score-display">
+        🏆 High Score: <span id="winHighScore">0</span>
+      </div>
+      <div id="newHighScoreMsg" style="display:none; color:#feca57; font-weight:800; margin-bottom:16px; font-size:1.2rem;">
+        🎊 New High Score! 🎊
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="startGame()">Play Again</button>
+        <button class="btn btn-secondary" onclick="quitGame()">Quit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== SOUND SYSTEM ==========
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15) {
+      if (!soundEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSuccess() {
+      playTone(523.25, 0.12, 'sine', 0.12);
+      setTimeout(() => playTone(659.25, 0.12, 'sine', 0.12), 100);
+      setTimeout(() => playTone(783.99, 0.25, 'sine', 0.14), 200);
+    }
+
+    function playError() {
+      playTone(200, 0.15, 'square', 0.08);
+      setTimeout(() => playTone(150, 0.2, 'square', 0.08), 120);
+    }
+
+    function playClick() {
+      playTone(800, 0.06, 'sine', 0.08);
+    }
+
+    function playHint() {
+      playTone(440, 0.1, 'triangle', 0.1);
+      setTimeout(() => playTone(554, 0.15, 'triangle', 0.1), 100);
+    }
+
+    function playWin() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+        setTimeout(() => playTone(freq, 0.2, 'sine', 0.12), i * 120);
+      });
+    }
+
+    function playLevelStart() {
+      playTone(392, 0.1, 'sine', 0.1);
+      setTimeout(() => playTone(523.25, 0.15, 'sine', 0.1), 100);
+    }
+
+    function playNewHigh() {
+      [659.25, 783.99, 1046.50, 1318.51].forEach((freq, i) => {
+        setTimeout(() => playTone(freq, 0.18, 'sine', 0.13), i * 100);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggle');
+      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      btn.classList.toggle('muted', !soundEnabled);
+      if (soundEnabled) playClick();
+    }
+
+    // ========== HIGH SCORE ==========
+    function getHighScore() {
+      return parseInt(localStorage.getItem('emojiEquationHighScore') || '0');
+    }
+
+    function saveHighScore(newScore) {
+      const current = getHighScore();
+      if (newScore > current) {
+        localStorage.setItem('emojiEquationHighScore', newScore.toString());
+        return true;
+      }
+      return false;
+    }
+
+    function updateHighScoreDisplay() {
+      const hs = getHighScore();
+      document.getElementById('highScoreDisplay').textContent = hs;
+      document.getElementById('winHighScore').textContent = hs;
+    }
+
+    // ========== LEVELS (16 total) ==========
+    // ========== PROCEDURAL PUZZLE GENERATOR ==========
+    // Every new game creates completely unique puzzles
+
+    const EMOJI_POOLS = [
+      ["🍎", "🍌", "🍇", "🍓", "🍊", "🍋", "🍑", "🍒"],
+      ["🐱", "🐶", "🐰", "🦊", "🐼", "🐨", "🐯", "🦁"],
+      ["🍕", "🍔", "🍟", "🍩", "🍪", "🧁", "🍰", "🍦"],
+      ["🌟", "🌙", "☀️", "⭐", "✨", "💫", "🌈", "☁️"],
+      ["🚀", "🪐", "👽", "🛸", "🌌", "☄️", "🌍", "🌑"],
+      ["🎸", "🎺", "🥁", "🎹", "🎻", "🎤", "🎧", "🎷"],
+      ["⚽", "🏀", "🎾", "🏈", "⚾", "🏐", "🏉", "🎱"],
+      ["👑", "💍", "💎", "🔮", "🎯", "🏆", "🥇", "⚔️"],
+      ["🌵", "🌻", "🌷", "🌹", "🌴", "🌲", "🍀", "🌸"],
+      ["🔥", "💧", "🌿", "❄️", "⚡", "🌪️", "🌊", "🪨"],
+      ["🦄", "🐉", "🦅", "🐺", "🦋", "🐝", "🐢", "🐙"],
+      ["🧠", "💡", "📚", "🔬", "🧪", "🔭", "💻", "📱"]
+    ];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickUnique(arr, count) {
+      const shuffled = [...arr].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, count);
+    }
+
+    // Generate one valid puzzle for a given difficulty
+    function generatePuzzle(difficulty) {
+      const pool = EMOJI_POOLS[randInt(0, EMOJI_POOLS.length - 1)];
+      let numVars, valueRange, maxCount;
+
+      if (difficulty === "Easy") {
+        numVars = 2;
+        valueRange = [3, 8];
+        maxCount = 3;
+      } else if (difficulty === "Medium") {
+        numVars = 3;
+        valueRange = [3, 9];
+        maxCount = 4;
+      } else if (difficulty === "Hard") {
+        numVars = 3;
+        valueRange = [4, 12];
+        maxCount = 4;
+      } else { // Expert
+        numVars = 3;
+        valueRange = [4, 14];
+        maxCount = 5;
+      }
+
+      const emojis = pickUnique(pool, numVars);
+      const values = {};
+      emojis.forEach(e => {
+        values[e] = randInt(valueRange[0], valueRange[1]);
+      });
+
+      // Sometimes make two emojis equal (adds a nice twist)
+      if (numVars >= 3 && Math.random() < 0.35) {
+        values[emojis[2]] = values[emojis[1]];
+      }
+
+      const equations = [];
+
+      // Equation 1: several of the first emoji
+      const count1 = randInt(2, Math.min(maxCount, 4));
+      const left1 = Array(count1).fill(emojis[0]);
+      equations.push({
+        left: left1,
+        right: values[emojis[0]] * count1
+      });
+
+      // Equation 2: first + second
+      equations.push({
+        left: [emojis[0], emojis[1]],
+        right: values[emojis[0]] + values[emojis[1]]
+      });
+
+      if (numVars >= 3) {
+        // Equation 3: second + third
+        equations.push({
+          left: [emojis[1], emojis[2]],
+          right: values[emojis[1]] + values[emojis[2]]
+        });
+
+        // Equation 4: several of the last emoji (helps confirm)
+        const countLast = randInt(2, Math.min(maxCount, 4));
+        equations.push({
+          left: Array(countLast).fill(emojis[numVars - 1]),
+          right: values[emojis[numVars - 1]] * countLast
+        });
+      } else {
+        // Easy: one more equation with second emoji
+        const count2 = randInt(2, 3);
+        equations.push({
+          left: Array(count2).fill(emojis[1]),
+          right: values[emojis[1]] * count2
+        });
+      }
+
+      // Build a helpful hint
+      const firstCount = equations[0].left.length;
+      const hint = `${firstCount} ${emojis[0]} = ${equations[0].right} → one ${emojis[0]} = ${values[emojis[0]]}.`;
+
+      return {
+        difficulty,
+        equations,
+        answers: values,
+        hint
+      };
+    }
+
+    // Create a full run of unique puzzles
+    function createNewLevels() {
+      const result = [];
+      // 3 Easy, 4 Medium, 5 Hard, 4 Expert = 16 levels
+      for (let i = 0; i < 3; i++) result.push(generatePuzzle("Easy"));
+      for (let i = 0; i < 4; i++) result.push(generatePuzzle("Medium"));
+      for (let i = 0; i < 5; i++) result.push(generatePuzzle("Hard"));
+      for (let i = 0; i < 4; i++) result.push(generatePuzzle("Expert"));
+      return result;
+    }
+
+    let currentLevel = 0;
+    let score = 0;
+    let usedHint = false;
+    let activeLevels = [];
+    let timerInterval = null;
+    let timeLeft = 0;
+    let isPaused = false;
+
+    // Time limits per difficulty (seconds)
+    const TIME_LIMITS = {
+      Easy: 50,
+      Medium: 40,
+      Hard: 35,
+      Expert: 30
+    };
+
+    function startGame() {
+      initAudio();
+      playClick();
+      currentLevel = 0;
+      score = 0;
+      usedHint = false;
+      isPaused = false;
+      activeLevels = createNewLevels();   // brand new unique puzzles every game
+      document.getElementById('startScreen').classList.remove('active');
+      document.getElementById('winScreen').classList.remove('active');
+      document.getElementById('gameScreen').classList.add('active');
+      document.getElementById('newHighScoreMsg').style.display = 'none';
+      document.getElementById('pauseOverlay').classList.remove('active');
+      document.getElementById('pauseBtn').textContent = 'Pause';
+      loadLevel();
+    }
+
+    function quitGame() {
+      playClick();
+      stopTimer();
+      isPaused = false;
+      document.getElementById('pauseOverlay').classList.remove('active');
+      document.getElementById('pauseBtn').textContent = 'Pause';
+      document.getElementById('gameScreen').classList.remove('active');
+      document.getElementById('winScreen').classList.remove('active');
+      document.getElementById('startScreen').classList.add('active');
+      updateHighScoreDisplay();
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function togglePause() {
+      if (!document.getElementById('gameScreen').classList.contains('active')) return;
+
+      isPaused = !isPaused;
+      const overlay = document.getElementById('pauseOverlay');
+      const pauseBtn = document.getElementById('pauseBtn');
+
+      if (isPaused) {
+        stopTimer();
+        overlay.classList.add('active');
+        pauseBtn.textContent = 'Resume';
+        // Disable inputs while paused
+        document.querySelectorAll('#inputs input').forEach(inp => inp.disabled = true);
+        playClick();
+      } else {
+        overlay.classList.remove('active');
+        pauseBtn.textContent = 'Pause';
+        document.querySelectorAll('#inputs input').forEach(inp => inp.disabled = false);
+        // Resume timer from remaining time
+        if (timeLeft > 0) {
+          startTimer(timeLeft);
+        }
+        playClick();
+        // Refocus first input
+        setTimeout(() => {
+          const first = document.querySelector('#inputs input:not([disabled])');
+          if (first) first.focus();
+        }, 50);
+      }
+    }
+
+    function resetLevel() {
+      if (isPaused) return; // don't reset while paused
+      if (!document.getElementById('gameScreen').classList.contains('active')) return;
+
+      playClick();
+      usedHint = false;
+
+      // Clear inputs
+      document.querySelectorAll('#inputs input').forEach(inp => {
+        inp.value = '';
+        inp.classList.remove('correct', 'wrong');
+        inp.disabled = false;
+      });
+
+      // Clear feedback
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('feedback').className = 'feedback';
+
+      // Restart timer for this difficulty
+      const level = activeLevels[currentLevel];
+      const limit = TIME_LIMITS[level.difficulty] || 40;
+      startTimer(limit);
+
+      // Focus first input
+      setTimeout(() => {
+        const first = document.querySelector('#inputs input');
+        if (first) first.focus();
+      }, 50);
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timer');
+      el.textContent = formatTime(timeLeft);
+      el.classList.remove('warning', 'danger');
+      if (timeLeft <= 10) {
+        el.classList.add('danger');
+      } else if (timeLeft <= 20) {
+        el.classList.add('warning');
+      }
+    }
+
+    function startTimer(seconds) {
+      stopTimer();
+      timeLeft = seconds;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+          stopTimer();
+          onTimeUp();
+        }
+      }, 1000);
+    }
+
+    function onTimeUp() {
+      playError();
+      const feedback = document.getElementById('feedback');
+      feedback.textContent = "⏰ Time's up!";
+      feedback.className = 'feedback error';
+
+      // Disable inputs
+      document.querySelectorAll('#inputs input').forEach(inp => {
+        inp.disabled = true;
+        inp.classList.add('wrong');
+      });
+
+      // Move to next level after short delay (0 points)
+      setTimeout(() => {
+        currentLevel++;
+        if (currentLevel >= activeLevels.length) {
+          // Finished (even with timeouts)
+          playWin();
+          const isNewHigh = saveHighScore(score);
+          document.getElementById('gameScreen').classList.remove('active');
+          document.getElementById('winScreen').classList.add('active');
+          document.getElementById('finalScore').textContent = score;
+          document.getElementById('progressFill').style.width = '100%';
+          updateHighScoreDisplay();
+          if (isNewHigh) {
+            document.getElementById('newHighScoreMsg').style.display = 'block';
+            playNewHigh();
+          } else {
+            document.getElementById('newHighScoreMsg').style.display = 'none';
+          }
+        } else {
+          loadLevel();
+        }
+      }, 1500);
+    }
+
+    function loadLevel() {
+      usedHint = false;
+      isPaused = false;
+      stopTimer();
+      document.getElementById('pauseOverlay').classList.remove('active');
+      document.getElementById('pauseBtn').textContent = 'Pause';
+      const level = activeLevels[currentLevel];
+      document.getElementById('levelNum').textContent = currentLevel + 1;
+      document.getElementById('score').textContent = score;
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('feedback').className = 'feedback';
+
+      // Difficulty tag
+      const tag = document.getElementById('diffTag');
+      tag.textContent = level.difficulty;
+      tag.className = 'difficulty-tag tag-' + level.difficulty.toLowerCase();
+
+      // Progress
+      const progress = (currentLevel / activeLevels.length) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+
+      // Start timer for this difficulty
+      const limit = TIME_LIMITS[level.difficulty] || 40;
+      startTimer(limit);
+
+      // Equations
+      const eqContainer = document.getElementById('equations');
+      eqContainer.innerHTML = '';
+      level.equations.forEach(eq => {
+        const div = document.createElement('div');
+        div.className = 'equation';
+        const leftSide = eq.left.map(e => `<span class="emoji">${e}</span>`).join(' + ');
+        div.innerHTML = `${leftSide} = ${eq.right}`;
+        eqContainer.appendChild(div);
+      });
+
+      // Inputs
+      const inputContainer = document.getElementById('inputs');
+      inputContainer.innerHTML = '';
+      Object.keys(level.answers).forEach(emoji => {
+        const group = document.createElement('div');
+        group.className = 'input-group';
+        group.innerHTML = `
+          <label>${emoji}</label>
+          <input type="number" id="val-${emoji}" min="0" max="99" placeholder="?">
+        `;
+        inputContainer.appendChild(group);
+      });
+
+      playLevelStart();
+
+      setTimeout(() => {
+        const first = document.querySelector('#inputs input');
+        if (first) first.focus();
+      }, 100);
+    }
+
+    function checkAnswer() {
+      if (isPaused) return;
+      const level = activeLevels[currentLevel];
+      let allCorrect = true;
+
+      Object.keys(level.answers).forEach(emoji => {
+        const input = document.getElementById(`val-${emoji}`);
+        const userVal = parseInt(input.value);
+        if (userVal === level.answers[emoji]) {
+          input.classList.remove('wrong');
+          input.classList.add('correct');
+        } else {
+          input.classList.remove('correct');
+          input.classList.add('wrong');
+          allCorrect = false;
+        }
+      });
+
+      const feedback = document.getElementById('feedback');
+
+      if (allCorrect) {
+        stopTimer();
+        feedback.textContent = 'Correct! 🎉';
+        feedback.className = 'feedback success';
+        playSuccess();
+
+        // Points based on difficulty + small time bonus
+        let points = 100;
+        if (level.difficulty === "Medium") points = 120;
+        if (level.difficulty === "Hard") points = 150;
+        if (level.difficulty === "Expert") points = 200;
+        if (usedHint) points = Math.floor(points * 0.6);
+
+        // Time bonus (up to +30 points for finishing with lots of time left)
+        const timeBonus = Math.floor(timeLeft / 2);
+        points += timeBonus;
+
+        score += points;
+        document.getElementById('score').textContent = score;
+
+        setTimeout(() => {
+          currentLevel++;
+          if (currentLevel >= activeLevels.length) {
+            // Finished all levels
+            playWin();
+            const isNewHigh = saveHighScore(score);
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('winScreen').classList.add('active');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('progressFill').style.width = '100%';
+            updateHighScoreDisplay();
+
+            if (isNewHigh) {
+              document.getElementById('newHighScoreMsg').style.display = 'block';
+              playNewHigh();
+            } else {
+              document.getElementById('newHighScoreMsg').style.display = 'none';
+            }
+          } else {
+            loadLevel();
+          }
+        }, 900);
+      } else {
+        feedback.textContent = 'Not quite... try again!';
+        feedback.className = 'feedback error';
+        playError();
+      }
+    }
+
+    function showHint() {
+      if (isPaused || usedHint) return;
+      usedHint = true;
+      playHint();
+      const level = activeLevels[currentLevel];
+      document.getElementById('feedback').textContent = '💡 ' + level.hint;
+      document.getElementById('feedback').className = 'feedback';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && document.getElementById('gameScreen').classList.contains('active') && !isPaused) {
+        checkAnswer();
+      }
+      // Space bar also toggles pause during game
+      if (e.key === ' ' && document.getElementById('gameScreen').classList.contains('active')) {
+        e.preventDefault();
+        togglePause();
+      }
+    });
+
+    // Show high score on load
+    updateHighScoreDisplay();
+  </script>
+<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
+<style>
+  html,body{overflow-x:clip}
+  img,canvas,video{max-width:100%}
+  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+  .wingora-back:hover{background:#241a45;color:#ffc078}
+  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
+  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
+
+  /* Responsive fix (2026-12-23 audit): the floating back button must never
+     cover game controls. Inside the Wingora player the player bar already
+     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
+     bottom strip for it so every control stays reachable. */
+  html.wingora-embedded .wingora-back{display:none !important}
+  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
+</style>
+<a class="wingora-back" href="/" aria-label="Back to Wingora home">← Wingora</a>
+<script>
+(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+</script>
+</body>
+</html>
