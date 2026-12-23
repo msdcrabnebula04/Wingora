@@ -44,15 +44,19 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0;line-height:1.02}h1 .accent{color
 .current .ph{color:var(--muted);font-weight:600}
 .chip{min-width:36px;height:42px;padding:0 4px;border-radius:9px;background:var(--amber);color:#241505;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #c47f2e}
 .board-wrap{display:flex;justify-content:center}
-.board{position:relative;width:min(100%,500px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
-.grid{display:grid;gap:5px;width:100%;height:100%}
-.cell{position:relative;border:0;border-radius:12px;background:linear-gradient(180deg,#3a2f7d,#2a2160);color:var(--ink);font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(1.05rem,5.5vw,1.7rem);cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35);z-index:1}
-.cell:focus-visible{outline:3px solid var(--amber);outline-offset:1px;z-index:3}
+.board{position:relative;width:min(100%,500px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.grid{display:grid;gap:5px;width:100%;height:100%;touch-action:none}
+/* No z-index/transform/filter on .cell: that would create a stacking context
+   trapping the letter under the SVG path layer. The letter span sits above
+   the line (z-index 3), the line above the cell fill (z-index 2). */
+.cell{position:relative;border:0;border-radius:12px;background:linear-gradient(180deg,#3a2f7d,#2a2160);color:var(--ink);font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(1.05rem,5.5vw,1.7rem);cursor:grab;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
+.cell .letter{position:relative;z-index:3;pointer-events:none;line-height:1}
+.cell:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
 .cell.wall{background:repeating-linear-gradient(45deg,#241d4d 0 8px,#1c1640 8px 16px);box-shadow:none;cursor:default;color:rgba(185,178,221,.35);font-size:1rem}
-.cell.inpath{background:var(--amber);color:#241505;transform:scale(1.06);z-index:2}
+.cell.inpath{background:var(--amber);color:#241505;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.55)}
 .cell.done{color:#1b1440}
-.cell.hintcell{animation:hintpulse .7s ease-in-out 3;outline:3px solid var(--teal);outline-offset:1px;z-index:3}
-@keyframes hintpulse{50%{filter:brightness(1.8);transform:scale(1.12)}}
+.cell.hintcell{animation:hintpulse .7s ease-in-out 3;outline:3px solid var(--teal);outline-offset:1px}
+@keyframes hintpulse{50%{background:var(--teal);color:#07332c}}
 .paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .msg{min-height:28px;text-align:center;font-weight:600;color:var(--muted);margin:14px 4px 4px;line-height:1.45}
 .msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
@@ -320,6 +324,7 @@ const COLORS=["#4fd8c4","#ffb454","#ff7a8a","#9a7bff","#6ec3ff"];
 const EMOJI=["🟩","🟧","🟥","🟪","🟦"];
 let mode="daily",puzzle=null,completed=[],currentPath=[],selectedSlot=null,hintCell=null;
 let won=false,hints=0,errors=0,elapsed=0,timerId=null,dragging=false;
+let dragPointerId=null,dragPoint=null,lastPointerClient=null; /* dragPoint: {x,y} in cell units */
 let store={streak:0,solved:0,lastDaily:"",best:{},daily:null};
 try{const s=JSON.parse(localStorage.getItem("wingora-weave")||"null");if(s)store=Object.assign(store,s)}catch(e){}
 function save(){try{localStorage.setItem("wingora-weave",JSON.stringify(store))}catch(e){}}
@@ -332,6 +337,7 @@ function startTimer(){
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
 function newPuzzle(){
   won=false;completed=[];currentPath=[];selectedSlot=null;hintCell=null;hints=0;errors=0;elapsed=0;
+  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;
   if(mode==="daily")puzzle=generatePuzzle("medium",hashSeed("weave-"+todayKey()));
   else puzzle=generatePuzzle(mode,(Math.random()*1e9)>>>0);
   if(mode==="daily"&&dailyDoneToday()){
@@ -348,6 +354,77 @@ function ownerOf(r,c){
   return found||null;
 }
 function currentWord(){return currentPath.map(([r,c])=>puzzle.grid[r][c]).join("")}
+/* ---- SVG snake paths: above cell fills, below letters (see .letter) ----
+   Each path is a dark casing + coloured core through the cell centres with
+   rounded joins/caps and direction chevrons, so it stays visible on top of
+   the amber traced cells and the coloured completed cells. The current
+   path also gets a live preview segment from its last centre to the
+   pointer. Called on every pointermove, so it only touches the SVG. */
+const CURRENT_LINE="#12a594";
+function renderPaths(){
+  const svg=$("paths");if(!puzzle)return;
+  const size=puzzle.size,NS="http://www.w3.org/2000/svg";
+  svg.setAttribute("viewBox","0 0 "+size+" "+size);
+  svg.innerHTML="";
+  const el=(name,attrs)=>{const n=document.createElementNS(NS,name);
+    for(const k in attrs)n.setAttribute(k,attrs[k]);svg.appendChild(n);return n};
+  const centre=([r,c])=>[c+0.5,r+0.5];
+  const stroke=(pts,color,width,opacity,cls)=>{
+    if(pts.length<2)return;
+    el("polyline",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:"none",
+      stroke:color,"stroke-width":width,"stroke-linecap":"round",
+      "stroke-linejoin":"round",opacity:opacity,"class":cls});
+  };
+  const chevrons=pts=>{
+    for(let i=1;i<pts.length;i++){
+      const[ax,ay]=pts[i-1],[bx,by]=pts[i];
+      const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
+      if(len<0.9)continue; /* only full cell-to-cell segments */
+      const ux=dx/len,uy=dy/len,mx=(ax+bx)/2,my=(ay+by)/2,s=0.11;
+      const tip=[mx+ux*s,my+uy*s];
+      const back=[mx-ux*s,my-uy*s];
+      const p1=[back[0]-uy*s,back[1]+ux*s],p2=[back[0]+uy*s,back[1]-ux*s];
+      el("polyline",{points:p1.join(",")+" "+tip.join(",")+" "+p2.join(","),
+        fill:"none",stroke:"rgba(27,20,64,.7)","stroke-width":0.07,
+        "stroke-linecap":"round","stroke-linejoin":"round","class":"chevron"});
+    }
+  };
+  const snake=(pts,color,mainWidth,casingOpacity,cls)=>{
+    if(!pts.length)return;
+    if(pts.length===1){
+      el("circle",{cx:pts[0][0],cy:pts[0][1],r:mainWidth*0.72,fill:"#1b1440",opacity:casingOpacity,"class":cls+"-casing"});
+      el("circle",{cx:pts[0][0],cy:pts[0][1],r:mainWidth*0.55,fill:color,"class":cls});
+      return;
+    }
+    stroke(pts,"#1b1440",mainWidth+0.12,casingOpacity,cls+"-casing");
+    stroke(pts,color,mainWidth,1,cls);
+    chevrons(pts);
+  };
+  completed.forEach(cw=>{
+    const pts=cw.path.map(centre);
+    snake(pts,COLORS[cw.slotIdx%COLORS.length],0.3,0.38,"path-completed");
+    if(pts.length)el("circle",{cx:pts[0][0],cy:pts[0][1],r:0.09,fill:"#fff",
+      stroke:"#1b1440","stroke-width":0.04,"class":"path-start"});
+  });
+  if(currentPath.length){
+    const pts=currentPath.map(centre);
+    snake(pts,CURRENT_LINE,0.32,0.55,"path-current");
+    const head=pts[pts.length-1];
+    if(dragging&&dragPoint){
+      const dx=dragPoint.x-head[0],dy=dragPoint.y-head[1];
+      if(Math.hypot(dx,dy)>0.04){
+        const tip=[dragPoint.x,dragPoint.y];
+        stroke([head,tip],"#1b1440",0.44,0.45,"path-preview-casing");
+        stroke([head,tip],CURRENT_LINE,0.32,0.8,"path-preview");
+        el("circle",{cx:tip[0],cy:tip[1],r:0.1,fill:"#fff",stroke:CURRENT_LINE,
+          "stroke-width":0.05,"class":"path-preview-tip"});
+      }
+    }else{
+      el("circle",{cx:head[0],cy:head[1],r:0.13,fill:"#fff",stroke:CURRENT_LINE,
+        "stroke-width":0.06,"class":"path-head"});
+    }
+  }
+}
 function render(){
   document.querySelectorAll(".mode").forEach(b=>{
     b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
@@ -393,9 +470,10 @@ function render(){
     cell.dataset.r=r;cell.dataset.c=c;cell.setAttribute("role","gridcell");
     const ch=puzzle.grid[r][c];
     cell.setAttribute("aria-label",t().cellLabel(r,c,ch==="#"?null:ch));
-    if(ch==="#"){cell.classList.add("wall");cell.textContent="✕";cell.tabIndex=-1}
+    const letter=document.createElement("span");letter.className="letter";
+    letter.textContent=ch==="#"?"✕":ch;cell.appendChild(letter);
+    if(ch==="#"){cell.classList.add("wall");cell.tabIndex=-1}
     else{
-      cell.textContent=ch;
       const owner=ownerOf(r,c);
       if(owner){cell.classList.add("done");cell.style.background=COLORS[owner.slotIdx%COLORS.length]}
       if(inPath.has(r+","+c))cell.classList.add("inpath");
@@ -403,20 +481,7 @@ function render(){
     }
     grid.appendChild(cell);
   }
-  /* path overlay */
-  const svg=$("paths");svg.setAttribute("viewBox","0 0 "+size+" "+size);
-  svg.innerHTML="";
-  const line=(pts,color,width,opacity)=>{
-    if(pts.length<2)return;
-    const pl=document.createElementNS("http://www.w3.org/2000/svg","polyline");
-    pl.setAttribute("points",pts.map(([r,c])=>(c+0.5)+","+(r+0.5)).join(" "));
-    pl.setAttribute("fill","none");pl.setAttribute("stroke",color);
-    pl.setAttribute("stroke-width",width);pl.setAttribute("stroke-linecap","round");
-    pl.setAttribute("stroke-linejoin","round");pl.setAttribute("opacity",opacity);
-    svg.appendChild(pl);
-  };
-  completed.forEach(cw=>line(cw.path,"rgba(27,20,64,.55)",0.16,1));
-  line(currentPath,"rgba(255,180,84,.85)",0.2,1);
+  renderPaths();
   $("statStreak").textContent=store.streak;$("statSolved").textContent=store.solved;
   $("statFound").textContent=completed.length+"/"+puzzle.solutions.length;
   $("undoBtn").disabled=won||(!completed.length&&!currentPath.length);
@@ -433,19 +498,43 @@ function renderBest(){
   });
 }
 function setMsg(text,kind){const m=$("msg");m.textContent=text;m.className="msg"+(kind?" "+kind:"")}
+function isBlocked(r,c){
+  return r<0||c<0||r>=puzzle.size||c>=puzzle.size||
+    puzzle.grid[r][c]==="#"||!!ownerOf(r,c); /* wall tile or finished word */
+}
+/* One tracing step. Returns true if the path changed.
+   - orthogonal neighbours only; a diagonal is snapped through a free
+     orthogonal intermediate cell, and blocked if both are walls/finished
+   - dragging back onto any earlier path cell adjacent to the head
+     backtracks (truncates) to that cell
+   - other already-traced cells cannot be revisited */
 function stepInto(r,c){
-  if(won||puzzle.grid[r][c]==="#"||ownerOf(r,c))return;
-  hintCell=null;
+  if(won||isBlocked(r,c))return false;
   const len=currentPath.length;
-  if(!len){currentPath.push([r,c]);sfx.step(0);render();return}
+  if(!len){hintCell=null;currentPath.push([r,c]);sfx.step(0);render();return true}
   const last=currentPath[len-1];
-  if(last[0]===r&&last[1]===c)return;
-  if(len>=2){const prev=currentPath[len-2];
-    if(prev[0]===r&&prev[1]===c){currentPath.pop();sfx.step(currentPath.length-1);render();return}}
-  if(currentPath.some(([pr,pc])=>pr===r&&pc===c))return;
-  if(Math.abs(last[0]-r)+Math.abs(last[1]-c)===1){
-    currentPath.push([r,c]);sfx.step(currentPath.length-1);render();
+  if(last[0]===r&&last[1]===c)return false;
+  const dr=r-last[0],dc=c-last[1],dist=Math.abs(dr)+Math.abs(dc);
+  const idx=currentPath.findIndex(([pr,pc])=>pr===r&&pc===c);
+  if(idx>=0){
+    if(dist===1&&idx<len-1){
+      hintCell=null;currentPath.length=idx+1;
+      sfx.step(idx);render();return true;
+    }
+    return false;
   }
+  if(dist===1){
+    hintCell=null;currentPath.push([r,c]);
+    sfx.step(currentPath.length-1);render();return true;
+  }
+  if(Math.abs(dr)===1&&Math.abs(dc)===1){
+    for(const[ir,ic]of[[last[0],c],[r,last[1]]]){
+      if(!isBlocked(ir,ic)&&!currentPath.some(([pr,pc])=>pr===ir&&pc===ic)){
+        if(stepInto(ir,ic))return stepInto(r,c);
+      }
+    }
+  }
+  return false;
 }
 function submitPath(){
   if(!currentPath.length)return;
@@ -533,18 +622,25 @@ function confetti(){
   }
   document.body.appendChild(box);setTimeout(()=>box.remove(),4600);
 }
-/* pointer tracing */
+/* pointer tracing: Pointer Events + capture on the board (which render()
+   never rebuilds), geometric cell lookup so gaps between tiles still trace,
+   and interpolated sampling so a fast drag cannot skip cells. */
 const board=$("board");
-function cellFromEvent(e){
-  const el=document.elementFromPoint(e.clientX,e.clientY);
-  if(el&&el.classList&&el.classList.contains("cell"))return[+el.dataset.r,+el.dataset.c];
-  const tg=e.target.closest?e.target.closest(".cell"):null;
-  return tg?[+tg.dataset.r,+tg.dataset.c]:null;
+function boardPointXY(clientX,clientY){
+  const rect=board.getBoundingClientRect(),size=puzzle.size;
+  const clamp=v=>Math.max(0,Math.min(size,v));
+  return{x:clamp((clientX-rect.left)/rect.width*size),
+         y:clamp((clientY-rect.top)/rect.height*size)};
 }
+function cellAtPoint(p){
+  const size=puzzle.size;
+  return[Math.min(size-1,Math.floor(p.y)),Math.min(size-1,Math.floor(p.x))];
+}
+function cellFromEvent(e){return cellAtPoint(boardPointXY(e.clientX,e.clientY))}
 board.addEventListener("pointerdown",e=>{
-  if(won)return;
-  const cell=cellFromEvent(e);if(!cell)return;
-  const[r,c]=cell;
+  if(won||dragging)return;
+  if(e.button!==undefined&&e.button!==0)return; /* primary button / touch only */
+  const[r,c]=cellFromEvent(e);
   const owner=ownerOf(r,c);
   if(owner){selectedSlot=selectedSlot===owner.slotIdx?null:owner.slotIdx;sfx.tap();render();return}
   if(puzzle.grid[r][c]==="#")return;
@@ -560,17 +656,42 @@ board.addEventListener("pointerdown",e=>{
     if(Math.abs(last[0]-r)+Math.abs(last[1]-c)!==1&&!currentPath.some(([pr,pc])=>pr===r&&pc===c))
       currentPath=[];
   }
-  dragging=true;selectedSlot=null;
+  dragging=true;dragPointerId=e.pointerId;selectedSlot=null;
+  dragPoint=boardPointXY(e.clientX,e.clientY);
+  lastPointerClient={x:e.clientX,y:e.clientY};
+  try{board.setPointerCapture(e.pointerId)}catch(err){}
   stepInto(r,c);
+  renderPaths();
 });
 board.addEventListener("pointermove",e=>{
-  if(!dragging||won)return;
-  const cell=cellFromEvent(e);if(cell)stepInto(cell[0],cell[1]);
+  if(!dragging||won||e.pointerId!==dragPointerId)return;
+  e.preventDefault();
+  const events=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+  for(const ev of events){
+    const from=lastPointerClient||{x:ev.clientX,y:ev.clientY};
+    const dist=Math.hypot(ev.clientX-from.x,ev.clientY-from.y);
+    const steps=Math.max(1,Math.min(80,Math.ceil(dist/6)));
+    for(let s=1;s<=steps;s++){
+      const p=boardPointXY(from.x+(ev.clientX-from.x)*s/steps,
+                           from.y+(ev.clientY-from.y)*s/steps);
+      const[r,c]=cellAtPoint(p);
+      stepInto(r,c);
+    }
+    lastPointerClient={x:ev.clientX,y:ev.clientY};
+  }
+  dragPoint=boardPointXY(e.clientX,e.clientY);
+  renderPaths(); /* live preview segment follows the pointer */
 });
-window.addEventListener("pointerup",()=>{
-  if(!dragging)return;dragging=false;
-  if(currentPath.length>=2)submitPath();
-});
+function endDrag(e,submit){
+  if(!dragging)return;
+  if(e&&e.pointerId!==undefined&&e.pointerId!==dragPointerId)return;
+  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;
+  if(submit&&currentPath.length>=2)submitPath();
+  else renderPaths();
+}
+board.addEventListener("pointerup",e=>endDrag(e,true));
+board.addEventListener("pointercancel",e=>endDrag(e,false));
+window.addEventListener("pointerup",e=>endDrag(e,true)); /* if capture failed */
 board.addEventListener("keydown",e=>{
   const cell=e.target.closest?e.target.closest(".cell"):null;if(!cell||won)return;
   let r=+cell.dataset.r,c=+cell.dataset.c;const size=puzzle.size;
@@ -584,9 +705,16 @@ board.addEventListener("keydown",e=>{
     e.preventDefault();
     if(!currentPath.length)stepInto(r,c);
     else submitPath();
+    /* render() rebuilt the grid, so restore focus or arrows go nowhere */
+    const f=currentPath.length?currentPath[currentPath.length-1]:[r,c];
+    const el=board.querySelector('[data-r="'+f[0]+'"][data-c="'+f[1]+'"]');if(el)el.focus();
   }else if(e.key==="Backspace"){
     e.preventDefault();undoAction();
-  }else if(e.key==="Escape"){currentPath=[];render()}
+    const el=board.querySelector('[data-r="'+r+'"][data-c="'+c+'"]');if(el)el.focus();
+  }else if(e.key==="Escape"){
+    currentPath=[];render();
+    const el=board.querySelector('[data-r="'+r+'"][data-c="'+c+'"]');if(el)el.focus();
+  }
 });
 function undoAction(){
   if(won)return;

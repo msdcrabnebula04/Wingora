@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Sudoku — Wingora</title>
+<meta name="description" content="Paper Sudoku: a calm daily Sudoku with the look and feel of a paper notebook, from Wingora.">
+<style>
+:root{--bg:#14102a;--panel:#211a45;--panel2:#2a2160;--ink:#f4f1ff;--muted:#b9b2dd;--amber:#ffb454;--teal:#4fd8c4;--coral:#ff7a8a;--violet:#9a7bff;--paper:#f6ecd7;--paper2:#efe0c3;--pencil:#2456a6;--paperink:#2b2118;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#173f4a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:16px 14px 40px;overflow-x:hidden}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #3a2f7d}
+.topright{display:flex;gap:8px;align-items:center}
+.iconbtn{min-width:48px;min-height:44px;border-radius:999px;background:var(--panel);border:1px solid #3a2f7d;font-size:19px}
+.lang{display:flex;background:var(--panel);border:1px solid #3a2f7d;border-radius:999px;padding:3px}
+.lang button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.hero{text-align:center;margin:6px 0 16px}
+.hero .glyphs{font-size:30px;letter-spacing:8px;line-height:1.35;margin-bottom:4px}
+h1{font-size:clamp(34px,8vw,52px);font-weight:800;letter-spacing:.5px}
+h1 .paperword{color:var(--paper)}h1 .sudo{color:var(--amber)}
+.tag{color:var(--muted);margin-top:4px;font-size:15px}
+.streakpill{display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:6px 14px;border-radius:999px;background:#3a2a12;border:1px solid var(--amber);color:var(--amber);font-weight:800;font-size:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2f7d;border-radius:var(--r);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button,.btn{min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:700;padding:8px 10px}
+.tabs button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+label.diff{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:600}
+select{min-height:48px;border-radius:14px;background:#1a1440;border:1px solid #45379a;padding:8px 10px;flex:1;min-width:0}
+.dailybanner{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:10px 12px;border-radius:14px;background:#173f4a;border:1px solid var(--teal);color:var(--ink);font-weight:700;font-size:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+.stat b{display:block;font-size:18px;white-space:nowrap}
+.stat span{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.stat .pausebtn{min-height:44px;min-width:44px;border:0;background:transparent;font-size:16px;padding:0 4px;vertical-align:middle}
+/* --- paper board --- */
+.boardwrap{position:relative;width:min(100%,520px);margin:6px auto}
+.paper{background:linear-gradient(180deg,#f9f0dc,var(--paper) 55%,var(--paper2));border-radius:10px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 1px #d8c49a;position:relative}
+.paper::before{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:.5;background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(160,120,60,.07) 26px 27px)}
+.board{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);aspect-ratio:1;border:3px solid var(--paperink);border-radius:4px;overflow:hidden;position:relative;background:var(--paper)}
+.cell{border:0;border-right:1px solid #b8a888;border-bottom:1px solid #b8a888;background:transparent;color:var(--pencil);font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:clamp(17px,5.6vw,30px);font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;position:relative;padding:0;min-width:0;min-height:0;-webkit-tap-highlight-color:transparent}
+.cell.br{border-right:3px solid var(--paperink)}
+.cell.bb{border-bottom:3px solid var(--paperink)}
+.cell.nr{border-right:0}
+.cell.nb{border-bottom:0}
+.cell.given{color:var(--paperink);font-family:Georgia,"Times New Roman",serif;font-weight:800;cursor:default}
+.cell.hinted{color:#0c7a68}
+.cell.peer{background:rgba(255,180,84,.22)}
+.cell.same{background:rgba(79,216,196,.45)}
+.cell.selected{background:rgba(255,180,84,.65);box-shadow:inset 0 0 0 3px #b96a00}
+.cell.wrong{color:#c81e3a;background:rgba(255,122,138,.35)}
+.cell.wrong.selected{background:rgba(255,122,138,.55)}
+.cell.pop{animation:cellpop .3s ease}
+@keyframes cellpop{0%{transform:scale(.75)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.cell .notes{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:8%}
+.cell .notes i{font-style:normal;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:clamp(8px,2.4vw,13px);font-weight:700;color:#6b5a3e;display:flex;align-items:center;justify-content:center;line-height:1}
+.cell .notes i.hot{color:#b96a00;background:rgba(255,180,84,.55);border-radius:50%}
+.pauseveil{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(20,16,42,.88);border-radius:10px;text-align:center;padding:16px}
+.pauseveil .big{font-size:44px}
+.pauseveil p{color:var(--muted);font-weight:600}
+.msg{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-weight:600;margin:10px 2px 2px;line-height:1.45}
+.msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.controls .btn{position:relative}
+.controls .btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#06302a}
+.controls .btn .badge{position:absolute;top:4px;right:6px;font-size:10px;font-weight:800;background:var(--amber);color:#2a1a00;border-radius:999px;padding:1px 6px}
+.numpad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:10px}
+.numpad button{min-height:56px;border-radius:12px;border:1px solid #45379a;background:#1a1440;color:var(--ink);font-size:22px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0;min-width:0}
+.numpad button small{font-size:10px;font-weight:700;color:var(--muted);line-height:1}
+.numpad button:active{transform:scale(.95)}
+.numpad button.done{opacity:.32}
+.numpad button.hot{border-color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#06302a}
+.btn.share{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.btn:active{transform:scale(.97)}
+details{margin-top:14px;background:var(--panel);border:1px solid #3a2f7d;border-radius:var(--r);padding:6px 16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15px}
+details p{color:var(--muted);line-height:1.7;margin-bottom:14px;white-space:pre-line}
+.win{display:none;text-align:center;margin-top:14px;background:linear-gradient(180deg,#173f4a,#1c2a5e);border:1px solid var(--teal);border-radius:var(--r);padding:20px 16px}
+.win.show{display:block;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.9) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.win .big{font-size:48px;animation:bounce 1s ease}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}70%{transform:translateY(3px)}}
+.win h2{font-size:27px;margin:6px 0}
+.win p{color:var(--muted);margin-bottom:12px;line-height:1.6}
+.winstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
+.winstats .stat{background:rgba(20,16,42,.55)}
+.win.show .winstats .stat{animation:rise .5s ease both}
+.win.show .winstats .stat:nth-child(2){animation-delay:.08s}
+.win.show .winstats .stat:nth-child(3){animation-delay:.16s}
+.win.show .winstats .stat:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.win .btn{margin:4px;min-height:48px}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,7,26,.78);padding:18px}
+.modal .box{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--coral);border-radius:var(--r);padding:22px 18px;max-width:400px;width:100%;text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.modal .big{font-size:44px}
+.modal h2{font-size:23px;margin:6px 0}
+.modal p{color:var(--muted);line-height:1.6;margin-bottom:14px}
+.modal .btn{display:block;width:100%;margin:8px 0;min-height:52px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (max-width:420px){.card{padding:12px}.paper{padding:7px}.winstats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:15px}.controls{gap:6px}.controls .btn{font-size:13px;padding:8px 4px}.numpad{gap:4px}.numpad button{font-size:19px;min-height:52px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../">← Wingora</a>
+    <div class="topright">
+      <button class="iconbtn" id="soundBtn" aria-pressed="false" aria-label="Sound on/off">🔊</button>
+      <div class="lang" role="group" aria-label="Language / ভাষা">
+        <button id="langEn" aria-pressed="true">EN</button>
+        <button id="langBn" aria-pressed="false">বাংলা</button>
+      </div>
+    </div>
+  </div>
+  <header class="hero">
+    <div class="glyphs" aria-hidden="true">📝 ✏️</div>
+    <h1><span class="paperword">Paper</span> <span class="sudo">Sudoku</span></h1>
+    <p class="tag" data-i18n="tag">Sudoku with the calm look and feel of a paper notebook.</p>
+    <div><span class="streakpill" id="streakPill">🔥 0</span></div>
+  </header>
+  <main class="card">
+    <div class="tabs" role="group" aria-label="Mode">
+      <button id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily</button>
+      <button id="modePractice" aria-pressed="false" data-i18n="practice">🎲 Practice</button>
+    </div>
+    <div class="dailybanner" id="dailyBanner" hidden></div>
+    <div class="row" id="diffRow" hidden>
+      <label class="diff"><span data-i18n="difficulty">Difficulty</span>
+        <select id="difficulty">
+          <option value="easy" data-i18n="easy">Easy</option>
+          <option value="medium" selected data-i18n="medium">Medium</option>
+          <option value="hard" data-i18n="hard">Hard</option>
+          <option value="expert" data-i18n="expert">Expert</option>
+        </select>
+      </label>
+      <button class="btn" id="newPuzzle" data-i18n="newPuzzle">New puzzle</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b><span id="statTime">0:00</span><button class="pausebtn" id="pauseBtn" aria-label="Pause">⏸️</button></b><span data-i18n="time">Time</span></div>
+      <div class="stat"><b id="statMistakes">0/3</b><span data-i18n="mistakes">Mistakes</span></div>
+      <div class="stat"><b id="statHints">0</b><span data-i18n="hints">Hints</span></div>
+      <div class="stat"><b id="statBest">—</b><span data-i18n="best">Best</span></div>
+    </div>
+    <div class="boardwrap">
+      <div class="paper">
+        <div class="board" id="board" role="grid" aria-label="Sudoku board"></div>
+      </div>
+      <div class="pauseveil" id="pauseVeil" hidden>
+        <div class="big" aria-hidden="true">☕</div>
+        <p data-i18n="pausedText">Paused — the page is covered so you can't peek.</p>
+        <button class="btn primary" id="resumeBtn" data-i18n="resume">▶ Resume</button>
+      </div>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="controls">
+      <button class="btn" id="undoBtn" data-i18n="undo">↩ Undo</button>
+      <button class="btn" id="eraseBtn" data-i18n="erase">🧽 Erase</button>
+      <button class="btn" id="notesBtn" aria-pressed="false"><span data-i18n="notes">✏️ Notes</span><span class="badge" id="notesBadge" hidden>ON</span></button>
+      <button class="btn" id="hintBtn" data-i18n="hint">💡 Hint</button>
+    </div>
+    <div class="numpad" id="numpad" role="group" aria-label="Number pad"></div>
+    <section class="win" id="winBox" aria-live="polite">
+      <div class="big" aria-hidden="true">🏆</div>
+      <h2 data-i18n="winTitle">Page complete!</h2>
+      <p id="winText"></p>
+      <div class="winstats">
+        <div class="stat"><b id="winTime">0:00</b><span data-i18n="time">Time</span></div>
+        <div class="stat"><b id="winMistakes">0</b><span data-i18n="mistakes">Mistakes</span></div>
+        <div class="stat"><b id="winHints">0</b><span data-i18n="hints">Hints</span></div>
+        <div class="stat"><b id="winStreak">0 🔥</b><span data-i18n="streak">Streak</span></div>
+      </div>
+      <button class="btn share" id="shareBtn" data-i18n="share">📤 Share result</button>
+      <button class="btn primary" id="winNext" data-i18n="playPractice">Play a practice puzzle</button>
+    </section>
+  </main>
+  <details>
+    <summary data-i18n="how">How to play</summary>
+    <ul id="howList"></ul>
+  </details>
+  <details>
+    <summary data-i18n="yourStats">Your stats</summary>
+    <p id="statsText"></p>
+  </details>
+</div>
+<div class="modal" id="mistakeModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="mistakeTitle">
+  <div class="box">
+    <div class="big" aria-hidden="true">🙈</div>
+    <h2 id="mistakeTitle" data-i18n="mistakeTitle">Three mistakes!</h2>
+    <p data-i18n="mistakeText">That's 3 mistakes on this page. Keep going with a fresh mistake counter, or start a new puzzle?</p>
+    <button class="btn primary" id="continueBtn" data-i18n="keepGoing">Keep playing</button>
+    <button class="btn" id="restartBtn" data-i18n="newPuzzle2">New puzzle</button>
+  </div>
+</div>
+<script>
+"use strict";
+/*LOGIC-START*/
+/* Paper Sudoku logic: 9x9, values 0=empty, 1-9 digits. Every generated
+   puzzle is dug out of a full solution and solver-verified to have exactly
+   one solution. Holes are dug in 180-degree symmetric pairs (paper style),
+   with a final single-cell pass only if a hard target is still unmet. */
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function makeRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+const DIFF_GIVENS={easy:42,medium:34,hard:29,expert:24};
+function peersOf(i){
+  const r=Math.floor(i/9),c=i%9,out=[];
+  for(let k=0;k<9;k++){if(k!==c)out.push(r*9+k);if(k!==r)out.push(k*9+c)}
+  const br=r-r%3,bc=c-c%3;
+  for(let dr=0;dr<3;dr++)for(let dc=0;dc<3;dc++){const j=(br+dr)*9+(bc+dc);if(j!==i&&Math.floor(j/9)!==r&&j%9!==c)out.push(j)}
+  return out;
+}
+const PEERS=[];for(let i=0;i<81;i++)PEERS.push(peersOf(i));
+/* Count solutions up to `limit` with bitmask MRV backtracking. */
+function countSolutions(grid,limit){
+  const g=grid.slice(),rows=new Array(9).fill(0),cols=new Array(9).fill(0),boxes=new Array(9).fill(0);
+  for(let i=0;i<81;i++){const v=g[i];if(v){const b=1<<v,r=Math.floor(i/9),c=i%9,bx=Math.floor(r/3)*3+Math.floor(c/3);
+    if((rows[r]&b)||(cols[c]&b)||(boxes[bx]&b))return 0;
+    rows[r]|=b;cols[c]|=b;boxes[bx]|=b}}
+  let count=0;
+  (function solve(){
+    if(count>=limit)return;
+    let best=-1,bestMask=0,bestBits=10;
+    for(let i=0;i<81;i++){
+      if(g[i])continue;
+      const r=Math.floor(i/9),c=i%9,bx=Math.floor(r/3)*3+Math.floor(c/3);
+      const mask=~(rows[r]|cols[c]|boxes[bx])&0x3FE;
+      let bits=0,m=mask;while(m){bits+=m&1;m>>=1}
+      if(bits===0)return;
+      if(bits<bestBits){bestBits=bits;best=i;bestMask=mask;if(bits===1)break}
+    }
+    if(best===-1){count++;return}
+    const r=Math.floor(best/9),c=best%9,bx=Math.floor(r/3)*3+Math.floor(c/3);
+    for(let v=1;v<=9;v++){
+      const b=1<<v;if(!(bestMask&b))continue;
+      g[best]=v;rows[r]|=b;cols[c]|=b;boxes[bx]|=b;
+      solve();
+      g[best]=0;rows[r]&=~b;cols[c]&=~b;boxes[bx]&=~b;
+      if(count>=limit)return;
+    }
+  })();
+  return count;
+}
+function fullSolution(rng){
+  const g=new Array(81).fill(0);
+  (function fill(pos){
+    if(pos===81)return true;
+    const order=shuffled([1,2,3,4,5,6,7,8,9],rng);
+    for(const v of order){
+      let ok=true;
+      for(const p of PEERS[pos])if(g[p]===v){ok=false;break}
+      if(!ok)continue;
+      g[pos]=v;if(fill(pos+1))return true;g[pos]=0;
+    }
+    return false;
+  })(0);
+  return g;
+}
+function generateSudoku(seed,difficulty,_try){
+  const rng=makeRng(seed);
+  const solution=fullSolution(rng);
+  const puzzle=solution.slice();
+  const target=DIFF_GIVENS[difficulty]||DIFF_GIVENS.medium;
+  let givens=81;
+  const pairs=[];
+  for(let i=0;i<40;i++)pairs.push([i,80-i]);
+  for(const pair of shuffled(pairs,rng)){
+    if(givens<=target)break;
+    const cells=givens-2>=target?pair:[pair[0]];
+    const saved=cells.map(i=>puzzle[i]);
+    cells.forEach(i=>{puzzle[i]=0});
+    if(countSolutions(puzzle,2)===1){givens-=cells.length}
+    else cells.forEach((idx,k)=>{puzzle[idx]=saved[k]});
+  }
+  if(givens>target){ /* symmetric digging stalled: single-cell pass */
+    const singles=shuffled(Array.from({length:81},(_,i)=>i),rng);
+    for(const i of singles){
+      if(givens<=target)break;
+      if(!puzzle[i])continue;
+      const saved=puzzle[i];puzzle[i]=0;
+      if(countSolutions(puzzle,2)===1)givens--;else puzzle[i]=saved;
+    }
+  }
+  if(givens>target+1&&(_try||0)<12){ /* digging stalled: deterministic retry, keep the leanest */
+    const alt=generateSudoku((seed+0x9e3779b9)>>>0,difficulty,(_try||0)+1);
+    if(alt.givens<givens)return alt;
+  }
+  return {puzzle:puzzle,solution:solution,givens:givens,difficulty:difficulty};
+}
+/*LOGIC-END*/
+
+const I18N={
+en:{tag:"Sudoku with the calm look and feel of a paper notebook.",daily:"📅 Daily",practice:"🎲 Practice",difficulty:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",expert:"Expert",newPuzzle:"New puzzle",newPuzzle2:"New puzzle",time:"Time",mistakes:"Mistakes",hints:"Hints",best:"Best",streak:"Streak",undo:"↩ Undo",erase:"🧽 Erase",notes:"✏️ Notes",hint:"💡 Hint",winTitle:"Page complete!",playPractice:"Play a practice puzzle",share:"📤 Share result",copied:"✅ Copied! Paste it anywhere.",how:"How to play",yourStats:"Your stats",pausedText:"Paused — the page is covered so you can't peek.",resume:"▶ Resume",mistakeTitle:"Three mistakes!",mistakeText:"That's 3 mistakes on this page. Keep going with a fresh mistake counter, or start a new puzzle?",keepGoing:"Keep playing",
+howItems:["Fill every row, column and 3×3 box with the digits 1–9, each exactly once.","Tap a square, then tap a number below. Printed digits can't change; your pencil digits are blue.","✏️ Notes mode writes small pencil candidates in a square. Placing a correct digit rubs that candidate out of its row, column and box automatically.","A wrong digit turns red and counts as a mistake — 3 mistakes and you choose: keep playing or start fresh.","💡 Hint writes in one correct digit for you (counted in your stats). The small number under each pad digit shows how many are left to place.","Every puzzle has exactly one solution. The daily page is the same for everyone today; practice pages are endless.","Keyboard: arrows move, 1–9 write, Backspace erases, N notes, H hint, U undo, P pause."],
+dailyDone:(n,s)=>"✅ Daily #"+n+" done! Come back tomorrow. Streak: "+s+" 🔥",
+dailyResume:"Welcome back — your daily page was saved.",
+practiceResume:"Welcome back — your practice page was saved.",
+wrong:"✗ That digit doesn't belong there.",
+notesOn:"✏️ Notes mode on — tap numbers to pencil in candidates.",
+notesOff:"Notes mode off.",
+hintUsed:"💡 Hint written in. Hints are counted, so use them wisely!",
+nothingUndo:"Nothing to undo yet.",
+selectFirst:"Tap a square on the page first.",
+givenCell:"Printed digits can't change — pick an empty square.",
+paused:"⏸️ Paused.",
+winText:(t,m,h)=>"Solved in "+t+" with "+m+" mistake"+(m===1?"":"s")+" and "+h+" hint"+(h===1?"":"s")+". 📝",
+statsText:(w,best,avg,maxs)=>"Pages finished: "+w+"\nBest time: "+best+" · Average: "+avg+"\nLongest daily streak: "+maxs+" 🔥",
+shareHead:(n)=>"Paper Sudoku #"+n+" 📝",sharePractice:d=>"Paper Sudoku ("+d+") 📝"},
+bn:{tag:"কাগজের খাতার মতো শান্ত দেখতে সুডোকু — ধীরে-সুস্থে খেলুন।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",difficulty:"কঠিনতা",easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",expert:"বিশেষজ্ঞ",newPuzzle:"নতুন পাজল",newPuzzle2:"নতুন পাজল",time:"সময়",mistakes:"ভুল",hints:"ইঙ্গিত",best:"সেরা",streak:"ধারাবাহিক",undo:"↩ ফেরত",erase:"🧽 মুছুন",notes:"✏️ নোট",hint:"💡 ইঙ্গিত",winTitle:"পৃষ্ঠা শেষ!",playPractice:"অনুশীলন পাজল খেলুন",share:"📤 ফলাফল শেয়ার করুন",copied:"✅ কপি হয়েছে! যেকোনো জায়গায় পেস্ট করুন।",how:"কীভাবে খেলবেন",yourStats:"আপনার পরিসংখ্যান",pausedText:"বিরতি — উঁকি দেওয়া যাবে না বলে পৃষ্ঠাটা ঢেকে রাখা হয়েছে।",resume:"▶ আবার শুরু",mistakeTitle:"তিনটি ভুল!",mistakeText:"এই পৃষ্ঠায় ৩টি ভুল হয়ে গেছে। ভুলের হিসাব নতুন করে শুরু করে খেলতে থাকবেন, নাকি নতুন পাজল নেবেন?",keepGoing:"খেলতে থাকুন",
+howItems:["প্রতিটি সারি, কলাম আর ৩×৩ বাক্সে ১–৯ সংখ্যাগুলো বসান — প্রতিটি ঠিক একবার করে।","একটি ঘরে ট্যাপ করে নিচের সংখ্যায় ট্যাপ করুন। ছাপানো সংখ্যা বদলানো যায় না; আপনার পেনসিলের সংখ্যা নীল।","✏️ নোট মোডে ঘরে ছোট ছোট সম্ভাব্য সংখ্যা লেখা যায়। সঠিক সংখ্যা বসালে তার সারি, কলাম আর বাক্স থেকে সেই নোট নিজে থেকেই মুছে যায়।","ভুল সংখ্যা লাল হয়ে যাবে আর ভুল হিসেবে গোনা হবে — ৩টি ভুল হলে বেছে নিন: খেলতে থাকবেন নাকি নতুন করে শুরু করবেন।","💡 ইঙ্গিত একটি সঠিক সংখ্যা লিখে দেয় (পরিসংখ্যানে গোনা হয়)। প্রতিটি সংখ্যার নিচের ছোট সংখ্যাটি বলে দেয় আর কয়টি বসানো বাকি।","প্রতিটি পাজলের ঠিক একটি সমাধান আছে। আজকের দৈনিক পৃষ্ঠা সবার জন্য একই; অনুশীলন পৃষ্ঠা শেষ নেই।","কীবোর্ড: তীর চিহ্নে নড়ুন, ১–৯ লিখুন, Backspace মুছুন, N নোট, H ইঙ্গিত, U ফেরত, P বিরতি।"],
+dailyDone:(n,s)=>"✅ দৈনিক #"+n+" শেষ! কাল আবার আসুন। ধারাবাহিক: "+s+" 🔥",
+dailyResume:"ফিরে আসায় স্বাগতম — আপনার দৈনিক পৃষ্ঠা সেভ করা ছিল।",
+practiceResume:"ফিরে আসায় স্বাগতম — আপনার অনুশীলন পৃষ্ঠা সেভ করা ছিল।",
+wrong:"✗ এই সংখ্যাটা এখানে বসে না।",
+notesOn:"✏️ নোট মোড চালু — সংখ্যায় ট্যাপ করে সম্ভাব্য সংখ্যা লিখুন।",
+notesOff:"নোট মোড বন্ধ।",
+hintUsed:"💡 ইঙ্গিত লিখে দেওয়া হয়েছে। ইঙ্গিত গোনা হয়, তাই ভেবে ব্যবহার করুন!",
+nothingUndo:"ফেরত নেওয়ার মতো কিছু নেই এখনো।",
+selectFirst:"আগে পৃষ্ঠার একটি ঘরে ট্যাপ করুন।",
+givenCell:"ছাপানো সংখ্যা বদলানো যায় না — খালি ঘর বেছে নিন।",
+paused:"⏸️ বিরতি।",
+winText:(t,m,h)=>t+" সময়ে সমাধান, "+m+"টি ভুল আর "+h+"টি ইঙ্গিত নিয়ে। 📝",
+statsText:(w,best,avg,maxs)=>"শেষ করা পৃষ্ঠা: "+w+"\nসেরা সময়: "+best+" · গড়: "+avg+"\nসবচেয়ে লম্বা দৈনিক ধারাবাহিক: "+maxs+" 🔥",
+shareHead:(n)=>"Paper Sudoku #"+n+" 📝",sharePractice:d=>"Paper Sudoku ("+d+") 📝"}
+};
+let lang="en";
+try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function dateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayStr(){return dateStr(new Date())}
+function puzzleNumber(){const epoch=new Date(2025,0,1),now=new Date();now.setHours(0,0,0,0);return Math.round((now-epoch)/86400000)+1}
+/* --- sound (WebAudio synth, persisted mute) --- */
+let muted=store.get("wingora-muted")==="1",audioCtx=null;
+function tone(freq,dur,type,delay,vol){
+  if(muted)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const t0=audioCtx.currentTime+(delay||0);
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.12,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.02);
+  }catch(e){}
+}
+const sfx={
+  tap:()=>tone(520,0.07,"sine",0,0.06),
+  pencil:()=>tone(900,0.05,"triangle",0,0.05),
+  place:v=>tone(380+v*45,0.1,"sine",0,0.09),
+  error:()=>{tone(180,0.18,"sawtooth",0,0.06);tone(140,0.2,"sawtooth",0.07,0.06)},
+  hint:()=>{tone(880,0.12,"sine",0,0.09);tone(1174,0.16,"sine",0.09,0.09)},
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,0.28,"triangle",i*0.11,0.12))
+};
+function syncSoundBtn(){$("soundBtn").textContent=muted?"🔇":"🔊";$("soundBtn").setAttribute("aria-pressed",muted)}
+$("soundBtn").addEventListener("click",()=>{muted=!muted;store.set("wingora-muted",muted?"1":"0");syncSoundBtn();if(!muted)sfx.tap()});
+/* --- confetti --- */
+function confetti(){
+  if(reduced)return;
+  const cv=$("confetti"),ctx=cv.getContext("2d");
+  cv.width=innerWidth;cv.height=innerHeight;
+  const colors=["#ffb454","#4fd8c4","#ff7a8a","#9a7bff","#f6ecd7"];
+  const parts=Array.from({length:130},()=>({
+    x:innerWidth*(0.25+Math.random()*0.5),y:innerHeight*0.55,
+    vx:(Math.random()-0.5)*11,vy:-(6+Math.random()*9),
+    s:5+Math.random()*7,c:colors[Math.floor(Math.random()*colors.length)],
+    r:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,a:1
+  }));
+  (function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    for(const p of parts){
+      if(p.a<=0)continue;alive=true;
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.32;p.vx*=0.985;p.r+=p.vr;p.a-=0.008;
+      ctx.save();ctx.globalAlpha=Math.max(0,p.a);ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore();
+    }
+    if(alive)requestAnimationFrame(frame);else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function countUp(el,target,suffix){
+  suffix=suffix||"";
+  if(reduced||target<=0){el.textContent=target+suffix;return}
+  const t0=performance.now();
+  (function step(t){
+    const k=Math.min(1,(t-t0)/700);
+    el.textContent=Math.round(target*(1-Math.pow(1-k,3)))+suffix;
+    if(k<1)requestAnimationFrame(step);
+  })(t0);
+}
+/* --- stats / streak --- */
+function loadStats(){
+  let s={wins:0,streak:0,maxStreak:0,lastDaily:null,best:null,totalTime:0,bestBy:{}};
+  try{s=Object.assign(s,JSON.parse(store.get("wingora-sudoku-stats")||"{}"))}catch(e){}
+  if(!s.bestBy||typeof s.bestBy!=="object")s.bestBy={};
+  if(s.lastDaily&&s.lastDaily!==todayStr()){
+    const y=new Date();y.setDate(y.getDate()-1);
+    if(s.lastDaily!==dateStr(y))s.streak=0;
+  }
+  return s;
+}
+let stats=loadStats();
+function saveStats(){store.set("wingora-sudoku-stats",JSON.stringify(stats));renderStats()}
+function renderStats(){
+  const t=I18N[lang];
+  $("streakPill").textContent="🔥 "+stats.streak;
+  $("statsText").textContent=t.statsText(stats.wins,stats.best?fmt(stats.best):"—",
+    stats.wins?fmt(Math.round(stats.totalTime/stats.wins)):"—",stats.maxStreak);
+}
+/* --- game state --- */
+let mode="daily",difficulty="medium";
+let puzzle=null,board=[],notes=[],given=[],hinted=new Set();
+let selected=-1,notesMode=false,won=false,counted=false;
+let mistakes=0,totalMistakes=0,hintsUsed=0,seconds=0,paused=false;
+let history=[],timerId=null,lastPop=-1;
+function bestKey(){return mode==="daily"?"daily":difficulty}
+function loadBest(){const v=stats.bestBy[bestKey()];return v||null}
+function setMsg(text,kind){const m=$("msg");m.textContent=text||"";m.className="msg"+(kind?" "+kind:"")}
+function emptyNotes(){return Array.from({length:81},()=>new Array(10).fill(false))}
+function snapshot(){return {board:board.slice(),notes:notes.map(n=>n.slice()),hinted:Array.from(hinted)}}
+function pushHistory(){history.push(snapshot());if(history.length>200)history.shift()}
+function startTimer(){
+  stopTimer();
+  timerId=setInterval(()=>{if(!paused&&!won&&$("mistakeModal").hidden){seconds++;$("statTime").textContent=fmt(seconds);if(seconds%5===0)saveGame()}},1000);
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function newGame(seed,diff){
+  puzzle=generateSudoku(seed,diff);
+  board=puzzle.puzzle.slice();
+  given=puzzle.puzzle.map(v=>v!==0);
+  notes=emptyNotes();hinted=new Set();history=[];
+  selected=-1;won=false;counted=false;
+  mistakes=0;totalMistakes=0;hintsUsed=0;seconds=0;paused=false;
+  $("winBox").classList.remove("show");
+  $("pauseVeil").hidden=true;$("mistakeModal").hidden=true;
+  render();startTimer();saveGame();
+}
+function dailySeed(){return hashSeed("wingora-sudoku-daily-"+todayStr())}
+function startDaily(resume){
+  mode="daily";difficulty="medium";
+  syncModeUI();
+  if(resume&&restoreGame("daily")){renderDailyBanner();return}
+  newGame(dailySeed(),"medium");
+  renderDailyBanner();
+}
+function startPractice(fresh){
+  mode="practice";
+  difficulty=$("difficulty").value;
+  syncModeUI();
+  $("dailyBanner").hidden=true;
+  if(!fresh&&restoreGame("practice"))return;
+  newGame((Math.random()*4294967296)>>>0,difficulty);
+  setMsg("","");
+}
+function syncModeUI(){
+  $("modeDaily").setAttribute("aria-pressed",mode==="daily");
+  $("modePractice").setAttribute("aria-pressed",mode==="practice");
+  $("diffRow").hidden=mode!=="practice";
+}
+function renderDailyBanner(){
+  const b=$("dailyBanner"),t=I18N[lang];
+  if(mode!=="daily"){b.hidden=true;return}
+  if(stats.lastDaily===todayStr()&&won){b.hidden=false;b.textContent=t.dailyDone(puzzleNumber(),stats.streak)}
+  else b.hidden=true;
+}
+function saveGame(){
+  if(!puzzle)return;
+  store.set("wingora-sudoku-save",JSON.stringify({
+    mode:mode,date:todayStr(),difficulty:difficulty,
+    puzzle:puzzle.puzzle,solution:puzzle.solution,board:board,
+    notes:notes.map(n=>{let s="";for(let v=1;v<=9;v++)if(n[v])s+=v;return s}),
+    hinted:Array.from(hinted),mistakes:mistakes,totalMistakes:totalMistakes,
+    hintsUsed:hintsUsed,seconds:seconds,won:won,counted:counted
+  }));
+}
+function restoreGame(wantMode){
+  let s=null;
+  try{s=JSON.parse(store.get("wingora-sudoku-save")||"null")}catch(e){}
+  if(!s||s.mode!==wantMode||!Array.isArray(s.puzzle)||s.puzzle.length!==81)return false;
+  if(wantMode==="daily"&&s.date!==todayStr())return false;
+  difficulty=s.difficulty||"medium";
+  if(wantMode==="practice")$("difficulty").value=difficulty;
+  puzzle={puzzle:s.puzzle,solution:s.solution,givens:s.puzzle.filter(v=>v).length,difficulty:difficulty};
+  board=s.board.slice();given=s.puzzle.map(v=>v!==0);
+  notes=emptyNotes();
+  (s.notes||[]).forEach((str,i)=>{if(i<81)String(str).split("").forEach(ch=>{const v=+ch;if(v>=1&&v<=9)notes[i][v]=true})});
+  hinted=new Set(s.hinted||[]);history=[];
+  mistakes=s.mistakes||0;totalMistakes=s.totalMistakes||0;
+  hintsUsed=s.hintsUsed||0;seconds=s.seconds||0;
+  won=!!s.won;counted=!!s.counted;paused=false;selected=-1;
+  $("pauseVeil").hidden=true;$("mistakeModal").hidden=true;
+  render();
+  if(won){showWin(false)}else{$("winBox").classList.remove("show");startTimer();
+    setMsg(I18N[lang][wantMode==="daily"?"dailyResume":"practiceResume"],"good")}
+  return true;
+}
+/* --- rendering --- */
+function buildBoard(){
+  const b=$("board");b.innerHTML="";
+  for(let i=0;i<81;i++){
+    const r=Math.floor(i/9),c=i%9;
+    const btn=document.createElement("button");
+    btn.type="button";btn.className="cell";btn.dataset.i=i;
+    btn.setAttribute("role","gridcell");
+    if(c===2||c===5)btn.classList.add("br");
+    if(r===2||r===5)btn.classList.add("bb");
+    if(c===8)btn.classList.add("nr");
+    if(r===8)btn.classList.add("nb");
+    btn.addEventListener("click",()=>selectCell(i,true));
+    b.appendChild(btn);
+  }
+  const pad=$("numpad");pad.innerHTML="";
+  for(let v=1;v<=9;v++){
+    const btn=document.createElement("button");
+    btn.type="button";btn.dataset.v=v;
+    btn.innerHTML=v+"<small></small>";
+    btn.setAttribute("aria-label","Number "+v);
+    btn.addEventListener("click",()=>inputNumber(v));
+    pad.appendChild(btn);
+  }
+}
+function remaining(v){
+  let placed=0;
+  for(let i=0;i<81;i++)if(board[i]===v&&board[i]===puzzle.solution[i])placed++;
+  return 9-placed;
+}
+function render(){
+  if(!puzzle)return;
+  const selVal=selected>=0?board[selected]:0;
+  const peerSet=selected>=0?new Set(PEERS[selected]):new Set();
+  const cells=$("board").children;
+  for(let i=0;i<81;i++){
+    const el=cells[i],v=board[i];
+    el.classList.toggle("given",given[i]);
+    el.classList.toggle("hinted",hinted.has(i));
+    el.classList.toggle("peer",peerSet.has(i));
+    el.classList.toggle("same",!!selVal&&v===selVal&&i!==selected);
+    el.classList.toggle("selected",i===selected);
+    el.classList.toggle("wrong",!!v&&!given[i]&&v!==puzzle.solution[i]);
+    el.classList.toggle("pop",i===lastPop);
+    if(v){el.textContent=v}
+    else{
+      let html="",any=false;
+      for(let n=1;n<=9;n++){const on=notes[i][n];if(on)any=true;
+        html+='<i class="'+(on&&selVal===n?"hot":"")+'">'+(on?n:"")+"</i>"}
+      el.innerHTML=any?'<span class="notes">'+html+"</span>":"";
+    }
+    el.setAttribute("aria-label","Row "+(Math.floor(i/9)+1)+" column "+(i%9+1)+(v?", "+v:", empty"));
+  }
+  lastPop=-1;
+  const pad=$("numpad").children;
+  for(let v=1;v<=9;v++){
+    const btn=pad[v-1],left=remaining(v);
+    btn.querySelector("small").textContent=left>0?left+" left":"✓";
+    btn.classList.toggle("done",left<=0);
+    btn.classList.toggle("hot",selVal===v);
+  }
+  $("statTime").textContent=fmt(seconds);
+  $("statMistakes").textContent=mistakes+"/3";
+  $("statHints").textContent=hintsUsed;
+  const b=loadBest();$("statBest").textContent=b?fmt(b):"—";
+  $("pauseBtn").textContent=paused?"▶️":"⏸️";
+  renderStats();
+}
+function selectCell(i,focus){
+  if(paused)return;
+  selected=i;sfx.tap();render();
+  if(focus){const el=$("board").children[i];if(el&&document.activeElement!==el&&window.matchMedia("(pointer:fine)").matches)el.focus({preventScroll:true})}
+}
+function cleanNotes(i,v){
+  for(const p of PEERS[i])notes[p][v]=false;
+  notes[i]=new Array(10).fill(false);
+}
+function inputNumber(v){
+  const t=I18N[lang];
+  if(won||paused)return;
+  if(selected<0){setMsg(t.selectFirst,"bad");sfx.error();return}
+  const i=selected;
+  if(given[i]||hinted.has(i)){setMsg(t.givenCell,"bad");sfx.error();return}
+  if(notesMode&&!board[i]){
+    pushHistory();
+    notes[i][v]=!notes[i][v];
+    sfx.pencil();render();saveGame();return;
+  }
+  if(board[i]===v)return;
+  pushHistory();
+  board[i]=v;lastPop=i;
+  if(v===puzzle.solution[i]){
+    cleanNotes(i,v);
+    sfx.place(v);setMsg("","");
+    render();saveGame();
+    if(board.every((x,k)=>x===puzzle.solution[k]))win();
+  }else{
+    mistakes++;totalMistakes++;
+    sfx.error();setMsg(t.wrong,"bad");
+    render();saveGame();
+    if(mistakes>=3)$("mistakeModal").hidden=false;
+  }
+}
+function eraseSelected(){
+  const t=I18N[lang];
+  if(won||paused)return;
+  if(selected<0){setMsg(t.selectFirst,"bad");return}
+  const i=selected;
+  if(given[i]||hinted.has(i)){setMsg(t.givenCell,"bad");sfx.error();return}
+  if(!board[i]&&!notes[i].some(Boolean))return;
+  pushHistory();
+  board[i]=0;notes[i]=new Array(10).fill(false);
+  sfx.tap();setMsg("","");render();saveGame();
+}
+function useHint(){
+  if(won||paused)return;
+  let i=selected;
+  if(i<0||given[i]||hinted.has(i)||board[i]===puzzle.solution[i]){
+    i=board.findIndex((v,k)=>v!==puzzle.solution[k]);
+  }
+  if(i<0)return;
+  pushHistory();
+  selected=i;board[i]=puzzle.solution[i];hinted.add(i);lastPop=i;
+  cleanNotes(i,board[i]);
+  hintsUsed++;
+  sfx.hint();setMsg(I18N[lang].hintUsed,"good");
+  render();saveGame();
+  if(board.every((x,k)=>x===puzzle.solution[k]))win();
+}
+function win(){
+  if(won)return;
+  won=true;stopTimer();
+  if(!counted){
+    counted=true;
+    const key=bestKey(),prev=stats.bestBy[key];
+    if(!prev||seconds<prev)stats.bestBy[key]=seconds;
+    stats.wins++;stats.totalTime+=seconds;
+    if(!stats.best||seconds<stats.best)stats.best=seconds;
+    if(mode==="daily"&&stats.lastDaily!==todayStr()){
+      stats.streak++;stats.lastDaily=todayStr();
+      if(stats.streak>stats.maxStreak)stats.maxStreak=stats.streak;
+    }
+    saveStats();
+  }
+  saveGame();renderDailyBanner();render();
+  sfx.win();confetti();
+  showWin(true);
+}
+function showWin(fresh){
+  const t=I18N[lang];
+  $("winText").textContent=t.winText(fmt(seconds),totalMistakes,hintsUsed);
+  $("winTime").textContent=fmt(seconds);
+  countUp($("winMistakes"),totalMistakes);
+  countUp($("winHints"),hintsUsed);
+  countUp($("winStreak"),stats.streak," 🔥");
+  $("winBox").classList.add("show");
+  setMsg(t.winTitle,"good");
+  if(fresh)$("winBox").scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+}
+function shareText(){
+  const t=I18N[lang];
+  const head=mode==="daily"?t.shareHead(puzzleNumber()):t.sharePractice(t[difficulty]);
+  return head+"\n⏱️ "+fmt(seconds)+" · ❌ "+totalMistakes+" · 💡 "+hintsUsed+" · 🔥 "+stats.streak
+    +"\n🟩🟩🟩\n🟩📝🟩\n🟩🟩🟩\nwingora.tech/games/sudoku/";
+}
+/* --- controls --- */
+$("shareBtn").addEventListener("click",async()=>{
+  const text=shareText();
+  if(navigator.share){try{await navigator.share({text:text});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove();
+  }
+  setMsg(I18N[lang].copied,"good");
+});
+$("undoBtn").addEventListener("click",()=>{
+  if(paused)return;
+  if(!history.length){setMsg(I18N[lang].nothingUndo,"");return}
+  const s=history.pop();
+  board=s.board;notes=s.notes;hinted=new Set(s.hinted);
+  if(won){won=false;$("winBox").classList.remove("show");startTimer()}
+  sfx.tap();setMsg("","");render();saveGame();
+});
+$("eraseBtn").addEventListener("click",eraseSelected);
+$("hintBtn").addEventListener("click",useHint);
+$("notesBtn").addEventListener("click",()=>{
+  notesMode=!notesMode;
+  $("notesBtn").setAttribute("aria-pressed",notesMode);
+  $("notesBadge").hidden=!notesMode;
+  setMsg(I18N[lang][notesMode?"notesOn":"notesOff"],"");
+  sfx.pencil();
+});
+function setPaused(p){
+  if(won&&p)return;
+  paused=p;
+  $("pauseVeil").hidden=!p;
+  setMsg(p?I18N[lang].paused:"", "");
+  render();saveGame();
+}
+$("pauseBtn").addEventListener("click",()=>setPaused(!paused));
+$("resumeBtn").addEventListener("click",()=>setPaused(false));
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&!won&&puzzle&&seconds>0)setPaused(true);
+});
+$("continueBtn").addEventListener("click",()=>{
+  mistakes=0;$("mistakeModal").hidden=true;
+  setMsg("","");render();saveGame();
+});
+$("restartBtn").addEventListener("click",()=>{
+  $("mistakeModal").hidden=true;
+  if(mode==="daily")startPractice(true);else startPractice(true);
+});
+$("modeDaily").addEventListener("click",()=>{if(mode!=="daily")startDaily(true)});
+$("modePractice").addEventListener("click",()=>{if(mode!=="practice")startPractice(false)});
+$("newPuzzle").addEventListener("click",()=>startPractice(true));
+$("difficulty").addEventListener("change",()=>startPractice(true));
+$("winNext").addEventListener("click",()=>startPractice(true));
+document.addEventListener("keydown",ev=>{
+  if(ev.target&&(ev.target.tagName==="SELECT"||ev.target.tagName==="INPUT"||ev.target.tagName==="TEXTAREA"))return;
+  if(!$("mistakeModal").hidden)return;
+  const k=ev.key;
+  if(k>="1"&&k<="9"){inputNumber(+k);ev.preventDefault();return}
+  if(k==="Backspace"||k==="Delete"){eraseSelected();ev.preventDefault();return}
+  const lk=k.toLowerCase();
+  if(lk==="n"){$("notesBtn").click();return}
+  if(lk==="h"){useHint();return}
+  if(lk==="u"||(lk==="z"&&(ev.ctrlKey||ev.metaKey))){$("undoBtn").click();ev.preventDefault();return}
+  if(lk==="p"){setPaused(!paused);return}
+  if(selected<0)return;
+  let n=null;const r=Math.floor(selected/9),c=selected%9;
+  if(k==="ArrowLeft"&&c>0)n=selected-1;
+  else if(k==="ArrowRight"&&c<8)n=selected+1;
+  else if(k==="ArrowUp"&&r>0)n=selected-9;
+  else if(k==="ArrowDown"&&r<8)n=selected+9;
+  if(n!==null){ev.preventDefault();selectCell(n,true)}
+});
+/* --- language --- */
+function applyLang(next){
+  lang=next;
+  document.documentElement.lang=lang==="bn"?"bn":"en";
+  $("langEn").setAttribute("aria-pressed",lang==="en");
+  $("langBn").setAttribute("aria-pressed",lang==="bn");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.getAttribute("data-i18n");
+    if(I18N[lang][key])el.textContent=I18N[lang][key];
+  });
+  $("howList").innerHTML=I18N[lang].howItems.map(s=>"<li>"+s+"</li>").join("");
+  try{localStorage.setItem("wingora-lang",lang)}catch(e){}
+  renderDailyBanner();render();
+  if(won)showWin(false);
+}
+$("langEn").addEventListener("click",()=>applyLang("en"));
+$("langBn").addEventListener("click",()=>applyLang("bn"));
+/* --- boot: resume today's daily if saved, else fresh daily --- */
+buildBoard();
+syncSoundBtn();
+startDaily(true);
+applyLang(lang);
+</script>
+</body>
+</html>
