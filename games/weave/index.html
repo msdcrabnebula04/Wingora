@@ -46,24 +46,32 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0;line-height:1.02}h1 .accent{color
 .chip{min-width:34px;height:34px;padding:0 3px;border-radius:6px;background:var(--amber);color:#1b1440;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#f4f1ff;color:#1b1440;font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.board.hinting .cell{opacity:.38}
-.board.hinting .cell.hintcell{opacity:1}
-.cell .badge{position:absolute;top:3px;right:3px;z-index:4;width:19px;height:19px;border-radius:50%;background:#fff;color:#1b1440;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none}
+/* Hint dimming must NOT use opacity on .cell: opacity creates a stacking
+   context that traps the letter under the SVG snake (z-index 2), hiding
+   hinted letters under the colour. Dim the cell fill and the letter layer
+   separately instead — letters live in their own layer above the snake. */
+.board.hinting .cell{filter:brightness(.45) saturate(.6)}
+.board.hinting .cell.hintcell{filter:none}
+.board.hinting .letters .letter{opacity:.4}
+.board.hinting .letters .letter.hintletter{opacity:1}
+.board.hinting .letters .letter.onpath{opacity:1}
+.badge{position:absolute;top:3px;right:3px;width:19px;height:19px;border-radius:50%;background:#fff;color:#1b1440;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none}
 .board-wrap{display:flex;justify-content:center}
-.board{position:relative;width:min(100%,500px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.board{position:relative;width:min(100%,500px);aspect-ratio:1;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .grid{display:grid;gap:2px;width:100%;height:100%;touch-action:none}
-/* No z-index/transform/filter on .cell: that would create a stacking context
-   trapping the letter under the SVG path layer. The letter span sits above
-   the line (z-index 3), the line above the cell fill (z-index 2). */
-.cell{position:relative;border:0;border-radius:7px;background:linear-gradient(180deg,#3a2f7d,#2e2566);color:var(--ink);font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(1.05rem,5.5vw,1.7rem);cursor:grab;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
-.cell .letter{position:relative;z-index:3;pointer-events:none;line-height:1}
+.cell{position:relative;border:0;border-radius:7px;background:linear-gradient(180deg,#3a2f7d,#2e2566);color:transparent;font-size:0;cursor:grab;min-width:0;min-height:0;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .cell:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
-.cell.wall{background:#6f6a8f;box-shadow:none;cursor:default;color:transparent;font-size:1rem}
-.cell.inpath{color:#1b1440}
-.cell.done{color:#1b1440}
-.cell.hintcell{animation:hintpulse .7s ease-in-out 3;outline:4px solid #fff;outline-offset:-4px;z-index:1}
-@keyframes hintpulse{50%{outline-color:var(--amber);background:#57479e}}
-.paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.cell.wall{background:#6f6a8f;box-shadow:none;cursor:default}
+.cell.hintcell{animation:hintpulse .7s ease-in-out 3}
+@keyframes hintpulse{50%{background:#57479e}}
+.paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;touch-action:none}
+/* Letters above the snake, always: dark bold on the coloured path,
+   light on plain tiles. Pointer-transparent so drags hit the board. */
+.letters{position:absolute;inset:0;display:grid;gap:2px;z-index:3;pointer-events:none;touch-action:none}
+.letters .letter{position:relative;display:flex;align-items:center;justify-content:center;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(1.05rem,5.5vw,1.7rem);line-height:1;color:var(--ink);pointer-events:none}
+.letters .letter.onpath{color:#14102a;text-shadow:0 0 4px rgba(255,255,255,.45)}
+.letters .letter.hintletter{outline:4px solid #fff;outline-offset:-4px;border-radius:7px;animation:hintring .7s ease-in-out 3}
+@keyframes hintring{50%{outline-color:var(--amber)}}
 .msg{min-height:28px;text-align:center;font-weight:600;color:var(--muted);margin:14px 4px 4px;line-height:1.45}
 .msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -96,7 +104,7 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0;line-height:1.02}h1 .accent{color
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
-@media(max-width:480px){.controls{display:grid;grid-template-columns:1fr 1fr}.btn{white-space:nowrap}.card{padding:16px 12px}.stat{min-width:72px;padding:8px}.btn{padding:10px 8px}.winstats{grid-template-columns:repeat(2,1fr)}.grid{gap:4px}.cell{border-radius:9px}}
+@media(max-width:480px){.controls{display:grid;grid-template-columns:1fr 1fr}.btn{white-space:nowrap}.card{padding:16px 12px}.stat{min-width:72px;padding:8px}.btn{padding:10px 8px}.winstats{grid-template-columns:repeat(2,1fr)}.grid,.letters{gap:4px}.cell{border-radius:9px}.letters .letter.hintletter{border-radius:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 </style>
 </head>
@@ -130,6 +138,7 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
       <div class="board-wrap"><div class="board" id="board">
         <div class="grid" id="grid" role="grid" aria-label="Letter grid"></div>
         <svg class="paths" id="paths" aria-hidden="true"></svg>
+        <div class="letters" id="letters" aria-hidden="true"></div>
       </div></div>
       <div class="current" id="current" aria-live="polite"></div>
       <div class="found" id="found" aria-label="Word slots"></div>
@@ -342,6 +351,7 @@ let mode="daily",puzzle=null,completed=[],currentPath=[],selectedSlot=null,hintC
 let won=false,hints=0,errors=0,elapsed=0,timerId=null,dragging=false;
 let dragPointerId=null,dragPoint=null,lastPointerClient=null; /* dragPoint: {x,y} in cell units */
 let dragStartClient=null,dragMaxDist=0,pendingRestartCell=null,justLocked=false,rejectTimer=null;
+let downOnHead=false; /* press began on the path head: drag continues, tap submits */
 let store={streak:0,solved:0,lastDaily:"",best:{},daily:null};
 try{const s=JSON.parse(localStorage.getItem("wingora-weave")||"null");if(s)store=Object.assign(store,s)}catch(e){}
 function save(){try{localStorage.setItem("wingora-weave",JSON.stringify(store))}catch(e){}}
@@ -354,7 +364,7 @@ function startTimer(){
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
 function newPuzzle(){
   won=false;completed=[];currentPath=[];selectedSlot=null;hintCell=null;hints=0;errors=0;elapsed=0;
-  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;justLocked=false;pendingRestartCell=null;
+  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;justLocked=false;pendingRestartCell=null;downOnHead=false;
   if(rejectTimer){clearTimeout(rejectTimer);rejectTimer=null}
   if(mode==="daily")puzzle=generatePuzzle("medium",hashSeed("weave-"+todayKey()));
   else puzzle=generatePuzzle(mode,(Math.random()*1e9)>>>0);
@@ -407,12 +417,13 @@ function renderPaths(){
       const[ax,ay]=pts[i-1],[bx,by]=pts[i];
       const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
       if(len<0.9)continue; /* only full cell-to-cell segments */
-      const ux=dx/len,uy=dy/len,mx=(ax+bx)/2,my=(ay+by)/2,s=0.13;
+      /* small chevron centred BETWEEN the two letters, never over one */
+      const ux=dx/len,uy=dy/len,mx=(ax+bx)/2,my=(ay+by)/2,s=0.085;
       const tip=[mx+ux*s,my+uy*s];
       const back=[mx-ux*s,my-uy*s];
       const p1=[back[0]-uy*s,back[1]+ux*s],p2=[back[0]+uy*s,back[1]-ux*s];
       el("polyline",{points:p1.join(",")+" "+tip.join(",")+" "+p2.join(","),
-        fill:"none",stroke:"rgba(27,20,64,.7)","stroke-width":0.08,
+        fill:"none",stroke:"rgba(27,20,64,.55)","stroke-width":0.05,
         "stroke-linecap":"round","stroke-linejoin":"round","class":"chevron"});
     }
   };
@@ -438,8 +449,8 @@ function renderPaths(){
       const dx=dragPoint.x-head[0],dy=dragPoint.y-head[1];
       if(Math.hypot(dx,dy)>0.04){
         const tip=[dragPoint.x,dragPoint.y];
-        stroke([head,tip],col,0.6,0.55,"path-preview");
-        el("circle",{cx:tip[0],cy:tip[1],r:0.3,fill:col,opacity:0.55,"class":"path-preview-tip"});
+        stroke([head,tip],col,0.42,0.5,"path-preview");
+        el("circle",{cx:tip[0],cy:tip[1],r:0.17,fill:col,opacity:0.5,"class":"path-preview-tip"});
       }
     }else{
 
@@ -486,29 +497,45 @@ function render(){
   currentPath.forEach(([r,c])=>{
     const s=document.createElement("span");s.className="chip";s.style.background=chipCol;s.textContent=puzzle.grid[r][c];cur.appendChild(s);
   });
-  /* grid */
-  const grid=$("grid"),size=puzzle.size;
-  grid.style.gridTemplateColumns="repeat("+size+",1fr)";grid.style.gridTemplateRows="repeat("+size+",1fr)";
-  grid.innerHTML="";
+  /* grid + letter layer. Cells are REUSED, never rebuilt, while the size
+     is unchanged: rebuilding the button under the finger mid-drag drops
+     the touch's implicit pointer capture on Android Chrome and the drag
+     dies. Letters render in their own layer above the SVG snake. */
+  const grid=$("grid"),lettersEl=$("letters"),size=puzzle.size;
+  const tpl="repeat("+size+",1fr)";
+  grid.style.gridTemplateColumns=tpl;grid.style.gridTemplateRows=tpl;
+  lettersEl.style.gridTemplateColumns=tpl;lettersEl.style.gridTemplateRows=tpl;
+  if(grid.children.length!==size*size){
+    grid.innerHTML="";lettersEl.innerHTML="";
+    for(let r=0;r<size;r++)for(let c=0;c<size;c++){
+      const cell=document.createElement("button");cell.type="button";cell.className="cell";
+      cell.dataset.r=r;cell.dataset.c=c;cell.setAttribute("role","gridcell");
+      grid.appendChild(cell);
+      const letter=document.createElement("span");letter.className="letter";
+      lettersEl.appendChild(letter);
+    }
+  }
   const inPath=new Set(currentPath.map(([r,c])=>r+","+c));
   for(let r=0;r<size;r++)for(let c=0;c<size;c++){
-    const cell=document.createElement("button");cell.type="button";cell.className="cell";
-    cell.dataset.r=r;cell.dataset.c=c;cell.setAttribute("role","gridcell");
+    const i=r*size+c,cell=grid.children[i],letter=lettersEl.children[i];
     const ch=puzzle.grid[r][c];
     cell.setAttribute("aria-label",t().cellLabel(r,c,ch==="#"?null:ch));
-    const letter=document.createElement("span");letter.className="letter";
-    letter.textContent=ch==="#"?"":ch;cell.appendChild(letter);
+    cell.className="cell";cell.style.background="";cell.tabIndex=0;
+    letter.className="letter";letter.textContent=ch==="#"?"":ch;
+    const oldBadge=letter.querySelector(".badge");if(oldBadge)oldBadge.remove();
     if(ch==="#"){cell.classList.add("wall");cell.tabIndex=-1}
     else{
       const owner=ownerOf(r,c);
       if(owner){cell.classList.add("done");cell.style.background=COLORS[owner.slotIdx%COLORS.length]+"59";
+        letter.classList.add("onpath");
         if(owner.path[0][0]===r&&owner.path[0][1]===c){
-          const badge=document.createElement("span");badge.className="badge";badge.textContent="✓";cell.appendChild(badge);
+          const badge=document.createElement("span");badge.className="badge";badge.textContent="✓";letter.appendChild(badge);
         }}
-      if(inPath.has(r+","+c))cell.classList.add("inpath");
-      if(hintCell&&hintCell[0]===r&&hintCell[1]===c)cell.classList.add("hintcell");
+      if(inPath.has(r+","+c)){cell.classList.add("inpath");letter.classList.add("onpath")}
+      if(hintCell&&hintCell[0]===r&&hintCell[1]===c){
+        cell.classList.add("hintcell");letter.classList.add("hintletter");
+      }
     }
-    grid.appendChild(cell);
   }
   renderPaths();
   $("statStreak").textContent=store.streak;$("statSolved").textContent=store.solved;
@@ -680,20 +707,25 @@ function cellFromEvent(e){return cellAtPoint(boardPointXY(e.clientX,e.clientY))}
 board.addEventListener("pointerdown",e=>{
   if(won||dragging||rejectTimer)return;
   if(e.button!==undefined&&e.button!==0)return; /* primary button / touch only */
+  e.preventDefault(); /* stop scroll/focus stealing the gesture on touch */
   const[r,c]=cellFromEvent(e);
   const owner=ownerOf(r,c);
   if(owner){selectedSlot=selectedSlot===owner.slotIdx?null:owner.slotIdx;sfx.tap();render();return}
   if(puzzle.grid[r][c]==="#")return;
-  e.preventDefault();
-  justLocked=false;pendingRestartCell=null;
+  justLocked=false;pendingRestartCell=null;downOnHead=false;
   dragStartClient={x:e.clientX,y:e.clientY};dragMaxDist=0;
+  dragging=true;dragPointerId=e.pointerId;selectedSlot=null;
+  dragPoint=boardPointXY(e.clientX,e.clientY);
+  lastPointerClient={x:e.clientX,y:e.clientY};
+  try{board.setPointerCapture(e.pointerId)}catch(err){}
   if(currentPath.length){
     const last=currentPath[currentPath.length-1];
     if(last[0]===r&&last[1]===c){
-      /* tap the head to submit a drag-traced word, or clear a lone anchor */
-      if(currentPath.length>=2)submitPath();
-      else{currentPath=[];render();setMsg(t().clearedPath)}
-      return;
+      /* Pressing the head must CONTINUE the drag (e.g. after a hint or
+         tap-guessing, the natural place to start dragging from). Only a
+         tap-release on the head submits / clears — see endDrag. The old
+         code submitted on press, so drag-from-head never traced. */
+      downOnHead=true;renderPaths();return;
     }
     const adjacent=Math.abs(last[0]-r)+Math.abs(last[1]-c)===1;
     const inPath=currentPath.some(([pr,pc])=>pr===r&&pc===c);
@@ -701,21 +733,16 @@ board.addEventListener("pointerdown",e=>{
       /* A tap here must not destroy the word being guessed letter by
          letter; only a real drag starting here restarts tracing. */
       pendingRestartCell=[r,c];
-      dragging=true;dragPointerId=e.pointerId;selectedSlot=null;
-      dragPoint=boardPointXY(e.clientX,e.clientY);
-      lastPointerClient={x:e.clientX,y:e.clientY};
-      try{board.setPointerCapture(e.pointerId)}catch(err){}
       return;
     }
   }
-  dragging=true;dragPointerId=e.pointerId;selectedSlot=null;
-  dragPoint=boardPointXY(e.clientX,e.clientY);
-  lastPointerClient={x:e.clientX,y:e.clientY};
-  try{board.setPointerCapture(e.pointerId)}catch(err){}
   stepInto(r,c);
   renderPaths();
 });
-board.addEventListener("pointermove",e=>{
+/* Move/up listen on window: with pointer capture they retarget to the
+   board and bubble here; if capture ever fails on a phone browser the
+   drag still tracks instead of dying at the cell edge. */
+window.addEventListener("pointermove",e=>{
   if(!dragging||won||e.pointerId!==dragPointerId)return;
   e.preventDefault();
   if(dragStartClient)dragMaxDist=Math.max(dragMaxDist,
@@ -726,7 +753,8 @@ board.addEventListener("pointermove",e=>{
     const[pr,pc]=pendingRestartCell;pendingRestartCell=null;
     currentPath=[];stepInto(pr,pc);
   }
-  const events=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+  let events=[e];
+  try{const ce=e.getCoalescedEvents&&e.getCoalescedEvents();if(ce&&ce.length)events=ce}catch(err){}
   for(const ev of events){
     const from=lastPointerClient||{x:ev.clientX,y:ev.clientY};
     const dist=Math.hypot(ev.clientX-from.x,ev.clientY-from.y);
@@ -748,6 +776,7 @@ function endDrag(e,submit){
   if(e&&dragStartClient&&e.clientX!==undefined)dragMaxDist=Math.max(dragMaxDist,
     Math.hypot(e.clientX-dragStartClient.x,e.clientY-dragStartClient.y));
   dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;dragStartClient=null;
+  const wasDownOnHead=downOnHead;downOnHead=false;
   if(pendingRestartCell){
     pendingRestartCell=null;
     const b=$("board");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
@@ -756,17 +785,22 @@ function endDrag(e,submit){
   if(justLocked){justLocked=false;renderPaths();return}
   if(!submit){renderPaths();return}
   /* A tap adds one letter and keeps the word open for the next tap —
-     guessing letter by letter. Only a drag submits on release. */
+     guessing letter by letter. Only a drag submits on release. A tap
+     that began AND ended on the head submits (or clears a lone anchor). */
   if(dragMaxDist<12){
+    if(wasDownOnHead){
+      if(currentPath.length>=2)submitPath();
+      else if(currentPath.length){currentPath=[];render();setMsg(t().clearedPath)}
+      return;
+    }
     if(currentPath.length)setMsg(t().keepTracing(currentWord()));
     render();return;
   }
   if(currentPath.length>=2)submitPath();
   else renderPaths();
 }
-board.addEventListener("pointerup",e=>endDrag(e,true));
-board.addEventListener("pointercancel",e=>endDrag(e,false));
-window.addEventListener("pointerup",e=>endDrag(e,true)); /* if capture failed */
+window.addEventListener("pointerup",e=>endDrag(e,true));
+window.addEventListener("pointercancel",e=>endDrag(e,false));
 board.addEventListener("keydown",e=>{
   const cell=e.target.closest?e.target.closest(".cell"):null;if(!cell||won)return;
   let r=+cell.dataset.r,c=+cell.dataset.c;const size=puzzle.size;
