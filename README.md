@@ -1,6 +1,6 @@
 # Wingora — wingora.tech
 
-Daily puzzles & cozy games by Aurora. One static site: homepage + embedded games.
+Daily puzzles & cozy games. One static site: homepage + embedded games.
 
 ## Structure
 
@@ -16,7 +16,6 @@ games/
   soluna/index.html         Soluna — sun & moon logic puzzle
   emoji/index.html          Emoji Equation
   memory/                   Memory Match (index.html + game.js + styles.css)
-  mochi/index.html          মুচি (Mochi) — Bangla virtual pet cat
 ```
 
 Play links on the homepage point to `/games/<slug>/`, so everything works
@@ -32,11 +31,11 @@ not-yet-existing `sudoku.wingora.tech`). To add it later: deploy it separately
 Each game file is self-contained (2026-12-23): Tailwind utilities are
 precompiled into a `<style>` block in the game file itself (no runtime
 script to fetch — the Play runtime did not execute inside the Muse Space
-player on Aurora's phone, leaving games unstyled), Tone.js is inlined into
+player on the phone, leaving games unstyled), Tone.js is inlined into
 Tessera, and Memory Match has its CSS/JS inlined. Only Google Fonts still
 loads from the network, with system-font fallbacks.
 
-Game files were copied from Aurora's GitHub repos (owner `msdcrabnebula04`);
+Game files were copied from the owner GitHub repos (owner `msdcrabnebula04`);
 originals on GitHub are unchanged. Copies here only got Wingora chrome:
 back-to-home pill, title/meta/favicon, viewport zoom re-enabled, overflow-x
 clip. Gameplay logic untouched.
