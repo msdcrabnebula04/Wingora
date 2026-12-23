@@ -1,1137 +1,341 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Memory Match · Wingora</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
-  <meta name="theme-color" content="#17122b" />
-  <meta name="description" content="Memory Match — flip cards and find every matching pair, on Wingora." />
-  <style>
-/* Wingora safety: never let an icon or control blow up unstyled */
-svg{max-width:100%;height:auto}
-button,input,select,textarea{font:inherit}
-img,canvas,video{max-width:100%}
-:root {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface-2: #334155;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-hover: #7dd3fc;
-  --success: #34d399;
-  --danger: #ef4444;
-  --card-back: linear-gradient(145deg, #0ea5e9, #6366f1);
-  --radius: 14px;
-  --shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  font-size: 16px;
-}
-
-body {
-  min-height: 100vh;
-  font-family: "Nunito", system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  background-image:
-    radial-gradient(ellipse at 20% 20%, rgba(56, 189, 248, 0.1), transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(99, 102, 241, 0.1), transparent 50%);
-  color: var(--text);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 1.25rem 0.75rem 2.5rem;
-}
-
-.app {
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.screen.hidden {
-  display: none;
-}
-
-.header {
-  text-align: center;
-}
-
-.header h1 {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #38bdf8, #a78bfa);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.header.compact {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  text-align: left;
-}
-
-.header.compact h1 {
-  font-size: 1.15rem;
-  flex: 1;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin-top: 0.2rem;
-}
-
-.btn {
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.9rem;
-  border: none;
-  border-radius: 8px;
-  padding: 0.5rem 1.1rem;
-  cursor: pointer;
-  transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
-}
-
-.btn-sm {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
-}
-
-.btn.primary {
-  background: var(--accent);
-  color: #0f172a;
-  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
-}
-
-.btn.primary:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
-}
-
-.btn.secondary {
-  background: var(--surface-2);
-  color: var(--text);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-}
-
-.btn.secondary:hover {
-  background: #475569;
-  transform: translateY(-1px);
-}
-
-.btn.danger {
-  background: var(--danger);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
-}
-
-.btn.danger:hover {
-  background: #f87171;
-  transform: translateY(-1px);
-}
-
-.level-toolbar {
-  display: flex;
-  gap: 0.6rem;
-  justify-content: center;
-  margin-bottom: 0.25rem;
-}
-
-.level-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-height: calc(100vh - 180px);
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.level-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.level-list::-webkit-scrollbar-thumb {
-  background: var(--surface-2);
-  border-radius: 3px;
-}
-
-.level-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: var(--surface);
-  border: 2px solid transparent;
-  border-radius: 12px;
-  padding: 0.7rem 0.9rem;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, transform 0.15s;
-  text-align: left;
-  width: 100%;
-  color: inherit;
-  font-family: inherit;
-}
-
-.level-row:hover {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: #243044;
-}
-
-.level-row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.level-row.completed {
-  border-color: rgba(52, 211, 153, 0.35);
-}
-
-.level-num {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #2563eb;
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.level-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.level-name {
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #e2e8f0;
-  line-height: 1.25;
-}
-
-.level-meta {
-  font-size: 0.75rem;
-  color: var(--muted);
-  margin-top: 0.1rem;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.badge {
-  display: inline-block;
-  font-size: 0.65rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
-  color: #fff;
-}
-
-.badge.slightly { background: #eab308; color: #1e293b; }
-.badge.fairly { background: #f97316; }
-.badge.difficult { background: #ef4444; }
-.badge.super { background: #7c3aed; }
-.badge.very { background: #991b1b; }
-
-.level-play {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  font-size: 0.85rem;
-}
-
-.level-row.completed .level-play {
-  background: rgba(52, 211, 153, 0.2);
-  color: var(--success);
-}
-
-.stats {
-  display: flex;
-  justify-content: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-.stat {
-  background: var(--surface);
-  padding: 0.5rem 0.9rem;
-  border-radius: 10px;
-  text-align: center;
-  min-width: 72px;
-  box-shadow: var(--shadow);
-}
-
-.stat-label {
-  display: block;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.stat-value {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--accent);
-}
-
-.stat.warning .stat-value {
-  color: #fbbf24;
-}
-
-.stat.danger .stat-value {
-  color: var(--danger);
-}
-
-.board {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0.5rem auto 0;
-  width: 100%;
-  max-width: 480px;
-  perspective: 1000px;
-}
-
-.card {
-  aspect-ratio: 1;
-  position: relative;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  padding: 0;
-  perspective: 800px;
-}
-
-.card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform var(--transition);
-  transform-style: preserve-3d;
-}
-
-.card.flipped .card-inner,
-.card.matched .card-inner {
-  transform: rotateY(180deg);
-}
-
-.card-face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  backface-visibility: hidden;
-  font-size: clamp(1.1rem, 4.5vw, 1.9rem);
-  user-select: none;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-}
-
-.card-back {
-  background: var(--card-back);
-}
-
-.card-back::after {
-  content: "?";
-  font-size: 1.5em;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.9);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.card-front {
-  background: var(--surface-2);
-  transform: rotateY(180deg);
-  border: 2px solid transparent;
-}
-
-.card.matched .card-front {
-  border-color: var(--success);
-  box-shadow: 0 0 0 2px var(--success), 0 4px 14px rgba(52, 211, 153, 0.3);
-}
-
-.card:not(.flipped):not(.matched):hover .card-face {
-  filter: brightness(1.12);
-}
-
-.card:disabled {
-  cursor: default;
-}
-
-.card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.board.cols-3 { grid-template-columns: repeat(3, 1fr); max-width: 300px; }
-.board.cols-4 { grid-template-columns: repeat(4, 1fr); max-width: 360px; }
-.board.cols-5 { grid-template-columns: repeat(5, 1fr); max-width: 420px; }
-.board.cols-6 { grid-template-columns: repeat(6, 1fr); max-width: 480px; }
-.board.cols-7 { grid-template-columns: repeat(7, 1fr); max-width: 520px; gap: 0.4rem; }
-.board.cols-8 { grid-template-columns: repeat(8, 1fr); max-width: 560px; gap: 0.35rem; }
-.board.cols-9 { grid-template-columns: repeat(9, 1fr); max-width: 600px; gap: 0.3rem; }
-
-.board.cols-7 .card-face,
-.board.cols-8 .card-face,
-.board.cols-9 .card-face {
-  border-radius: 7px;
-  font-size: clamp(0.85rem, 3vw, 1.3rem);
-}
-
-.game-actions {
-  display: flex;
-  gap: 0.6rem;
-  justify-content: center;
-  margin-top: 0.75rem;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.78);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  animation: fadeIn 0.25s ease;
-  padding: 1rem;
-}
-
-.overlay.hidden {
-  display: none;
-}
-
-.modal {
-  background: var(--surface);
-  padding: 1.75rem;
-  border-radius: 16px;
-  text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  max-width: 90vw;
-  width: 340px;
-  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.modal h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin-bottom: 0.4rem;
-  background: linear-gradient(135deg, #34d399, #38bdf8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.modal p {
-  color: var(--muted);
-  margin-bottom: 1.25rem;
-  line-height: 1.5;
-  font-size: 0.95rem;
-}
-
-.modal-wide {
-  width: 400px;
-  text-align: left;
-}
-
-.modal-wide h2 {
-  text-align: center;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.help-content {
-  margin-bottom: 1.25rem;
-}
-
-.help-content ol {
-  padding-left: 1.2rem;
-  color: var(--text);
-  line-height: 1.65;
-  margin-bottom: 0.9rem;
-  font-size: 0.92rem;
-}
-
-.help-content li {
-  margin-bottom: 0.3rem;
-}
-
-.help-tip {
-  background: rgba(56, 189, 248, 0.08);
-  border-left: 3px solid var(--accent);
-  padding: 0.55rem 0.85rem;
-  border-radius: 0 8px 8px 0;
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin: 0 0 0.45rem;
-}
-
-.help-tip strong {
-  color: var(--accent);
-}
-
-.modal-wide .btn {
-  display: block;
-  width: 100%;
-  max-width: 180px;
-  margin: 0 auto;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes popIn {
-  from { opacity: 0; transform: scale(0.88); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@media (max-width: 480px) {
-  .header h1 {
-    font-size: 1.65rem;
-  }
-
-  .header.compact h1 {
-    font-size: 0.95rem;
-  }
-
-  .level-name {
-    font-size: 0.85rem;
-  }
-
-  .stat {
-    min-width: 64px;
-    padding: 0.4rem 0.65rem;
-  }
-
-  .stat-value {
-    font-size: 1.05rem;
-  }
-}
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Match — Wingora</title>
+<meta name="description" content="Memory Match: flip the cards, find the pairs. A Wingora game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14102a;--panel:#211a45;--panel2:#2a2160;--ink:#f4f1ff;--muted:#b9b2dd;--amber:#ffb454;--teal:#4fd8c4;--coral:#ff7a8a;--violet:#9a7bff;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#173f4a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #3a2f7d}
+.lang{display:flex;background:var(--panel);border:1px solid #3a2f7d;border-radius:999px;padding:3px}
+.lang button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.hero{text-align:center;margin:6px 0 16px}
+.hero .glyphs{font-size:34px;letter-spacing:6px}
+h1{font-size:clamp(32px,8vw,50px);font-weight:800}
+h1 .a{color:var(--teal)}h1 .b{color:var(--violet)}
+.tag{color:var(--muted);margin-top:4px;font-size:15px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2f7d;border-radius:var(--r);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button,.btn{min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:700;padding:8px 10px}
+.tabs button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.levels{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.levels button{flex:1;min-width:52px;min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:800}
+.levels button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.themerow{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--muted);font-weight:600;font-size:14px}
+.themerow select{flex:1;min-width:0;min-height:48px;border-radius:14px;background:#1a1440;border:1px solid #45379a;padding:8px 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+.stat b{display:block;font-size:18px;white-space:nowrap;overflow:hidden}
+.stat span{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.board{display:grid;gap:8px;width:min(100%,540px);margin:0 auto}
+.mcard{width:100%;aspect-ratio:3/4;border:0;background:transparent;padding:0;perspective:600px;min-width:0}
+.mcard .inner{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s ease}
+.mcard.flipped .inner,.mcard.matched .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:clamp(24px,7vw,42px)}
+.face.back{background:linear-gradient(145deg,#3a2f8f,#241b5e);border:1px solid #5a48c4;color:var(--amber);font-size:clamp(18px,5vw,28px)}
+.face.front{background:#f4f1ff;transform:rotateY(180deg);border:2px solid #d9d2ff}
+.mcard.matched .face.front{background:#d8fff6;border-color:var(--teal);box-shadow:0 0 0 2px var(--teal),0 6px 18px rgba(79,216,196,.35)}
+.mcard:disabled{cursor:default}
+.msg{min-height:28px;text-align:center;color:var(--muted);font-weight:700;margin:12px 2px 2px}
+.msg.good{color:var(--teal)}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#06302a}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:default}
+details{margin-top:14px;background:var(--panel);border:1px solid #3a2f7d;border-radius:var(--r);padding:6px 16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15px}
+.win{display:none;text-align:center;margin-top:14px;background:linear-gradient(180deg,#173f4a,#1c2a5e);border:1px solid var(--teal);border-radius:var(--r);padding:20px 16px}
+.win.show{display:block;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.win .stars{font-size:44px;letter-spacing:6px}
+.win h2{font-size:26px;margin:6px 0}
+.win p{color:var(--muted);margin-bottom:14px;line-height:1.6}
+.win .btn{margin:4px}
+@media (max-width:420px){.card{padding:12px}.board{gap:6px}.face{border-radius:10px}.stat b{font-size:15px}.controls{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-<!-- wingora-theme-v2 --><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
-:root{--wg-accent:#4fd8c4;--wg-bg:#14102a;--wg-panel:#211a45;--wg-ink:#f4f1ff;--wg-muted:#b9b2dd}
-html{background:var(--wg-bg)}
-body{background:radial-gradient(820px 480px at 88% -10%,rgba(154,123,255,.30),transparent 60%),radial-gradient(700px 440px at -12% 20%,rgba(79,216,196,.16),transparent 60%),radial-gradient(640px 460px at 60% 115%,rgba(255,180,84,.13),transparent 60%),var(--wg-bg)!important;color:var(--wg-ink)!important;font-family:"Hind Siliguri",system-ui,sans-serif!important}
-h1,h2,h3{font-family:"Sora","Hind Siliguri",sans-serif!important;letter-spacing:-.01em}
-button{border-radius:14px!important;font-family:inherit!important;transition:transform .15s ease,filter .15s ease}
-button:hover{filter:brightness(1.08)} button:active{transform:scale(.97)}
-:focus-visible{outline:3px solid var(--wg-accent)!important;outline-offset:2px}
-[class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"]{color:#241d4d}
-[class*="rounded-2xl"],[class*="rounded-3xl"]{box-shadow:0 14px 34px rgba(5,2,24,.35)}
-.wingora-back{background:rgba(33,26,69,.92)!important;color:var(--wg-ink)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;padding:10px 18px!important;font-family:"Sora","Hind Siliguri",sans-serif!important;font-weight:700!important;box-shadow:0 8px 22px rgba(5,2,24,.45)!important;backdrop-filter:blur(8px)}
-::selection{background:var(--wg-accent);color:#1c1436}
-/*wg-v3*/
-header,.header-shell{background:rgba(20,16,42,.90)!important;color:var(--wg-ink)!important;border-color:rgba(255,255,255,.10)!important;backdrop-filter:blur(12px)}
-header h1,header h2,header p,.header-shell h1,.header-shell p{color:var(--wg-ink)!important}
-[class*="text-slate-900"],[class*="text-slate-800"],[class*="text-[#1C1917]"],[class*="text-[#292524]"]{color:inherit}
-button{min-height:40px}
-/*wg-muted-fix*/[class*="text-[#1C1917]/"],[class*="text-slate-500"],[class*="text-slate-400"]{color:var(--wg-muted)}[class*="bg-white"] [class*="text-slate-500"],[class*="bg-white"] [class*="text-slate-400"]{color:#5b5478}
-@media(max-width:480px){body{overflow-x:clip}} 
-</style></head>
+</head>
 <body>
-  <div class="app">
-    <!-- LEVEL SELECT SCREEN -->
-    <div id="screen-levels" class="screen">
-      <header class="header">
-        <h1>Memory Match</h1>
-        <p class="subtitle">Choose a level</p>
-      </header>
-
-      <div class="level-toolbar">
-        <button id="how-to-play" class="btn secondary">How to Play</button>
-        <button id="exit-game" class="btn danger">Exit</button>
-      </div>
-
-      <div id="level-list" class="level-list"></div>
-    </div>
-
-    <!-- GAME SCREEN -->
-    <div id="screen-game" class="screen hidden">
-      <header class="header compact">
-        <button id="back-to-levels" class="btn secondary btn-sm">← Levels</button>
-        <h1 id="level-title">Level</h1>
-        <button id="how-to-play-game" class="btn secondary btn-sm">Help</button>
-      </header>
-
-      <section class="stats">
-        <div class="stat">
-          <span class="stat-label">Moves</span>
-          <span id="moves" class="stat-value">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">Time</span>
-          <span id="timer" class="stat-value">0:00</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">Matches</span>
-          <span id="matches" class="stat-value">0 / 0</span>
-        </div>
-        <div class="stat" id="misses-stat">
-          <span class="stat-label">Misses</span>
-          <span id="misses" class="stat-value">0</span>
-        </div>
-      </section>
-
-      <div id="board" class="board" role="grid" aria-label="Memory card board"></div>
-
-      <div class="game-actions">
-        <button id="restart-level" class="btn secondary">Restart</button>
-        <button id="exit-from-game" class="btn danger">Exit</button>
-      </div>
-    </div>
-
-    <!-- Win modal -->
-    <div id="overlay-win" class="overlay hidden">
-      <div class="modal">
-        <h2>You win!</h2>
-        <p id="win-message"></p>
-        <div class="modal-actions">
-          <button id="next-level" class="btn primary">Next Level</button>
-          <button id="play-again" class="btn secondary">Replay</button>
-          <button id="back-levels-win" class="btn secondary">Levels</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Lose modal -->
-    <div id="overlay-lose" class="overlay hidden">
-      <div class="modal">
-        <h2>Out of Misses!</h2>
-        <p id="lose-message"></p>
-        <div class="modal-actions">
-          <button id="retry-level" class="btn primary">Try Again</button>
-          <button id="back-levels-lose" class="btn secondary">Levels</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- How to Play modal -->
-    <div id="overlay-help" class="overlay hidden">
-      <div class="modal modal-wide">
-        <h2>How to Play</h2>
-        <div class="help-content">
-          <ol>
-            <li>Click any card to flip it and reveal its symbol.</li>
-            <li>Click a second card. If the symbols match, they stay face-up.</li>
-            <li>If they don’t match, both cards flip back after a short pause.</li>
-            <li>Match all pairs to clear the board.</li>
-          </ol>
-          <p class="help-tip"><strong>Free Play:</strong> No limit on mistakes — play at your own pace.</p>
-          <p class="help-tip"><strong>Max Misses:</strong> You can only make a limited number of wrong matches. Exceed it and you lose.</p>
-          <p class="help-tip"><strong>No Misses:</strong> Perfect play only — one wrong match and it’s game over!</p>
-        </div>
-        <button id="close-help" class="btn primary">Got it!</button>
-      </div>
-    </div>
-
-    <!-- Exit confirmation -->
-    <div id="overlay-exit" class="overlay hidden">
-      <div class="modal">
-        <h2>Exit Game?</h2>
-        <p>Are you sure you want to leave?</p>
-        <div class="modal-actions">
-          <button id="confirm-exit" class="btn danger">Yes, Exit</button>
-          <button id="cancel-exit" class="btn secondary">Cancel</button>
-        </div>
-      </div>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../">← Wingora</a>
+    <div class="lang" role="group" aria-label="Language / ভাষা">
+      <button id="langEn" aria-pressed="true">EN</button>
+      <button id="langBn" aria-pressed="false">বাংলা</button>
     </div>
   </div>
-
-  <script>
-(() => {
-  "use strict";
-
-  const SYMBOLS = [
-    "😀", "😎", "🥳", "🤩", "😍", "🤪", "😇", "🤠",
-    "👾", "🤖", "👻", "🎃", "🦄", "🐲", "🦋", "🌈",
-    "⭐", "🔥", "💎", "🎯", "🎮", "🎲", "🎨", "🚀",
-    "🌙", "☀️", "⚡", "❄️", "🍀", "🌸", "🍩", "🍕",
-    "🐶", "🐱", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁",
-    "🍎", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🍒",
-    "🌲", "🌴", "🌵", "🌺", "🌻", "🌹", "🍄", "🌊",
-  ];
-
-  // All 30 levels from the reference screenshots
-  const LEVELS = [
-    { id: 1,  cards: 12, mode: "free", maxMisses: null, difficulty: null },
-    { id: 2,  cards: 16, mode: "free", maxMisses: null, difficulty: null },
-    { id: 3,  cards: 20, mode: "free", maxMisses: null, difficulty: null },
-    { id: 4,  cards: 24, mode: "free", maxMisses: null, difficulty: null },
-    { id: 5,  cards: 28, mode: "free", maxMisses: null, difficulty: null },
-    { id: 6,  cards: 30, mode: "free", maxMisses: null, difficulty: null },
-    { id: 7,  cards: 36, mode: "free", maxMisses: null, difficulty: null },
-    { id: 8,  cards: 42, mode: "free", maxMisses: null, difficulty: null },
-    { id: 9,  cards: 48, mode: "free", maxMisses: null, difficulty: null },
-    { id: 10, cards: 54, mode: "free", maxMisses: null, difficulty: null },
-    { id: 11, cards: 12, mode: "max",  maxMisses: 1,    difficulty: null },
-    { id: 12, cards: 16, mode: "max",  maxMisses: 2,    difficulty: "slightly" },
-    { id: 13, cards: 20, mode: "max",  maxMisses: 3,    difficulty: "slightly" },
-    { id: 14, cards: 24, mode: "max",  maxMisses: 4,    difficulty: "difficult" },
-    { id: 15, cards: 28, mode: "max",  maxMisses: 5,    difficulty: "fairly" },
-    { id: 16, cards: 30, mode: "max",  maxMisses: 6,    difficulty: "difficult" },
-    { id: 17, cards: 36, mode: "max",  maxMisses: 8,    difficulty: "difficult" },
-    { id: 18, cards: 42, mode: "max",  maxMisses: 10,   difficulty: "difficult" },
-    { id: 19, cards: 48, mode: "max",  maxMisses: 12,   difficulty: "difficult" },
-    { id: 20, cards: 54, mode: "max",  maxMisses: 14,   difficulty: "fairly" },
-    { id: 21, cards: 12, mode: "none", maxMisses: 0,    difficulty: null },
-    { id: 22, cards: 16, mode: "none", maxMisses: 0,    difficulty: "slightly" },
-    { id: 23, cards: 20, mode: "none", maxMisses: 0,    difficulty: "fairly" },
-    { id: 24, cards: 24, mode: "none", maxMisses: 0,    difficulty: "fairly" },
-    { id: 25, cards: 28, mode: "none", maxMisses: 0,    difficulty: "difficult" },
-    { id: 26, cards: 30, mode: "none", maxMisses: 0,    difficulty: "difficult" },
-    { id: 27, cards: 36, mode: "none", maxMisses: 0,    difficulty: "super" },
-    { id: 28, cards: 42, mode: "none", maxMisses: 0,    difficulty: "super" },
-    { id: 29, cards: 48, mode: "none", maxMisses: 0,    difficulty: "super" },
-    { id: 30, cards: 54, mode: "none", maxMisses: 0,    difficulty: "very" },
-  ];
-
-  const DIFF_LABELS = {
-    slightly: "Slightly Difficult",
-    fairly: "Fairly Difficult",
-    difficult: "Difficult",
-    super: "Super Difficult",
-    very: "Very Difficult",
-  };
-
-  // DOM
-  const screenLevels = document.getElementById("screen-levels");
-  const screenGame = document.getElementById("screen-game");
-  const levelList = document.getElementById("level-list");
-  const boardEl = document.getElementById("board");
-  const movesEl = document.getElementById("moves");
-  const timerEl = document.getElementById("timer");
-  const matchesEl = document.getElementById("matches");
-  const missesEl = document.getElementById("misses");
-  const missesStat = document.getElementById("misses-stat");
-  const levelTitle = document.getElementById("level-title");
-
-  const overlayWin = document.getElementById("overlay-win");
-  const overlayLose = document.getElementById("overlay-lose");
-  const overlayHelp = document.getElementById("overlay-help");
-  const overlayExit = document.getElementById("overlay-exit");
-  const winMessage = document.getElementById("win-message");
-  const loseMessage = document.getElementById("lose-message");
-
-  // State
-  let currentLevel = null;
-  let currentLevelIndex = 0;
-  let flipped = [];
-  let matchedCount = 0;
-  let moves = 0;
-  let misses = 0;
-  let totalPairs = 0;
-  let lockBoard = false;
-  let timerInterval = null;
-  let seconds = 0;
-  let gameStarted = false;
-  let completed = JSON.parse(localStorage.getItem("mm-completed") || "[]");
-
-  function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function formatTime(s) {
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
-    return `${m}:${sec.toString().padStart(2, "0")}`;
-  }
-
-  function colsFor(cards) {
-    if (cards <= 12) return 4;
-    if (cards <= 20) return 5;
-    if (cards <= 30) return 6;
-    if (cards <= 36) return 6;
-    if (cards <= 42) return 7;
-    if (cards <= 48) return 8;
-    return 9;
-  }
-
-  function modeLabel(level) {
-    if (level.mode === "free") return "FREE PLAY";
-    if (level.mode === "max") return `MAX ${level.maxMisses} MISS${level.maxMisses === 1 ? "" : "ES"}`;
-    return "NO MISSES";
-  }
-
-  function startTimer() {
-    if (timerInterval) return;
-    timerInterval = setInterval(() => {
-      seconds++;
-      timerEl.textContent = formatTime(seconds);
-    }, 1000);
-  }
-
-  function stopTimer() {
-    clearInterval(timerInterval);
-    timerInterval = null;
-  }
-
-  function updateStats() {
-    movesEl.textContent = moves;
-    matchesEl.textContent = `${matchedCount} / ${totalPairs}`;
-    timerEl.textContent = formatTime(seconds);
-
-    if (currentLevel && currentLevel.mode !== "free") {
-      missesStat.classList.remove("hidden");
-      const max = currentLevel.maxMisses;
-      if (max === 0) {
-        missesEl.textContent = `${misses} / 0`;
-      } else {
-        missesEl.textContent = `${misses} / ${max}`;
-      }
-      missesStat.classList.remove("warning", "danger");
-      if (max > 0 && misses >= max - 1 && misses < max) {
-        missesStat.classList.add("warning");
-      } else if (misses >= max) {
-        missesStat.classList.add("danger");
-      }
-    } else {
-      missesStat.style.display = "none";
-    }
-  }
-
-  function createCard(symbol) {
-    const btn = document.createElement("button");
-    btn.className = "card";
-    btn.type = "button";
-    btn.dataset.symbol = symbol;
-    btn.setAttribute("aria-label", "Hidden card");
-
-    const inner = document.createElement("div");
-    inner.className = "card-inner";
-
-    const back = document.createElement("div");
-    back.className = "card-face card-back";
-
-    const front = document.createElement("div");
-    front.className = "card-face card-front";
-    front.textContent = symbol;
-
-    inner.append(back, front);
-    btn.append(inner);
-    btn.addEventListener("click", () => onCardClick(btn));
-    return btn;
-  }
-
-  function onCardClick(card) {
-    if (lockBoard) return;
-    if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
-    if (flipped.length === 1 && flipped[0] === card) return;
-
-    if (!gameStarted) {
-      gameStarted = true;
-      startTimer();
-    }
-
-    card.classList.add("flipped");
-    card.setAttribute("aria-label", `Card showing ${card.dataset.symbol}`);
-    flipped.push(card);
-
-    if (flipped.length === 2) {
-      moves++;
-      updateStats();
-      checkMatch();
-    }
-  }
-
-  function checkMatch() {
-    const [a, b] = flipped;
-    const isMatch = a.dataset.symbol === b.dataset.symbol;
-
-    if (isMatch) {
-      a.classList.add("matched");
-      b.classList.add("matched");
-      a.disabled = true;
-      b.disabled = true;
-      matchedCount++;
-      updateStats();
-      flipped = [];
-
-      if (matchedCount === totalPairs) {
-        endWin();
-      }
-    } else {
-      misses++;
-      updateStats();
-
-      // Check lose conditions
-      if (currentLevel.mode === "none" || (currentLevel.mode === "max" && misses > currentLevel.maxMisses)) {
-        lockBoard = true;
-        setTimeout(() => endLose(), 600);
-        return;
-      }
-
-      lockBoard = true;
-      setTimeout(() => {
-        a.classList.remove("flipped");
-        b.classList.remove("flipped");
-        a.setAttribute("aria-label", "Hidden card");
-        b.setAttribute("aria-label", "Hidden card");
-        flipped = [];
-        lockBoard = false;
-      }, 700);
-    }
-  }
-
-  function endWin() {
-    stopTimer();
-    if (!completed.includes(currentLevel.id)) {
-      completed.push(currentLevel.id);
-      localStorage.setItem("mm-completed", JSON.stringify(completed));
-    }
-    const timeStr = formatTime(seconds);
-    let msg = `You found all ${totalPairs} pairs in ${moves} moves and ${timeStr}.`;
-    if (currentLevel.mode !== "free") {
-      msg += ` Misses: ${misses}.`;
-    }
-    winMessage.textContent = msg;
-    overlayWin.classList.remove("hidden");
-  }
-
-  function endLose() {
-    stopTimer();
-    const max = currentLevel.maxMisses;
-    if (currentLevel.mode === "none") {
-      loseMessage.textContent = `No misses allowed! You made ${misses} wrong match${misses === 1 ? "" : "es"}.`;
-    } else {
-      loseMessage.textContent = `You used ${misses} misses (limit was ${max}). Try again!`;
-    }
-    overlayLose.classList.remove("hidden");
-  }
-
-  function hideAllOverlays() {
-    overlayWin.classList.add("hidden");
-    overlayLose.classList.add("hidden");
-    overlayHelp.classList.add("hidden");
-    overlayExit.classList.add("hidden");
-  }
-
-  function showLevels() {
-    stopTimer();
-    hideAllOverlays();
-    screenGame.classList.add("hidden");
-    screenLevels.classList.remove("hidden");
-    renderLevelList();
-  }
-
-  function startLevel(index) {
-    currentLevelIndex = index;
-    currentLevel = LEVELS[index];
-    hideAllOverlays();
-    screenLevels.classList.add("hidden");
-    screenGame.classList.remove("hidden");
-
-    const pairs = currentLevel.cards / 2;
-    totalPairs = pairs;
-    const label = modeLabel(currentLevel);
-    levelTitle.textContent = `Level ${currentLevel.id}: ${currentLevel.cards} Cards – ${label}`;
-
-    // Show/hide misses stat
-    if (currentLevel.mode === "free") {
-      missesStat.style.display = "none";
-    } else {
-      missesStat.style.display = "";
-    }
-
-    restartBoard();
-  }
-
-  function restartBoard() {
-    stopTimer();
-    seconds = 0;
-    moves = 0;
-    misses = 0;
-    matchedCount = 0;
-    flipped = [];
-    lockBoard = false;
-    gameStarted = false;
-
-    const pairs = currentLevel.cards / 2;
-    totalPairs = pairs;
-    const pool = shuffle(SYMBOLS).slice(0, pairs);
-    const deck = shuffle([...pool, ...pool]);
-    const cols = colsFor(currentLevel.cards);
-
-    boardEl.innerHTML = "";
-    boardEl.className = `board cols-${cols}`;
-    deck.forEach((sym) => boardEl.appendChild(createCard(sym)));
-
-    updateStats();
-  }
-
-  function renderLevelList() {
-    levelList.innerHTML = "";
-    LEVELS.forEach((level, i) => {
-      const pairs = level.cards / 2;
-      const isDone = completed.includes(level.id);
-      const btn = document.createElement("button");
-      btn.className = "level-row" + (isDone ? " completed" : "");
-      btn.type = "button";
-
-      let badgeHtml = "";
-      if (level.difficulty) {
-        badgeHtml = `<span class="badge ${level.difficulty}">${DIFF_LABELS[level.difficulty]}</span>`;
-      }
-
-      btn.innerHTML = `
-        <span class="level-num">${level.id}</span>
-        <span class="level-info">
-          <span class="level-name">${level.cards} CARDS – ${modeLabel(level)}</span>
-          <span class="level-meta">${pairs} PAIRS ${badgeHtml}</span>
-        </span>
-        <span class="level-play">${isDone ? "✓" : "▶"}</span>
-      `;
-      btn.addEventListener("click", () => startLevel(i));
-      levelList.appendChild(btn);
-    });
-  }
-
-  function doExit() {
-    stopTimer();
-    hideAllOverlays();
-    window.close();
-    document.body.innerHTML = `
-      <div style="
-        min-height:100vh;display:flex;flex-direction:column;align-items:center;
-        justify-content:center;background:#0f172a;color:#f1f5f9;
-        font-family:Nunito,system-ui,sans-serif;text-align:center;padding:2rem;
-      ">
-        <h1 style="font-size:2rem;margin-bottom:0.5rem;">Thanks for playing!</h1>
-        <p style="color:#94a3b8;margin-bottom:1.5rem;">You can close this tab now.</p>
-        <button onclick="location.reload()" style="
-          font-family:inherit;font-weight:700;font-size:1rem;background:#38bdf8;
-          color:#0f172a;border:none;border-radius:8px;padding:0.6rem 1.5rem;cursor:pointer;
-        ">Play Again</button>
+  <header class="hero">
+    <div class="glyphs" aria-hidden="true">🃏🐱🃏</div>
+    <h1><span class="a">Memory</span> <span class="b">Match</span></h1>
+    <p class="tag" data-i18n="tag">Flip two cards. Find every pair. How sharp is your memory?</p>
+  </header>
+  <main class="card">
+    <div class="tabs" role="group" aria-label="Mode">
+      <button id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily board</button>
+      <button id="modePractice" aria-pressed="false" data-i18n="practice">🎲 Practice levels</button>
+    </div>
+    <div id="practiceOpts" hidden>
+      <div class="levels" id="levelBtns" role="group" aria-label="Level"></div>
+      <div class="themerow">
+        <label for="themeSel" data-i18n="theme">Theme</label>
+        <select id="themeSel"></select>
       </div>
-    `;
-  }
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statMoves">0</b><span data-i18n="moves">Moves</span></div>
+      <div class="stat"><b id="statPairs">0/8</b><span data-i18n="pairs">Pairs</span></div>
+      <div class="stat"><b id="statTime">0:00</b><span data-i18n="time">Time</span></div>
+      <div class="stat"><b id="statBest">—</b><span data-i18n="best">Best</span></div>
+    </div>
 
-  // Events
-  document.getElementById("how-to-play").addEventListener("click", () => {
-    hideAllOverlays();
-    overlayHelp.classList.remove("hidden");
-  });
-  document.getElementById("how-to-play-game").addEventListener("click", () => {
-    hideAllOverlays();
-    overlayHelp.classList.remove("hidden");
-  });
-  document.getElementById("close-help").addEventListener("click", () => overlayHelp.classList.add("hidden"));
+    <div class="board" id="board" role="grid" aria-label="Memory board"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
 
-  document.getElementById("exit-game").addEventListener("click", () => {
-    hideAllOverlays();
-    overlayExit.classList.remove("hidden");
-  });
-  document.getElementById("exit-from-game").addEventListener("click", () => {
-    hideAllOverlays();
-    overlayExit.classList.remove("hidden");
-  });
-  document.getElementById("confirm-exit").addEventListener("click", doExit);
-  document.getElementById("cancel-exit").addEventListener("click", () => overlayExit.classList.add("hidden"));
+    <div class="controls">
+      <button class="btn" id="peekBtn" data-i18n="peek">👀 Peek</button>
+      <button class="btn" id="restartBtn" data-i18n="restart">↻ Restart</button>
+      <button class="btn" id="newBtn" data-i18n="newBoard">🎲 New board</button>
+    </div>
 
-  document.getElementById("back-to-levels").addEventListener("click", showLevels);
-  document.getElementById("back-levels-win").addEventListener("click", showLevels);
-  document.getElementById("back-levels-lose").addEventListener("click", showLevels);
-
-  document.getElementById("restart-level").addEventListener("click", () => {
-    hideAllOverlays();
-    restartBoard();
-  });
-  document.getElementById("play-again").addEventListener("click", () => {
-    hideAllOverlays();
-    restartBoard();
-  });
-  document.getElementById("retry-level").addEventListener("click", () => {
-    hideAllOverlays();
-    restartBoard();
-  });
-
-  document.getElementById("next-level").addEventListener("click", () => {
-    if (currentLevelIndex < LEVELS.length - 1) {
-      startLevel(currentLevelIndex + 1);
-    } else {
-      showLevels();
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") hideAllOverlays();
-  });
-
-  // Init
-  renderLevelList();
-})();
-
-</script>
-<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
-<style>
-  html,body{overflow-x:clip}
-  img,canvas,video{max-width:100%}
-  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
-  .wingora-back:hover{background:#241a45;color:#ffc078}
-  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
-  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
-
-  /* Responsive fix (2026-12-23 audit): the floating back button must never
-     cover game controls. Inside the Wingora player the player bar already
-     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
-     bottom strip for it so every control stays reachable. */
-  html.wingora-embedded .wingora-back{display:none !important}
-  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
-</style>
-<a class="wingora-back" href="../../" aria-label="Back to Wingora home">← Wingora</a>
+    <section class="win" id="winBox" aria-live="polite">
+      <div class="stars" id="winStars" aria-hidden="true">⭐⭐⭐</div>
+      <h2 data-i18n="winTitle">All pairs found!</h2>
+      <p id="winText"></p>
+      <button class="btn primary" id="winNext"></button>
+      <button class="btn" id="winAgain" data-i18n="playAgain">Play again</button>
+    </section>
+  </main>
+  <details>
+    <summary data-i18n="how">How to play</summary>
+    <ul id="howList"></ul>
+  </details>
+</div>
 <script>
-(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+"use strict";
+/*LOGIC-START*/
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function makeRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+const THEMES={
+animals:["🐱","🐶","🦊","🐼","🐸","🦉","🐙","🦋","🐢","🦁","🐷","🐵","🦄","🐝","🐳","🦩"],
+fruits:["🍎","🍌","🍇","🍓","🍊","🍍","🥝","🍑","🍒","🍉","🥭","🍐","🍋","🥥","🫐","🍈"],
+space:["🚀","⭐","🌙","🪐","☄️","🌍","👽","🛸","🔭","🌞","🌠","🛰️","🌌","🔮","💫","🌕"],
+nature:["🌸","🌻","🌷","🌵","🍄","🌴","🍀","🌈","🌊","🔥","❄️","🍁","🌿","🪴","🌋","🏔️"],
+food:["🍕","🍔","🍟","🍩","🍦","🍰","🍿","🍫","🍪","🧁","🥞","🍭","🍮","🍯","🥐","🍱"],
+music:["🎸","🎺","🥁","🎻","🎹","🪕","🎤","🎧","🎷","🪗","🎼","🔔","📻","🎵","🪘","🎙️"]
+};
+const LEVELS=[
+{cols:4,rows:3},{cols:4,rows:4},{cols:5,rows:4},{cols:6,rows:4},{cols:6,rows:5}
+];
+function makeDeck(seed,pairs,themeKey){
+  const rng=makeRng(seed);
+  const pool=[...new Set(THEMES[themeKey])];
+  const chosen=shuffled(pool,rng).slice(0,pairs);
+  return shuffled(chosen.concat(chosen),rng);
+}
+function starsFor(moves,pairs){
+  if(moves<=Math.ceil(pairs*1.6))return 3;
+  if(moves<=Math.ceil(pairs*2.4))return 2;
+  return 1;
+}
+/*LOGIC-END*/
+
+const I18N={
+en:{tag:"Flip two cards. Find every pair. How sharp is your memory?",daily:"📅 Daily board",practice:"🎲 Practice levels",theme:"Theme",moves:"Moves",pairs:"Pairs",time:"Time",best:"Best",peek:"👀 Peek",restart:"↻ Restart",newBoard:"🎲 New board",winTitle:"All pairs found!",playAgain:"Play again",how:"How to play",
+themes:{animals:"🐾 Animals",fruits:"🍎 Fruits",space:"🚀 Space",nature:"🌸 Nature",food:"🍩 Food",music:"🎸 Music"},
+howItems:["Tap a card to flip it, then tap a second card.","If they match, the pair stays face up. If not, both flip back — remember where they were!","Find every pair in as few moves as you can to earn 3 stars ⭐⭐⭐.","👀 Peek shows all cards for a second, but adds 2 moves. Once per board.","Daily board: everyone gets the same board today. Practice: pick a level and theme.","Keyboard: Tab or arrow keys to move, Enter or Space to flip."],
+level:n=>"Level "+n,dailyMsg:d=>"Daily board · "+d,practiceMsg:(l,t)=>"Level "+l+" · "+t,match:"✅ Match!",noMatch:"Not a pair — remember those spots!",winText:(m,t,s,b)=>"Finished in "+m+" moves and "+t+"."+(b?" New best! 🏆":""),nextLevel:"Next level →",tryPractice:"Try practice levels 🎲",card:"Card",faceDown:"face down",matched:"matched",peekUsed:"Peek used (+2 moves).",bestFmt:(m,t)=>m+" mv · "+t},
+bn:{tag:"দুটি কার্ড উল্টান। সব জোড়া খুঁজুন। আপনার স্মৃতি কতটা তীক্ষ্ণ?",daily:"📅 দৈনিক বোর্ড",practice:"🎲 অনুশীলন লেভেল",theme:"থিম",moves:"চাল",pairs:"জোড়া",time:"সময়",best:"সেরা",peek:"👀 উঁকি",restart:"↻ আবার শুরু",newBoard:"🎲 নতুন বোর্ড",winTitle:"সব জোড়া পাওয়া গেছে!",playAgain:"আবার খেলুন",how:"কীভাবে খেলবেন",
+themes:{animals:"🐾 প্রাণী",fruits:"🍎 ফল",space:"🚀 মহাকাশ",nature:"🌸 প্রকৃতি",food:"🍩 খাবার",music:"🎸 সঙ্গীত"},
+howItems:["একটি কার্ডে ট্যাপ করে উল্টান, তারপর দ্বিতীয় কার্ডে ট্যাপ করুন।","মিলে গেলে জোড়াটি খোলা থাকবে। না মিললে দুটোই আবার উল্টে যাবে — জায়গাগুলো মনে রাখুন!","যত কম চালে সব জোড়া খুঁজবেন, তত বেশি তারা ⭐⭐⭐ পাবেন।","👀 উঁকি দিলে সব কার্ড এক সেকেন্ড দেখা যাবে, কিন্তু ২টি চাল যোগ হবে। প্রতি বোর্ডে একবার।","দৈনিক বোর্ড: আজ সবার জন্য একই বোর্ড। অনুশীলন: লেভেল ও থিম বেছে নিন।","কীবোর্ড: Tab বা তীর চিহ্নে নড়ুন, Enter বা Space দিয়ে উল্টান।"],
+level:n=>"লেভেল "+n,dailyMsg:d=>"দৈনিক বোর্ড · "+d,practiceMsg:(l,t)=>"লেভেল "+l+" · "+t,match:"✅ মিলেছে!",noMatch:"জোড়া নয় — জায়গাগুলো মনে রাখুন!",winText:(m,t,s,b)=>m+" চালে ও "+t+" সময়ে শেষ।"+(b?" নতুন সেরা! 🏆":""),nextLevel:"পরের লেভেল →",tryPractice:"অনুশীলন লেভেল খেলুন 🎲",card:"কার্ড",faceDown:"উল্টানো",matched:"মিলেছে",peekUsed:"উঁকি ব্যবহার হয়েছে (+২ চাল)।",bestFmt:(m,t)=>m+" চাল · "+t}
+};
+let lang="en";
+try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+let mode="daily",level=1,themeKey="animals",deck=[],cols=4,open=[],matched=new Set(),moves=0,seconds=0,timerId=null,started=false,lock=false,peekUsed=false,currentSeed=0,won=false;
+
+function bestKey(){return mode==="daily"?"memory-best-daily":"memory-best-level-"+level}
+function loadBest(){try{return JSON.parse(store.get(bestKey())||"null")}catch(e){return null}}
+function updateBest(){
+  const b=loadBest();
+  $("statBest").textContent=b?I18N[lang].bestFmt(b.moves,fmt(b.seconds)):"—";
+}
+function newGame(seed){
+  currentSeed=seed;
+  let pairs;
+  if(mode==="daily"){
+    cols=4;pairs=8;
+    const keys=Object.keys(THEMES);
+    themeKey=keys[hashSeed("memory-theme-"+todayStr())%keys.length];
+  }else{
+    const L=LEVELS[level-1];cols=L.cols;pairs=L.cols*L.rows/2;
+    themeKey=$("themeSel").value||"animals";
+  }
+  deck=makeDeck(seed,pairs,themeKey);
+  open=[];matched=new Set();moves=0;seconds=0;started=false;lock=false;peekUsed=false;won=false;
+  stopTimer();
+  $("statTime").textContent="0:00";
+  $("peekBtn").disabled=false;
+  $("winBox").classList.remove("show");
+  renderBoard();updateStats();updateBest();
+  setMsg(mode==="daily"?I18N[lang].dailyMsg(todayStr()):I18N[lang].practiceMsg(level,I18N[lang].themes[themeKey]),false);
+}
+function renderBoard(){
+  const board=$("board");board.innerHTML="";
+  board.style.gridTemplateColumns="repeat("+cols+",1fr)";
+  deck.forEach((emoji,i)=>{
+    const b=document.createElement("button");
+    b.className="mcard"+(matched.has(i)?" matched":open.includes(i)?" flipped":"");
+    b.dataset.i=i;
+    b.disabled=matched.has(i);
+    const t=I18N[lang];
+    b.setAttribute("aria-label",t.card+" "+(i+1)+": "+(matched.has(i)?emoji+" ("+t.matched+")":open.includes(i)?emoji:t.faceDown));
+    b.innerHTML='<span class="inner"><span class="face back" aria-hidden="true">✦</span><span class="face front" aria-hidden="true">'+emoji+"</span></span>";
+    b.addEventListener("click",()=>flip(i));
+    b.addEventListener("keydown",ev=>keyNav(ev,i));
+    board.appendChild(b);
+  });
+}
+function refreshCard(i){
+  const el=document.querySelector('.mcard[data-i="'+i+'"]');if(!el)return;
+  const t=I18N[lang];
+  el.className="mcard"+(matched.has(i)?" matched":open.includes(i)?" flipped":"");
+  el.disabled=matched.has(i);
+  el.setAttribute("aria-label",t.card+" "+(i+1)+": "+(matched.has(i)?deck[i]+" ("+t.matched+")":open.includes(i)?deck[i]:t.faceDown));
+}
+function updateStats(){
+  $("statMoves").textContent=moves;
+  $("statPairs").textContent=(matched.size/2)+"/"+(deck.length/2);
+}
+function setMsg(text,good){const m=$("msg");m.textContent=text;m.classList.toggle("good",!!good)}
+function startTimer(){if(timerId)return;timerId=setInterval(()=>{if(!won){seconds++;$("statTime").textContent=fmt(seconds)}},1000)}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function flip(i){
+  if(lock||won||matched.has(i)||open.includes(i))return;
+  if(!started){started=true;startTimer()}
+  open.push(i);refreshCard(i);
+  if(open.length<2)return;
+  moves++;updateStats();
+  const a=open[0],b=open[1];
+  if(deck[a]===deck[b]){
+    matched.add(a);matched.add(b);open=[];
+    refreshCard(a);refreshCard(b);updateStats();
+    setMsg(I18N[lang].match,true);
+    if(matched.size===deck.length)win();
+  }else{
+    lock=true;
+    setMsg(I18N[lang].noMatch,false);
+    setTimeout(()=>{open=[];refreshCard(a);refreshCard(b);lock=false},750);
+  }
+}
+function win(){
+  won=true;stopTimer();
+  const pairs=deck.length/2,stars=starsFor(moves,pairs);
+  const prev=loadBest();
+  const isBest=!prev||moves<prev.moves||(moves===prev.moves&&seconds<prev.seconds);
+  if(isBest)store.set(bestKey(),JSON.stringify({moves:moves,seconds:seconds}));
+  if(mode==="daily")store.set("memory-daily-done",todayStr());
+  $("winStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("winText").textContent=I18N[lang].winText(moves,fmt(seconds),stars,isBest);
+  $("winNext").textContent=mode==="daily"?I18N[lang].tryPractice:(level<LEVELS.length?I18N[lang].nextLevel:I18N[lang].playAgain);
+  $("winBox").classList.add("show");
+  updateBest();
+}
+function keyNav(ev,i){
+  let n=null;
+  if(ev.key==="ArrowRight"&&i+1<deck.length)n=i+1;
+  else if(ev.key==="ArrowLeft"&&i>0)n=i-1;
+  else if(ev.key==="ArrowDown"&&i+cols<deck.length)n=i+cols;
+  else if(ev.key==="ArrowUp"&&i-cols>=0)n=i-cols;
+  if(n!==null){ev.preventDefault();const el=document.querySelector('.mcard[data-i="'+n+'"]');if(el)el.focus()}
+}
+$("peekBtn").addEventListener("click",()=>{
+  if(peekUsed||won||lock)return;
+  peekUsed=true;$("peekBtn").disabled=true;
+  moves+=2;updateStats();
+  if(!started){started=true;startTimer()}
+  const saved=open.slice();
+  deck.forEach((_,i)=>{if(!matched.has(i)){const el=document.querySelector('.mcard[data-i="'+i+'"]');if(el)el.classList.add("flipped")}});
+  lock=true;
+  setMsg(I18N[lang].peekUsed,false);
+  setTimeout(()=>{
+    deck.forEach((_,i)=>{if(!matched.has(i)&&!saved.includes(i)){const el=document.querySelector('.mcard[data-i="'+i+'"]');if(el)el.classList.remove("flipped")}});
+    lock=false;
+  },1000);
+});
+$("restartBtn").addEventListener("click",()=>newGame(currentSeed));
+$("newBtn").addEventListener("click",()=>{
+  if(mode==="daily")newGame(hashSeed("memory-"+todayStr()));
+  else newGame((Math.random()*4294967296)>>>0);
+});
+$("winAgain").addEventListener("click",()=>newGame(mode==="daily"?hashSeed("memory-"+todayStr()):(Math.random()*4294967296)>>>0));
+$("winNext").addEventListener("click",()=>{
+  if(mode==="daily")setMode("practice");
+  else if(level<LEVELS.length){level++;syncLevelBtns();newGame((Math.random()*4294967296)>>>0)}
+  else newGame((Math.random()*4294967296)>>>0);
+});
+function syncLevelBtns(){
+  document.querySelectorAll("#levelBtns button").forEach((b,i)=>b.setAttribute("aria-pressed",i===level-1));
+}
+function buildPracticeOpts(){
+  const box=$("levelBtns");box.innerHTML="";
+  LEVELS.forEach((L,i)=>{
+    const b=document.createElement("button");
+    b.textContent=(i+1)+" · "+L.cols+"×"+L.rows;
+    b.setAttribute("aria-label",I18N[lang].level(i+1));
+    b.addEventListener("click",()=>{level=i+1;syncLevelBtns();newGame((Math.random()*4294967296)>>>0)});
+    box.appendChild(b);
+  });
+  syncLevelBtns();
+  const sel=$("themeSel");const cur=sel.value||"animals";sel.innerHTML="";
+  Object.keys(THEMES).forEach(k=>{
+    const o=document.createElement("option");o.value=k;o.textContent=I18N[lang].themes[k];sel.appendChild(o);
+  });
+  sel.value=cur;
+}
+$("themeSel").addEventListener("change",()=>{if(mode==="practice")newGame((Math.random()*4294967296)>>>0)});
+function setMode(m){
+  mode=m;
+  $("modeDaily").setAttribute("aria-pressed",m==="daily");
+  $("modePractice").setAttribute("aria-pressed",m==="practice");
+  $("practiceOpts").hidden=m!=="practice";
+  newGame(m==="daily"?hashSeed("memory-"+todayStr()):(Math.random()*4294967296)>>>0);
+}
+$("modeDaily").addEventListener("click",()=>setMode("daily"));
+$("modePractice").addEventListener("click",()=>setMode("practice"));
+function applyLang(){
+  document.documentElement.lang=lang;
+  $("langEn").setAttribute("aria-pressed",lang==="en");
+  $("langBn").setAttribute("aria-pressed",lang==="bn");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[lang][k])el.textContent=I18N[lang][k]});
+  $("howList").innerHTML=I18N[lang].howItems.map(s=>"<li>"+s+"</li>").join("");
+  buildPracticeOpts();
+  if(deck.length){renderBoard();updateStats();updateBest()}
+  if(won)$("winText").textContent=I18N[lang].winText(moves,fmt(seconds),starsFor(moves,deck.length/2),false);
+}
+$("langEn").addEventListener("click",()=>{lang="en";store.set("wingora-lang","en");applyLang()});
+$("langBn").addEventListener("click",()=>{lang="bn";store.set("wingora-lang","bn");applyLang()});
+applyLang();
+setMode("daily");
 </script>
 </body>
 </html>

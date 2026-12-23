@@ -1,2433 +1,353 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>PathLink — Daily Logic Path Puzzle · Wingora</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
-  <meta name="theme-color" content="#17122b" />
-  <meta name="description" content="PathLink — daily logic path puzzle on Wingora. Link nodes and fill every square." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-app: #f8fafc;
-      --surface: #ffffff;
-      --border-subtle: #e2e8f0;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --accent-primary: #2563eb;
-      --accent-secondary: #4f46e5;
-      --path-start: #2563eb;
-      --path-end: #0ea5e9;
-      --wall-color: #1e293b;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-app);
-      color: var(--text-primary);
-      margin: 0;
-      padding: 0;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    /* Subtle Dot Pattern Background */
-    .bg-grid-pattern {
-      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
-    /* Board Container & Touch Lock */
-    .board-wrapper {
-      touch-action: none;
-      position: relative;
-      box-shadow:
-        0 20px 25px -5px rgba(15, 23, 42, 0.08),
-        0 8px 10px -6px rgba(15, 23, 42, 0.04),
-        0 0 0 1px rgba(15, 23, 42, 0.06);
-      border-radius: 20px;
-      background: #ffffff;
-      padding: 12px;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .board-wrapper.shake {
-      animation: boardShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes boardShake {
-      10%, 90% { transform: translate3d(-2px, 0, 0); }
-      20%, 80% { transform: translate3d(3px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-      40%, 60% { transform: translate3d(4px, 0, 0); }
-    }
-
-    /* Node Badge Pop Animation */
-    @keyframes nodePop {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.24); }
-      100% { transform: scale(1.06); }
-    }
-
-    .node-pop {
-      animation: nodePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* Victory Wave Pulse on Nodes */
-    @keyframes victoryNodeWave {
-      0% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.3); filter: brightness(1.25); }
-      100% { transform: scale(1.05); filter: brightness(1); }
-    }
-
-    .victory-wave {
-      animation: victoryNodeWave 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* Hint Pulse Animation */
-    @keyframes hintPulse {
-      0%, 100% { transform: scale(0.92); opacity: 0.9; }
-      50% { transform: scale(1.12); opacity: 0.45; }
-    }
-
-    .hint-ring {
-      animation: hintPulse 1.3s ease-in-out infinite;
-    }
-
-    /* Smooth Modal Transitions */
-    .modal-backdrop {
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: opacity 0.25s ease;
-    }
-
-    .modal-card {
-      animation: modalEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes modalEnter {
-      from {
-        opacity: 0;
-        transform: scale(0.94) translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
-
-    /* Tactile Buttons */
-    .btn-tactile {
-      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .btn-tactile:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    /* Custom Scrollbar for Level Hub */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathLink — Wingora</title>
+<meta name="description" content="Draw one path through every square, visiting the numbered nodes in order. A daily Wingora puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Wingora safety: never let an icon or control blow up unstyled */
-svg{max-width:100%;height:auto}
-button,input,select,textarea{font:inherit}
-img,canvas,video{max-width:100%}
-/* Precompiled Tailwind utilities (generated from this game's classes; no runtime needed) */
-*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-bottom-12{bottom:-3rem}.-left-12{left:-3rem}.-right-12{right:-3rem}.-top-12{top:-3rem}.left-1\/2{left:50%}.top-0{top:0px}.top-20{top:5rem}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.my-5{margin-top:1.25rem;margin-bottom:1.25rem}.my-auto{margin-top:auto;margin-bottom:auto}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-56{height:14rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-\[90dvh\]{max-height:90dvh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-56{width:14rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-px{width:1px}.min-w-\[54px\]{min-width:54px}.min-w-\[96px\]{min-width:96px}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-2{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.cursor-not-allowed{cursor:not-allowed}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-0\.5{gap:0.125rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-2{border-width:2px}.border-x{border-left-width:1px;border-right-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-blue-400\/30{border-color:rgb(96 165 250 / 0.3)}.border-indigo-200\/80{border-color:rgb(199 210 254 / 0.8)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.border-slate-200\/85{border-color:rgb(226 232 240 / 0.85)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-blue-500\/20{background-color:rgb(59 130 246 / 0.2)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-200\/70{background-color:rgb(226 232 240 / 0.7)}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-slate-900\/55{background-color:rgb(15 23 42 / 0.55)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/85{background-color:rgb(255 255 255 / 0.85)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-slate-100\/80{background-color:rgb(241 245 249 / 0.8)}.bg-emerald-50\/20{background-color:rgb(236 253 245 / 0.2)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-slate-50\/60{background-color:rgb(248 250 252 / 0.6)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-blue-500{--tw-gradient-from:#3b82f6 var(--tw-gradient-from-position);--tw-gradient-to:rgb(59 130 246 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-blue-600{--tw-gradient-from:#2563eb var(--tw-gradient-from-position);--tw-gradient-to:rgb(37 99 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-indigo-500{--tw-gradient-to:rgb(99 102 241 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #6366f1 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-slate-800{--tw-gradient-to:rgb(30 41 59 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #1e293b var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-cyan-500{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-indigo-500{--tw-gradient-to:#6366f1 var(--tw-gradient-to-position)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.to-indigo-950{--tw-gradient-to:#1e1b4b var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-5{padding-top:1.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-blue-200{--tw-text-opacity:1;color:rgb(191 219 254 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-65{opacity:0.65}.opacity-100{opacity:1}.opacity-25{opacity:0.25}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/30{--tw-shadow-color:rgb(245 158 11 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/20{--tw-shadow-color:rgb(37 99 235 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/25{--tw-shadow-color:rgb(37 99 235 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/30{--tw-shadow-color:rgb(37 99 235 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-rose-600\/20{--tw-shadow-color:rgb(225 29 72 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-blue-500\/20{--tw-ring-color:rgb(59 130 246 / 0.2)}.blur-2xl{--tw-blur:blur(40px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur{--tw-blur:blur(8px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-200{transition-duration:200ms}.ease-in-out{transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1)}.selection\:bg-blue-100 *::selection{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.selection\:bg-blue-100::selection{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:border-rose-200:hover{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.hover\:border-blue-300:hover{--tw-border-opacity:1;border-color:rgb(147 197 253 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:from-blue-400:hover{--tw-gradient-from:#60a5fa var(--tw-gradient-from-position);--tw-gradient-to:rgb(96 165 250 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-blue-500:hover{--tw-gradient-from:#3b82f6 var(--tw-gradient-from-position);--tw-gradient-to:rgb(59 130 246 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-indigo-400:hover{--tw-gradient-to:#818cf8 var(--tw-gradient-to-position)}.hover\:to-indigo-500:hover{--tw-gradient-to:#6366f1 var(--tw-gradient-to-position)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-45:disabled{opacity:0.45}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:0.75rem}.sm\:gap-5{gap:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-left{text-align:left}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex-row{flex-direction:row}.md\:flex-col{flex-direction:column}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}}
+:root{--bg:#14102a;--panel:#211a45;--panel2:#2a2160;--ink:#f4f1ff;--muted:#b9b2dd;--amber:#ffb454;--teal:#4fd8c4;--coral:#ff7a8a;--violet:#9a7bff;--radius:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 500px at 80% -10%,#33256e 0%,var(--bg) 55%);color:var(--ink);font-family:"Sora","Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+.wrap{max-width:560px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.back{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 14px;border:1px solid #3a2f73;border-radius:999px;background:rgba(33,26,69,.7);min-height:44px;display:inline-flex;align-items:center}
+.back:hover,.back:focus-visible{color:var(--ink);border-color:var(--violet)}
+.lang{display:flex;gap:6px}
+.lang button{min-height:44px;min-width:52px;padding:8px 14px;border-radius:999px;border:1px solid #3a2f73;background:var(--panel);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--amber);color:#241a05;border-color:var(--amber)}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:clamp(2rem,8vw,2.8rem);font-weight:800;letter-spacing:.5px}
+h1 .accent{color:var(--teal)}
+.tagline{color:var(--muted);margin-top:4px}
+.panel{background:var(--panel);border:1px solid #342a6b;border-radius:var(--radius);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.controls[hidden]{display:none}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.btn{min-height:44px;padding:10px 16px;border-radius:14px;border:1px solid #453687;background:var(--panel2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled),.btn:focus-visible{border-color:var(--teal)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--amber);color:#241a05;border-color:var(--amber)}
+.btn[aria-pressed="true"]{background:var(--teal);color:#06231e;border-color:var(--teal)}
+.stats{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.92rem;margin-bottom:12px;flex-wrap:wrap}
+.stats b{color:var(--ink)}
+.board{display:grid;gap:6px;margin:0 auto;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;border-radius:14px;border:2px solid #342a6b;background:#191238;color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative;padding:0;transition:background .1s,border-color .1s}
+.cell.inpath{border-color:transparent}
+.cell.head{box-shadow:inset 0 0 0 3px #fff}
+.cell.hintcell{border-color:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,180,84,.4)}}
+.cell:focus-visible,.btn:focus-visible,.lang button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.node{width:62%;height:62%;min-width:30px;min-height:30px;border-radius:50%;background:var(--amber);color:#241a05;font-weight:800;font-size:clamp(.95rem,4.5vw,1.25rem);display:flex;align-items:center;justify-content:center;border:2px solid #ffe1b0;pointer-events:none;z-index:1}
+.node.done{background:var(--teal);border-color:#c8fff4;color:#06231e}
+.node.next{box-shadow:0 0 0 4px rgba(255,180,84,.45)}
+.step{font-size:.72rem;font-weight:700;color:rgba(255,255,255,.85);pointer-events:none}
+.msg{min-height:1.6em;text-align:center;margin-top:14px;font-weight:600}
+.msg.win{color:var(--teal);font-size:1.15rem}
+.msg.stuck{color:var(--coral)}
+details{margin-top:14px;background:var(--panel);border:1px solid #342a6b;border-radius:var(--radius);padding:14px 18px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details li{color:var(--muted);line-height:1.65}
+details ul{padding-left:20px;margin-top:6px}
+footer{text-align:center;color:var(--muted);margin-top:18px;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){.cell{transition:none;animation:none}}
 </style>
-<!-- wingora-theme-v2 --><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
-:root{--wg-accent:#6cc7ff;--wg-bg:#14102a;--wg-panel:#211a45;--wg-ink:#f4f1ff;--wg-muted:#b9b2dd}
-html{background:var(--wg-bg)}
-body{background:radial-gradient(820px 480px at 88% -10%,rgba(154,123,255,.30),transparent 60%),radial-gradient(700px 440px at -12% 20%,rgba(79,216,196,.16),transparent 60%),radial-gradient(640px 460px at 60% 115%,rgba(255,180,84,.13),transparent 60%),var(--wg-bg)!important;color:var(--wg-ink)!important;font-family:"Hind Siliguri",system-ui,sans-serif!important}
-h1,h2,h3{font-family:"Sora","Hind Siliguri",sans-serif!important;letter-spacing:-.01em}
-button{border-radius:14px!important;font-family:inherit!important;transition:transform .15s ease,filter .15s ease}
-button:hover{filter:brightness(1.08)} button:active{transform:scale(.97)}
-:focus-visible{outline:3px solid var(--wg-accent)!important;outline-offset:2px}
-[class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"]{color:#241d4d}
-[class*="rounded-2xl"],[class*="rounded-3xl"]{box-shadow:0 14px 34px rgba(5,2,24,.35)}
-.wingora-back{background:rgba(33,26,69,.92)!important;color:var(--wg-ink)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;padding:10px 18px!important;font-family:"Sora","Hind Siliguri",sans-serif!important;font-weight:700!important;box-shadow:0 8px 22px rgba(5,2,24,.45)!important;backdrop-filter:blur(8px)}
-::selection{background:var(--wg-accent);color:#1c1436}
-/*wg-v3*/
-header,.header-shell{background:rgba(20,16,42,.90)!important;color:var(--wg-ink)!important;border-color:rgba(255,255,255,.10)!important;backdrop-filter:blur(12px)}
-header h1,header h2,header p,.header-shell h1,.header-shell p{color:var(--wg-ink)!important}
-[class*="text-slate-900"],[class*="text-slate-800"],[class*="text-[#1C1917]"],[class*="text-[#292524]"]{color:inherit}
-button{min-height:40px}
-button[class*="bg-slate-800"],button[class*="bg-slate-900"]{color:var(--wg-ink)!important}
-/*wg-muted-fix*/[class*="text-[#1C1917]/"],[class*="text-slate-500"],[class*="text-slate-400"]{color:var(--wg-muted)}[class*="bg-white"] [class*="text-slate-500"],[class*="bg-white"] [class*="text-slate-400"]{color:#5b5478}
-@media(max-width:480px){body{overflow-x:clip}} 
-</style></head>
-<body class="bg-grid-pattern text-slate-900 selection:bg-blue-100">
-
-  <!-- Confetti Canvas Overlay -->
-  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
-
-  <!-- Toast Notification Banner -->
-  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
-    <div id="toastContent" class="bg-slate-900/95 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 backdrop-blur-sm">
-      <span id="toastIcon">💡</span>
-      <span id="toastText">Message</span>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../../" data-i18n="back">← Wingora</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="langEn" aria-pressed="true">EN</button>
+      <button id="langBn" aria-pressed="false">বাংলা</button>
     </div>
   </div>
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <!-- Left: Exit Button (Visible in Game View) or Brand Badge -->
-      <div class="flex items-center gap-2 min-w-[96px]">
-        <button id="exitGameBtn" class="hidden btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 transition-colors" title="Exit to Level Hub">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-          </svg>
-          <span>Exit</span>
-        </button>
-
-        <div id="headerStreakBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-bold">
-          <span>🔥</span>
-          <span id="streakCountHeader">0</span>
-          <span class="hidden sm:inline font-semibold text-amber-700">Daily Streak</span>
-        </div>
-      </div>
-
-      <!-- Center: Brand Logo -->
-      <div class="flex items-center gap-2.5 cursor-pointer" id="brandLogoBtn">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-600/20">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="6" cy="6" r="2.5" fill="white"/>
-            <path d="M8.5 6H15a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H9a3 3 0 0 0-3 3v0a3 3 0 0 0 3 3h6.5"/>
-            <circle cx="18" cy="18" r="2.5" fill="white"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">PathLink</h1>
-          <span class="text-[10px] font-semibold uppercase tracking-widest text-blue-600 block mt-0.5">Infinite Logic Studio</span>
-        </div>
-      </div>
-
-      <!-- Right: How to Play & Sound Toggle -->
-      <div class="flex items-center justify-end gap-2 min-w-[96px]">
-        <button id="howToPlayNavBtn" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-xs" title="How to Play">
-          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
-          </svg>
-          <span class="hidden sm:inline">How to Play</span>
-        </button>
-
-        <button id="soundToggleBtn" class="btn-tactile w-10 h-10 rounded-xl flex items-center justify-center text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-xs" title="Toggle Sound">
-          <!-- Sound On Icon -->
-          <svg id="soundOnIcon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
-          </svg>
-          <!-- Sound Off Icon -->
-          <svg id="soundOffIcon" class="hidden w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
-          </svg>
-        </button>
-      </div>
-    </div>
+  <header>
+    <h1>Path<span class="accent">Link</span></h1>
+    <p class="tagline" data-i18n="tagline">One path through every square, nodes in order.</p>
   </header>
 
-  <!-- ========================================================= -->
-  <!-- VIEW 1: MAIN MENU / LEVEL HUB                             -->
-  <!-- ========================================================= -->
-  <main id="hubView" class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col gap-7">
-    <!-- Hero / Daily Challenge Card -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 shadow-xl">
-      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-blue-500/20 blur-2xl pointer-events-none"></div>
-      <div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
-
-      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-3 max-w-xl">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold uppercase tracking-wider">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Daily Challenge
-            </div>
-            <span id="dailyDateBadge" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200 text-xs font-semibold">
-              Dec 9, 2026
-            </span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-            Connect every node. Fill every square.
-          </h2>
-          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Play today's global seeded puzzle, generate <strong class="text-white">unlimited random boards</strong>, or conquer all <strong class="text-white">15 Campaign stages</strong>.
-          </p>
-        </div>
-
-        <div class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
-          <button id="playDailyBtn" class="btn-tactile px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-400 hover:to-indigo-400 text-white font-bold text-base shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2.5">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-            <span id="dailyBtnLabel">Play Today's Puzzle</span>
-          </button>
-          <button id="heroHowToPlayBtn" class="btn-tactile px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 font-semibold text-sm flex items-center justify-center gap-2">
-            <span>📖</span>
-            <span>Rules & Strategy</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Progress Summary Strip -->
-      <div class="relative z-10 mt-6 pt-5 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
-        <div>
-          <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold block">Daily Streak</span>
-          <span id="hubDailyStreakStat" class="text-lg sm:text-xl font-extrabold text-emerald-400">0 Days 🔥</span>
-        </div>
-        <div>
-          <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold block">Campaign</span>
-          <span id="hubCompletedStat" class="text-lg sm:text-xl font-extrabold text-white">0 / 15</span>
-        </div>
-        <div>
-          <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold block">Total Stars</span>
-          <span id="hubStarsStat" class="text-lg sm:text-xl font-extrabold text-amber-400">0 / 45 ★</span>
-        </div>
-        <div>
-          <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold block">Endless Solved</span>
-          <span id="hubEndlessStat" class="text-lg sm:text-xl font-extrabold text-sky-300">0 Boards</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Endless / Unlimited Procedural Generator Card -->
-    <section class="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-      <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-extrabold uppercase tracking-wider">
-          <span>♾️</span>
-          <span>Unlimited Endless Mode</span>
-        </div>
-        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Instant Procedural Puzzle Generator</h3>
-        <p class="text-xs sm:text-sm text-slate-500 max-w-xl">
-          Every board is freshly synthesized using a Hamiltonian path engine with guaranteed 100% mathematical solvability. Never run out of puzzles!
-        </p>
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-        <!-- Difficulty Selector for Endless -->
-        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-          <button data-endless-diff="Easy" class="endless-diff-btn px-2.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs transition">
-            5×5<span class="block text-[10px] font-medium text-emerald-600">Easy</span>
-          </button>
-          <button data-endless-diff="Medium" class="endless-diff-btn px-2.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-            6×6<span class="block text-[10px] font-medium text-sky-600">Med</span>
-          </button>
-          <button data-endless-diff="Hard" class="endless-diff-btn px-2.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-            7×7<span class="block text-[10px] font-medium text-amber-600">Hard</span>
-          </button>
-          <button data-endless-diff="Expert" class="endless-diff-btn px-2.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-            8×8<span class="block text-[10px] font-medium text-rose-600">Exp</span>
-          </button>
-        </div>
-
-        <button id="startEndlessBtn" class="btn-tactile px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
-          <span>🎲</span>
-          <span>Generate & Play</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Campaign Level Selector Grid -->
-    <section class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-lg font-extrabold text-slate-900">Campaign Stages (15 Hand-Crafted Levels)</h3>
-          <p class="text-sm text-slate-500">Complete stages to unlock the next challenge and earn up to 3 stars per board.</p>
-        </div>
-
-        <!-- Difficulty Filter Pills -->
-        <div class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl self-start">
-          <button data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">All</button>
-          <button data-filter="Easy" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Easy</button>
-          <button data-filter="Medium" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Medium</button>
-          <button data-filter="Hard" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Hard</button>
-          <button data-filter="Expert" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Expert</button>
-        </div>
-      </div>
-
-      <div id="levelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Populated dynamically via JS -->
-      </div>
-    </section>
-  </main>
-
-  <!-- ========================================================= -->
-  <!-- VIEW 2: ACTIVE PUZZLE GAMEPLAY                            -->
-  <!-- ========================================================= -->
-  <main id="gameView" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-4 sm:py-6 flex flex-col items-center justify-between gap-4">
-
-    <!-- Puzzle Metadata & Telemetry Bar -->
-    <div class="w-full bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:px-5 shadow-xs flex items-center justify-between gap-3">
-      <!-- Level Title & Difficulty -->
-      <div class="flex items-center gap-3">
-        <div id="gameLevelBadge" class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-extrabold text-sm flex items-center justify-center shrink-0">
-          #1
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 id="gameLevelTitle" class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">First Steps</h2>
-            <span id="gameDifficultyPill" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700">Easy</span>
-          </div>
-          <p id="gameGridSizeLabel" class="text-xs text-slate-500 font-medium mt-0.5">5×5 Grid • 6 Waypoints</p>
-        </div>
-      </div>
-
-      <!-- Live Counters: Cells & Timer -->
-      <div class="flex items-center gap-3 sm:gap-5 shrink-0">
-        <!-- Cells Progress -->
-        <div class="text-right">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Cells</span>
-          <span id="cellCounterText" class="text-sm sm:text-base font-extrabold text-slate-800 tabular-nums">1 / 25</span>
-        </div>
-
-        <div class="h-7 w-px bg-slate-200"></div>
-
-        <!-- Timer -->
-        <div class="text-right min-w-[54px]">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Time</span>
-          <span id="timerText" class="text-sm sm:text-base font-extrabold text-blue-600 tabular-nums">00:00</span>
-        </div>
-      </div>
+  <main class="panel">
+    <div class="controls" role="group" aria-label="Mode">
+      <button class="btn" id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily</button>
+      <button class="btn" id="modePractice" aria-pressed="false" data-i18n="practice">🎲 Practice</button>
     </div>
-
-    <!-- Linear Progress Bar -->
-    <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-      <div id="progressBarFill" class="h-full bg-gradient-to-r from-blue-600 to-cyan-500 rounded-full transition-all duration-150" style="width: 4%;"></div>
+    <div class="controls" id="sizeRow" hidden role="group" aria-label="Size">
+      <button class="btn sizeBtn" data-size="4">4×4</button>
+      <button class="btn sizeBtn" data-size="5" aria-pressed="true">5×5</button>
+      <button class="btn sizeBtn" data-size="6">6×6</button>
     </div>
-
-    <!-- Interactive Board Area -->
-    <div class="flex-1 flex items-center justify-center w-full my-auto py-1">
-      <div id="boardWrapper" class="board-wrapper">
-        <div id="boardContainer" class="relative">
-          <!-- Grid Cells Layer -->
-          <div id="cellsLayer" class="grid"></div>
-
-          <!-- SVG Overlay for Continuous Path, Walls & Hints -->
-          <svg id="boardSvg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible"></svg>
-
-          <!-- Waypoint Number Badges Layer -->
-          <div id="nodesLayer" class="absolute inset-0 pointer-events-none"></div>
-        </div>
-      </div>
+    <div class="stats">
+      <span><span data-i18n="filled">Filled</span>: <b id="filled">0/25</b></span>
+      <span><span data-i18n="nextNode">Next node</span>: <b id="nextNode">1</b></span>
+      <span>🔥 <span data-i18n="streak">Streak</span>: <b id="streak">0</b></span>
     </div>
-
-    <!-- Next Target Helper Pill -->
-    <div id="statusHintPill" class="px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-600 shadow-2xs flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-      <span id="statusHintText">Drag from node 1 toward node 2</span>
-    </div>
-
-    <!-- Bottom Action Controls -->
-    <div class="w-full grid grid-cols-3 gap-2.5 sm:gap-3 pt-1 pb-2">
-      <button id="undoBtn" class="btn-tactile py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 disabled:opacity-45 disabled:pointer-events-none border border-slate-200 text-slate-700 font-bold text-sm shadow-xs flex items-center justify-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
-        </svg>
-        <span>Undo</span>
-      </button>
-
-      <button id="resetBtn" class="btn-tactile py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 disabled:opacity-45 disabled:pointer-events-none border border-slate-200 text-slate-700 font-bold text-sm shadow-xs flex items-center justify-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-        </svg>
-        <span>Reset</span>
-      </button>
-
-      <button id="hintBtn" class="btn-tactile py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-sm shadow-xs flex items-center justify-center gap-2">
-        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
-        </svg>
-        <span>Hint</span>
-      </button>
+    <div class="board" id="board" role="grid" aria-label="PathLink board"></div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div class="controls" style="margin-top:6px">
+      <button class="btn" id="undoBtn" data-i18n="undo">↩ Undo</button>
+      <button class="btn" id="clearBtn" data-i18n="clear">Clear</button>
+      <button class="btn" id="hintBtn" data-i18n="hint">💡 Hint</button>
+      <button class="btn" id="restartBtn" data-i18n="restart">↻ Restart</button>
+      <button class="btn primary" id="newBtn" data-i18n="newBoard">New board</button>
     </div>
   </main>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 1: HOW TO PLAY                                      -->
-  <!-- ========================================================= -->
-  <div id="howToPlayModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 modal-backdrop flex items-center justify-center p-4">
-    <div class="modal-card bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 max-h-[90dvh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">?</span>
-          <div>
-            <h3 class="text-xl font-extrabold text-slate-900">How to Play PathLink</h3>
-            <p class="text-xs text-slate-500">Master the 3 simple rules of Hamiltonian path logic</p>
-          </div>
-        </div>
-        <button id="closeHowToPlayTop" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
-      </div>
+  <details>
+    <summary data-i18n="howTitle">How to play</summary>
+    <ul>
+      <li data-i18n="how1">Start at node 1. Drag (or tap step by step) through neighbouring squares — up, down, left or right, never diagonally.</li>
+      <li data-i18n="how2">Visit the numbered nodes in order: 1, then 2, then 3… and finish on the last node.</li>
+      <li data-i18n="how3">Your path must cover EVERY square exactly once. No revisiting a square.</li>
+      <li data-i18n="how4">Drag backwards or use Undo to retrace. Every board is generated from a real full path, so a solution always exists. The Daily board is the same for everyone today.</li>
+    </ul>
+  </details>
+  <footer data-i18n="footer">A Wingora puzzle · new Daily board every day</footer>
+</div>
 
-      <div class="space-y-4 my-5">
-        <!-- Rule 1 -->
-        <div class="flex items-start gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
-          <div class="shrink-0 w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-2xs">
-            <svg viewBox="0 0 64 64" class="w-14 h-14">
-              <path d="M14 32 H32 H50" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
-              <circle cx="14" cy="32" r="8" fill="#1e293b"/>
-              <text x="14" y="35.5" text-anchor="middle" fill="white" font-size="10" font-weight="800">1</text>
-              <circle cx="32" cy="32" r="8" fill="#1e293b"/>
-              <text x="32" y="35.5" text-anchor="middle" fill="white" font-size="10" font-weight="800">2</text>
-              <circle cx="50" cy="32" r="8" fill="#2563eb"/>
-              <text x="50" y="35.5" text-anchor="middle" fill="white" font-size="10" font-weight="800">3</text>
-            </svg>
-          </div>
-          <div>
-            <h4 class="font-bold text-slate-900 text-sm">1. Connect Numbers in Order</h4>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              Start at <strong>1</strong> and drag horizontally or vertically to connect <strong>2, 3, 4...</strong> in strict ascending sequence until reaching the highest number.
-            </p>
-          </div>
-        </div>
-
-        <!-- Rule 2 -->
-        <div class="flex items-start gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
-          <div class="shrink-0 w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-2xs">
-            <svg viewBox="0 0 64 64" class="w-14 h-14">
-              <rect x="8" y="8" width="22" height="22" rx="4" fill="#dbeafe"/>
-              <rect x="34" y="8" width="22" height="22" rx="4" fill="#dbeafe"/>
-              <rect x="8" y="34" width="22" height="22" rx="4" fill="#dbeafe"/>
-              <rect x="34" y="34" width="22" height="22" rx="4" fill="#dbeafe"/>
-              <path d="M19 19 H45 V45 H19" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="19" cy="19" r="6" fill="#1e293b"/>
-              <text x="19" y="22" text-anchor="middle" fill="white" font-size="8" font-weight="800">1</text>
-              <circle cx="19" cy="45" r="6" fill="#2563eb"/>
-              <text x="19" y="48" text-anchor="middle" fill="white" font-size="8" font-weight="800">2</text>
-            </svg>
-          </div>
-          <div>
-            <h4 class="font-bold text-slate-900 text-sm">2. Visit Every Single Cell</h4>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              Every empty square on the grid must be visited <strong>exactly once</strong>. You cannot finish on the final number if any empty cells remain!
-            </p>
-          </div>
-        </div>
-
-        <!-- Rule 3 -->
-        <div class="flex items-start gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
-          <div class="shrink-0 w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-2xs">
-            <svg viewBox="0 0 64 64" class="w-14 h-14">
-              <line x1="32" y1="10" x2="32" y2="38" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
-              <path d="M16 20 V48 H48 V20" fill="none" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="16" cy="20" r="6" fill="#1e293b"/>
-              <text x="16" y="23" text-anchor="middle" fill="white" font-size="8" font-weight="800">1</text>
-              <circle cx="48" cy="20" r="6" fill="#2563eb"/>
-              <text x="48" y="23" text-anchor="middle" fill="white" font-size="8" font-weight="800">2</text>
-            </svg>
-          </div>
-          <div>
-            <h4 class="font-bold text-slate-900 text-sm">3. Route Around Dark Walls</h4>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              Thick dark barriers block direct movement between adjacent cells. Drag backward anytime or tap an earlier cell to backtrack smoothly.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <button id="gotItBtn" class="btn-tactile w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/20">
-        Got It, Let's Play!
-      </button>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL 2: EXIT CONFIRMATION                                -->
-  <!-- ========================================================= -->
-  <div id="exitConfirmModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 modal-backdrop flex items-center justify-center p-4">
-    <div class="modal-card bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-        </svg>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900">Leave Current Puzzle?</h3>
-      <p class="text-sm text-slate-500 mt-1.5">Your current path on this board will be cleared if you return to the Level Hub.</p>
-      <div class="grid grid-cols-2 gap-3 mt-6">
-        <button id="cancelExitBtn" class="btn-tactile py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
-          Keep Playing
-        </button>
-        <button id="confirmExitBtn" class="btn-tactile py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20">
-          Exit Puzzle
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL 3: VICTORY CELEBRATION MODAL                        -->
-  <!-- ========================================================= -->
-  <div id="victoryModal" class="hidden fixed inset-0 z-40 bg-slate-900/55 modal-backdrop flex items-center justify-center p-4">
-    <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center relative overflow-hidden">
-      <!-- Top Decorative Gradient Glow -->
-      <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-400"></div>
-
-      <!-- Trophy / Celebration Icon -->
-      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-amber-500/30 text-3xl mb-3">
-        🏆
-      </div>
-
-      <span id="victoryLevelSubtitle" class="text-xs font-bold uppercase tracking-widest text-blue-600">Puzzle #1 Complete</span>
-      <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Brilliant Path!</h3>
-      <p id="victoryPraiseText" class="text-sm text-slate-500 mt-1">Every node linked and every square filled.</p>
-
-      <!-- Star Rating Display -->
-      <div id="victoryStarsContainer" class="flex items-center justify-center gap-2 my-4 text-3xl">
-        <span>⭐</span><span>⭐</span><span>⭐</span>
-      </div>
-
-      <!-- Stats Box -->
-      <div class="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 my-4">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Time</span>
-          <span id="victoryTimeStat" class="text-base font-extrabold text-slate-900 tabular-nums">00:24</span>
-        </div>
-        <div class="border-x border-slate-200">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Moves / Undos</span>
-          <span id="victoryMovesStat" class="text-base font-extrabold text-blue-600 tabular-nums">24 / 0</span>
-        </div>
-        <div>
-          <span id="victoryRightLabel" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Campaign</span>
-          <span id="victoryStreakStat" class="text-base font-extrabold text-emerald-600">1 / 15</span>
-        </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex flex-col gap-2.5 mt-5">
-        <button id="nextLevelBtn" class="btn-tactile w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
-          <span>Next Puzzle</span>
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
-        </button>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="replayLevelBtn" class="btn-tactile py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
-            ↻ Replay
-          </button>
-          <button id="victoryHubBtn" class="btn-tactile py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
-            All Puzzles
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /**
-     * ============================================================================
-     * 1. WEB AUDIO SYNTHESIZER ENGINE (Zero external assets required)
-     * ============================================================================
-     */
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.muted = localStorage.getItem('pathlink_muted') === 'true';
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-
-      toggleMute() {
-        this.muted = !this.muted;
-        localStorage.setItem('pathlink_muted', String(this.muted));
-        if (!this.muted) {
-          this.init();
-          this.playTone(587.33, 'sine', 0.12, 0.14);
-        }
-        return this.muted;
-      }
-
-      playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.15, delay = 0) {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      }
-
-      // Melodic rising marimba-style pop as path extends
-      playStep(stepIndex, totalCells) {
-        const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
-        const note = pentatonic[stepIndex % pentatonic.length];
-        const octaveBoost = Math.min(1.25, 1 + (stepIndex / totalCells) * 0.22);
-        this.playTone(note * octaveBoost, 'triangle', 0.14, 0.16);
-        this.playTone(note * octaveBoost * 2, 'sine', 0.08, 0.05);
-      }
-
-      // Bright harmonic chime when connecting a numbered waypoint
-      playNodeHit(nodeNum) {
-        const base = 523.25 + (nodeNum * 35);
-        this.playTone(base, 'sine', 0.22, 0.18, 0);
-        this.playTone(base * 1.25, 'triangle', 0.26, 0.14, 0.045);
-      }
-
-      // Soft woodblock tap when backtracking / undoing
-      playBacktrack() {
-        this.playTone(240, 'sine', 0.09, 0.12);
-      }
-
-      // Subtle low thud when hitting a wall or invalid cell
-      playBlocked() {
-        this.playTone(135, 'sawtooth', 0.11, 0.08);
-      }
-
-      // Celebratory major chord fanfare on puzzle completion
-      playVictory() {
-        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-        notes.forEach((freq, idx) => {
-          this.playTone(freq, 'triangle', 0.45, 0.16, idx * 0.075);
-          this.playTone(freq * 0.5, 'sine', 0.5, 0.1, idx * 0.075);
-        });
-      }
-    }
-
-    const sound = new SoundEngine();
-
-    /**
-     * ============================================================================
-     * 2. PROCEDURAL HAMILTONIAN PATH ENGINE (100% Solvable Endless & Daily Boards)
-     *    Uses randomized Warnsdorff's rule + fast backtracking to generate a
-     *    full-grid Hamiltonian path in <15ms, places sequential nodes along it,
-     *    and adds barriers ONLY between non-consecutive adjacent cells.
-     * ============================================================================
-     */
-    function createSeededRng(seedStr) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < seedStr.length; i++) {
-        h ^= seedStr.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return function () {
-        h += 0x6D2B79F5;
-        let t = Math.imul(h ^ (h >>> 15), 1 | h);
-        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function generateHamiltonianPath(size, rng = Math.random) {
-      const total = size * size;
-      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-
-      // Attempt randomized Warnsdorff walk with bounded backtracking
-      for (let attempt = 0; attempt < 18; attempt++) {
-        const visited = Array.from({ length: size }, () => Array(size).fill(false));
-        const path = [];
-        const startR = Math.floor(rng() * size);
-        const startC = Math.floor(rng() * size);
-        let backtracks = 0;
-
-        function countUnvisitedNeighbors(r, c) {
-          let count = 0;
-          for (const [dr, dc] of dirs) {
-            const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < size && nc >= 0 && nc < size && !visited[nr][nc]) {
-              count++;
-            }
-          }
-          return count;
-        }
-
-        function dfs(r, c) {
-          visited[r][c] = true;
-          path.push([r, c]);
-          if (path.length === total) return true;
-
-          const neighbors = [];
-          for (const [dr, dc] of dirs) {
-            const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < size && nc >= 0 && nc < size && !visited[nr][nc]) {
-              neighbors.push({
-                r: nr,
-                c: nc,
-                deg: countUnvisitedNeighbors(nr, nc),
-                tie: rng()
-              });
-            }
-          }
-
-          // Warnsdorff's heuristic: visit cells with fewest onward moves first
-          neighbors.sort((a, b) => (a.deg - b.deg) || (a.tie - b.tie));
-
-          for (const next of neighbors) {
-            if (dfs(next.r, next.c)) return true;
-            if (++backtracks > 600) return false;
-          }
-
-          visited[r][c] = false;
-          path.pop();
-          return false;
-        }
-
-        if (dfs(startR, startC)) return path;
-      }
-
-      // Deterministic guaranteed fallback (rotated serpentine) if extreme RNG edge case occurs
-      return buildSnakePath(size, size, rng() > 0.5);
-    }
-
-    function generateProceduralPuzzle({ mode, difficulty, seedStr = null, customTitle = null }) {
-      const rng = seedStr ? createSeededRng(seedStr) : Math.random;
-      const configMap = {
-        Easy:   { size: 5, nodes: 6,  walls: 4, par: 35 },
-        Medium: { size: 6, nodes: 8,  walls: 6, par: 60 },
-        Hard:   { size: 7, nodes: 9,  walls: 9, par: 95 },
-        Expert: { size: 8, nodes: 11, walls: 12, par: 140 }
-      };
-      const cfg = configMap[difficulty] || configMap.Medium;
-      const size = cfg.size;
-      const totalCells = size * size;
-
-      // 1. Generate 100% valid full-grid Hamiltonian path
-      const solution = generateHamiltonianPath(size, rng);
-
-      // 2. Map consecutive edges on the valid solution so walls NEVER block the solution
-      const solutionEdges = new Set();
-      for (let i = 0; i < solution.length - 1; i++) {
-        const [r1, c1] = solution[i];
-        const [r2, c2] = solution[i + 1];
-        solutionEdges.add(`${r1},${c1}|${r2},${c2}`);
-        solutionEdges.add(`${r2},${c2}|${r1},${c1}`);
-      }
-
-      // 3. Place sequential checkpoints (including index 0 and totalCells - 1)
-      const nodeIndices = [0];
-      const segments = cfg.nodes - 1;
-      for (let k = 1; k < segments; k++) {
-        const ideal = Math.round((k * (totalCells - 1)) / segments);
-        const jitter = Math.floor((rng() - 0.5) * 2);
-        const prev = nodeIndices[nodeIndices.length - 1];
-        const idx = Math.max(prev + 2, Math.min(totalCells - 2 - (segments - k), ideal + jitter));
-        nodeIndices.push(idx);
-      }
-      nodeIndices.push(totalCells - 1);
-
-      // 4. Collect all candidate non-solution adjacent cell pairs for walls
-      const candidateWalls = [];
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (c + 1 < size && !solutionEdges.has(`${r},${c}|${r},${c + 1}`)) {
-            candidateWalls.push([[r, c], [r, c + 1]]);
-          }
-          if (r + 1 < size && !solutionEdges.has(`${r},${c}|${r + 1},${c}`)) {
-            candidateWalls.push([[r, c], [r + 1, c]]);
-          }
-        }
-      }
-
-      // Shuffle candidate walls using RNG and pick up to cfg.walls
-      for (let i = candidateWalls.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        [candidateWalls[i], candidateWalls[j]] = [candidateWalls[j], candidateWalls[i]];
-      }
-      const walls = candidateWalls.slice(0, cfg.walls);
-
-      return hydrateLevel({
-        id: mode === 'daily' ? `daily-${seedStr}` : `endless-${Date.now()}`,
-        mode, // 'daily' | 'endless'
-        title: customTitle || `${difficulty} Endless`,
-        difficulty,
-        size,
-        parSeconds: cfg.par,
-        solution,
-        nodeIndices,
-        walls
-      });
-    }
-
-    /**
-     * ============================================================================
-     * 3. CURATED 15-LEVEL CAMPAIGN DATABASE
-     * ============================================================================
-     */
-    function buildSnakePath(rows, cols, verticalFirst = false) {
-      const path = [];
-      if (!verticalFirst) {
-        for (let r = 0; r < rows; r++) {
-          if (r % 2 === 0) {
-            for (let c = 0; c < cols; c++) path.push([r, c]);
-          } else {
-            for (let c = cols - 1; c >= 0; c--) path.push([r, c]);
-          }
-        }
-      } else {
-        for (let c = 0; c < cols; c++) {
-          if (c % 2 === 0) {
-            for (let r = 0; r < rows; r++) path.push([r, c]);
-          } else {
-            for (let r = rows - 1; r >= 0; r--) path.push([r, c]);
-          }
-        }
-      }
-      return path;
-    }
-
-    // Spiral Hamiltonian path generator for variety
-    function buildSpiralPath(size) {
-      const visited = Array.from({ length: size }, () => Array(size).fill(false));
-      const path = [];
-      const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-      let r = 0, c = 0, d = 0;
-      for (let i = 0; i < size * size; i++) {
-        path.push([r, c]);
-        visited[r][c] = true;
-        const nr = r + dirs[d][0];
-        const nc = c + dirs[d][1];
-        if (nr < 0 || nr >= size || nc < 0 || nc >= size || visited[nr][nc]) {
-          d = (d + 1) % 4;
-        }
-        r += dirs[d][0];
-        c += dirs[d][1];
-      }
-      return path;
-    }
-
-    // Custom Winding Hamiltonian Paths for rich handcrafted layouts
-    const CUSTOM_SOLUTIONS = {
-      // 5x5 Winding Path #1
-      p1: [
-        [0,0],[0,1],[1,1],[1,0],[2,0],[3,0],[4,0],[4,1],[3,1],[2,1],
-        [2,2],[1,2],[0,2],[0,3],[0,4],[1,4],[1,3],[2,3],[3,3],[3,2],
-        [4,2],[4,3],[4,4],[3,4],[2,4]
-      ],
-      // 5x5 Spiral Path #2
-      p2: buildSpiralPath(5),
-      // 5x5 Loopback #3
-      p3: [
-        [4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[1,1],[2,1],
-        [3,1],[4,1],[4,2],[3,2],[2,2],[2,3],[1,3],[0,3],[0,4],[1,4],
-        [2,4],[3,4],[3,3],[4,3],[4,4]
-      ],
-      // 6x6 Spiral #4
-      p4: buildSpiralPath(6),
-      // 6x6 Serpentine Weave #5
-      p5: [
-        [0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[0,3],[1,3],[1,2],
-        [2,2],[3,2],[3,1],[3,0],[4,0],[5,0],[5,1],[4,1],[4,2],[5,2],
-        [5,3],[4,3],[3,3],[2,3],[2,4],[1,4],[0,4],[0,5],[1,5],[2,5],
-        [3,5],[3,4],[4,4],[5,4],[5,5],[4,5]
-      ],
-      // 6x6 Fortress #6
-      p6: [
-        [0,2],[0,1],[0,0],[1,0],[2,0],[2,1],[1,1],[1,2],[2,2],[3,2],
-        [3,1],[3,0],[4,0],[5,0],[5,1],[4,1],[4,2],[5,2],[5,3],[4,3],
-        [3,3],[2,3],[1,3],[0,3],[0,4],[0,5],[1,5],[1,4],[2,4],[2,5],
-        [3,5],[3,4],[4,4],[4,5],[5,5],[5,4]
-      ],
-      // 7x7 Spiral #7
-      p7: buildSpiralPath(7),
-      // 7x7 Canyon #8
-      p8: buildSnakePath(7, 7, true),
-      // 8x8 Spiral #9
-      p9: buildSpiralPath(8),
-      // 8x8 Grand Master #10
-      p10: buildSnakePath(8, 8, false),
-      // 6x6 Dual Spiral #11
-      p11: [
-        [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[4,5],
-        [5,5],[5,4],[5,3],[5,2],[5,1],[5,0],[4,0],[3,0],[2,0],[1,0],
-        [1,1],[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],
-        [3,1],[2,1],[2,2],[2,3],[3,3],[3,2]
-      ],
-      // 7x7 Concentric Maze #12
-      p12: buildSnakePath(7, 7, false),
-      // 7x7 Twin Helix #13
-      p13: [
-        [6,0],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[1,1],[2,1],
-        [3,1],[4,1],[5,1],[6,1],[6,2],[5,2],[4,2],[3,2],[2,2],[1,2],
-        [0,2],[0,3],[0,4],[0,5],[0,6],[1,6],[1,5],[1,4],[1,3],[2,3],
-        [2,4],[2,5],[2,6],[3,6],[3,5],[3,4],[3,3],[4,3],[4,4],[4,5],
-        [4,6],[5,6],[5,5],[5,4],[5,3],[6,3],[6,4],[6,5],[6,6]
-      ],
-      // 8x8 Vertical Columns #14
-      p14: buildSnakePath(8, 8, true),
-      // 8x8 Omega Apex #15
-      p15: buildSpiralPath(8)
-    };
-
-    const LEVELS = [
-      {
-        id: 1,
-        mode: 'campaign',
-        title: "First Steps",
-        difficulty: "Easy",
-        size: 5,
-        parSeconds: 30,
-        solution: CUSTOM_SOLUTIONS.p1,
-        nodeIndices: [0, 4, 10, 14, 19, 24],
-        walls: [
-          [[0,1],[0,2]],
-          [[2,1],[3,1]],
-          [[2,3],[2,4]]
-        ]
-      },
-      {
-        id: 2,
-        mode: 'campaign',
-        title: "Inward Spiral",
-        difficulty: "Easy",
-        size: 5,
-        parSeconds: 35,
-        solution: CUSTOM_SOLUTIONS.p2,
-        nodeIndices: [0, 4, 8, 12, 16, 20, 24],
-        walls: [
-          [[0,0],[1,0]],
-          [[2,3],[2,4]],
-          [[3,1],[3,2]]
-        ]
-      },
-      {
-        id: 3,
-        mode: 'campaign',
-        title: "Switchback",
-        difficulty: "Easy",
-        size: 5,
-        parSeconds: 40,
-        solution: CUSTOM_SOLUTIONS.p3,
-        nodeIndices: [0, 4, 8, 13, 18, 22, 24],
-        walls: [
-          [[1,0],[1,1]],
-          [[2,2],[2,3]],
-          [[3,3],[4,3]]
-        ]
-      },
-      {
-        id: 4,
-        mode: 'campaign',
-        title: "Vortex Core",
-        difficulty: "Medium",
-        size: 6,
-        parSeconds: 55,
-        solution: CUSTOM_SOLUTIONS.p4,
-        nodeIndices: [0, 5, 10, 15, 20, 25, 30, 35],
-        walls: [
-          [[0,1],[1,1]],
-          [[1,4],[2,4]],
-          [[4,1],[4,2]],
-          [[2,2],[3,2]]
-        ]
-      },
-      {
-        id: 5,
-        mode: 'campaign',
-        title: "Twin Chambers",
-        difficulty: "Medium",
-        size: 6,
-        parSeconds: 65,
-        solution: CUSTOM_SOLUTIONS.p5,
-        nodeIndices: [0, 5, 11, 16, 22, 27, 32, 35],
-        walls: [
-          [[0,1],[0,2]],
-          [[2,0],[3,0]],
-          [[2,3],[2,4]],
-          [[3,4],[4,4]]
-        ]
-      },
-      {
-        id: 6,
-        mode: 'campaign',
-        title: "Citadel Gate",
-        difficulty: "Medium",
-        size: 6,
-        parSeconds: 70,
-        solution: CUSTOM_SOLUTIONS.p6,
-        nodeIndices: [0, 4, 9, 14, 19, 24, 30, 35],
-        walls: [
-          [[0,2],[0,3]],
-          [[2,1],[3,1]],
-          [[3,3],[3,4]],
-          [[4,4],[5,4]]
-        ]
-      },
-      {
-        id: 7,
-        mode: 'campaign',
-        title: "Labyrinthine",
-        difficulty: "Hard",
-        size: 7,
-        parSeconds: 95,
-        solution: CUSTOM_SOLUTIONS.p7,
-        nodeIndices: [0, 6, 12, 18, 24, 30, 36, 42, 48],
-        walls: [
-          [[0,2],[1,2]],
-          [[1,5],[2,5]],
-          [[5,1],[5,2]],
-          [[2,1],[2,2]],
-          [[4,4],[4,5]]
-        ]
-      },
-      {
-        id: 8,
-        mode: 'campaign',
-        title: "Deep Canyons",
-        difficulty: "Hard",
-        size: 7,
-        parSeconds: 105,
-        solution: CUSTOM_SOLUTIONS.p8,
-        nodeIndices: [0, 6, 13, 20, 27, 34, 41, 48],
-        walls: [
-          [[1,0],[1,1]],
-          [[5,1],[5,2]],
-          [[1,2],[1,3]],
-          [[5,3],[5,4]],
-          [[1,4],[1,5]]
-        ]
-      },
-      {
-        id: 9,
-        mode: 'campaign',
-        title: "Obsidian Coil",
-        difficulty: "Expert",
-        size: 8,
-        parSeconds: 135,
-        solution: CUSTOM_SOLUTIONS.p9,
-        nodeIndices: [0, 7, 14, 21, 28, 35, 42, 49, 56, 63],
-        walls: [
-          [[0,3],[1,3]],
-          [[1,6],[2,6]],
-          [[6,1],[6,2]],
-          [[2,1],[2,2]],
-          [[5,5],[5,6]],
-          [[3,2],[4,2]]
-        ]
-      },
-      {
-        id: 10,
-        mode: 'campaign',
-        title: "Grand Architect",
-        difficulty: "Expert",
-        size: 8,
-        parSeconds: 150,
-        solution: CUSTOM_SOLUTIONS.p10,
-        nodeIndices: [0, 7, 15, 23, 31, 39, 47, 55, 63],
-        walls: [
-          [[0,2],[1,2]],
-          [[1,5],[2,5]],
-          [[2,1],[3,1]],
-          [[3,6],[4,6]],
-          [[4,2],[5,2]],
-          [[5,5],[6,5]],
-          [[6,1],[7,1]]
-        ]
-      },
-      {
-        id: 11,
-        mode: 'campaign',
-        title: "Inner Sanctum",
-        difficulty: "Medium",
-        size: 6,
-        parSeconds: 65,
-        solution: CUSTOM_SOLUTIONS.p11,
-        nodeIndices: [0, 5, 10, 15, 20, 25, 30, 35],
-        walls: [
-          [[0,2],[1,2]],
-          [[2,4],[2,5]],
-          [[4,1],[5,1]],
-          [[2,1],[3,1]]
-        ]
-      },
-      {
-        id: 12,
-        mode: 'campaign',
-        title: "Serpent Ridge",
-        difficulty: "Hard",
-        size: 7,
-        parSeconds: 100,
-        solution: CUSTOM_SOLUTIONS.p12,
-        nodeIndices: [0, 6, 13, 20, 27, 34, 41, 48],
-        walls: [
-          [[0,1],[1,1]],
-          [[1,4],[2,4]],
-          [[2,1],[3,1]],
-          [[3,4],[4,4]],
-          [[4,1],[5,1]]
-        ]
-      },
-      {
-        id: 13,
-        mode: 'campaign',
-        title: "Twin Helix",
-        difficulty: "Hard",
-        size: 7,
-        parSeconds: 115,
-        solution: CUSTOM_SOLUTIONS.p13,
-        nodeIndices: [0, 6, 13, 20, 26, 33, 40, 48],
-        walls: [
-          [[2,0],[2,1]],
-          [[4,1],[4,2]],
-          [[1,3],[1,4]],
-          [[3,4],[3,5]],
-          [[5,3],[5,4]]
-        ]
-      },
-      {
-        id: 14,
-        mode: 'campaign',
-        title: "Monolith Columns",
-        difficulty: "Expert",
-        size: 8,
-        parSeconds: 145,
-        solution: CUSTOM_SOLUTIONS.p14,
-        nodeIndices: [0, 7, 15, 23, 31, 39, 47, 55, 63],
-        walls: [
-          [[1,0],[1,1]],
-          [[6,1],[6,2]],
-          [[1,2],[1,3]],
-          [[6,3],[6,4]],
-          [[1,4],[1,5]],
-          [[6,5],[6,6]]
-        ]
-      },
-      {
-        id: 15,
-        mode: 'campaign',
-        title: "Omega Apex",
-        difficulty: "Expert",
-        size: 8,
-        parSeconds: 160,
-        solution: CUSTOM_SOLUTIONS.p15,
-        nodeIndices: [0, 6, 13, 20, 27, 34, 41, 48, 55, 63],
-        walls: [
-          [[0,2],[1,2]],
-          [[0,5],[1,5]],
-          [[2,6],[2,7]],
-          [[5,6],[5,7]],
-          [[6,2],[7,2]],
-          [[3,1],[3,2]],
-          [[4,4],[4,5]]
-        ]
-      }
-    ];
-
-    /**
-     * ============================================================================
-     * 4. APPLICATION STATE & PERSISTENCE
-     * ============================================================================
-     */
-    const state = {
-      currentView: 'hub', // 'hub' | 'game'
-      activeFilter: 'ALL',
-      endlessDifficulty: 'Medium',
-      currentLevel: null,
-      path: [], // Array of [r, c]
-      movesCount: 0,
-      undosCount: 0,
-      isDragging: false,
-      isWon: false,
-      hintCell: null, // [r, c] or null
-      elapsedSeconds: 0,
-      timerInterval: null,
-      cellSizePx: 56,
-      progress: JSON.parse(localStorage.getItem('pathlink_progress_v1') || '{}'),
-      stats: JSON.parse(localStorage.getItem('pathlink_stats_v1') || '{"dailyStreak":0,"lastDailyDate":null,"dailyCompletedDates":[],"endlessSolved":0}')
-    };
-
-    function getTodayKey() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function getYesterdayKey() {
-      const d = new Date();
-      d.setDate(d.getDate() - 1);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function saveProgress() {
-      localStorage.setItem('pathlink_progress_v1', JSON.stringify(state.progress));
-      localStorage.setItem('pathlink_stats_v1', JSON.stringify(state.stats));
-    }
-
-    function getCompletedCount() {
-      return LEVELS.filter(l => state.progress[l.id]?.completed).length;
-    }
-
-    function getTotalStars() {
-      return LEVELS.reduce((sum, l) => sum + (state.progress[l.id]?.stars || 0), 0);
-    }
-
-    function isCampaignLevelUnlocked(levelId) {
-      if (levelId === 1) return true;
-      return Boolean(state.progress[levelId - 1]?.completed) || Boolean(state.progress[levelId]?.completed);
-    }
-
-    /**
-     * ============================================================================
-     * 5. DOM ELEMENT REFERENCES
-     * ============================================================================
-     */
-    const dom = {
-      hubView: document.getElementById('hubView'),
-      gameView: document.getElementById('gameView'),
-      exitGameBtn: document.getElementById('exitGameBtn'),
-      headerStreakBadge: document.getElementById('headerStreakBadge'),
-      streakCountHeader: document.getElementById('streakCountHeader'),
-      brandLogoBtn: document.getElementById('brandLogoBtn'),
-      howToPlayNavBtn: document.getElementById('howToPlayNavBtn'),
-      heroHowToPlayBtn: document.getElementById('heroHowToPlayBtn'),
-      soundToggleBtn: document.getElementById('soundToggleBtn'),
-      soundOnIcon: document.getElementById('soundOnIcon'),
-      soundOffIcon: document.getElementById('soundOffIcon'),
-
-      // Hub
-      dailyDateBadge: document.getElementById('dailyDateBadge'),
-      playDailyBtn: document.getElementById('playDailyBtn'),
-      dailyBtnLabel: document.getElementById('dailyBtnLabel'),
-      hubDailyStreakStat: document.getElementById('hubDailyStreakStat'),
-      hubCompletedStat: document.getElementById('hubCompletedStat'),
-      hubStarsStat: document.getElementById('hubStarsStat'),
-      hubEndlessStat: document.getElementById('hubEndlessStat'),
-      endlessDiffBtns: document.querySelectorAll('.endless-diff-btn'),
-      startEndlessBtn: document.getElementById('startEndlessBtn'),
-      levelsGrid: document.getElementById('levelsGrid'),
-      filterPills: document.querySelectorAll('.filter-pill'),
-
-      // Game
-      gameLevelBadge: document.getElementById('gameLevelBadge'),
-      gameLevelTitle: document.getElementById('gameLevelTitle'),
-      gameDifficultyPill: document.getElementById('gameDifficultyPill'),
-      gameGridSizeLabel: document.getElementById('gameGridSizeLabel'),
-      cellCounterText: document.getElementById('cellCounterText'),
-      timerText: document.getElementById('timerText'),
-      progressBarFill: document.getElementById('progressBarFill'),
-      boardWrapper: document.getElementById('boardWrapper'),
-      boardContainer: document.getElementById('boardContainer'),
-      cellsLayer: document.getElementById('cellsLayer'),
-      boardSvg: document.getElementById('boardSvg'),
-      nodesLayer: document.getElementById('nodesLayer'),
-      statusHintText: document.getElementById('statusHintText'),
-      undoBtn: document.getElementById('undoBtn'),
-      resetBtn: document.getElementById('resetBtn'),
-      hintBtn: document.getElementById('hintBtn'),
-
-      // Modals
-      howToPlayModal: document.getElementById('howToPlayModal'),
-      closeHowToPlayTop: document.getElementById('closeHowToPlayTop'),
-      gotItBtn: document.getElementById('gotItBtn'),
-
-      exitConfirmModal: document.getElementById('exitConfirmModal'),
-      cancelExitBtn: document.getElementById('cancelExitBtn'),
-      confirmExitBtn: document.getElementById('confirmExitBtn'),
-
-      victoryModal: document.getElementById('victoryModal'),
-      victoryLevelSubtitle: document.getElementById('victoryLevelSubtitle'),
-      victoryPraiseText: document.getElementById('victoryPraiseText'),
-      victoryStarsContainer: document.getElementById('victoryStarsContainer'),
-      victoryTimeStat: document.getElementById('victoryTimeStat'),
-      victoryMovesStat: document.getElementById('victoryMovesStat'),
-      victoryRightLabel: document.getElementById('victoryRightLabel'),
-      victoryStreakStat: document.getElementById('victoryStreakStat'),
-      nextLevelBtn: document.getElementById('nextLevelBtn'),
-      replayLevelBtn: document.getElementById('replayLevelBtn'),
-      victoryHubBtn: document.getElementById('victoryHubBtn'),
-
-      toastBanner: document.getElementById('toastBanner'),
-      toastIcon: document.getElementById('toastIcon'),
-      toastText: document.getElementById('toastText'),
-      confettiCanvas: document.getElementById('confettiCanvas')
-    };
-
-    /**
-     * ============================================================================
-     * 6. UTILITY HELPERS & LEVEL HYDRATION
-     * ============================================================================
-     */
-    let toastTimeout = null;
-    function showToast(text, icon = '💡') {
-      dom.toastText.textContent = text;
-      dom.toastIcon.textContent = icon;
-      dom.toastBanner.classList.remove('opacity-0', '-translate-y-2');
-      dom.toastBanner.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        dom.toastBanner.classList.remove('opacity-100', 'translate-y-0');
-        dom.toastBanner.classList.add('opacity-0', '-translate-y-2');
-      }, 2400);
-    }
-
-    function formatTime(totalSec) {
-      const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
-      const s = (totalSec % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function coordKey(r, c) {
-      return `${r},${c}`;
-    }
-
-    function areAdjacent(a, b) {
-      return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
-    }
-
-    function hasWallBetween(level, a, b) {
-      return level.wallSet.has(`${a[0]},${a[1]}|${b[0]},${b[1]}`) ||
-             level.wallSet.has(`${b[0]},${b[1]}|${a[0]},${a[1]}`);
-    }
-
-    function triggerBoardShake() {
-      dom.boardWrapper.classList.remove('shake');
-      void dom.boardWrapper.offsetWidth;
-      dom.boardWrapper.classList.add('shake');
-    }
-
-    // Prepare lookup maps for a level & auto-verify walls never block the valid solution
-    function hydrateLevel(level) {
-      if (level._hydrated) return level;
-      level.nodeMap = new Map(); // "r,c" -> nodeNumber (1..N)
-      level.nodeCoords = []; // index (0..N-1) -> [r, c]
-      level.nodeIndices.forEach((solIdx, i) => {
-        const coord = level.solution[solIdx];
-        const num = i + 1;
-        level.nodeMap.set(coordKey(coord[0], coord[1]), num);
-        level.nodeCoords.push(coord);
-      });
-
-      // Build set of all edges used by the verified Hamiltonian solution
-      const solutionEdges = new Set();
-      for (let i = 0; i < level.solution.length - 1; i++) {
-        const [r1, c1] = level.solution[i];
-        const [r2, c2] = level.solution[i + 1];
-        solutionEdges.add(`${r1},${c1}|${r2},${c2}`);
-        solutionEdges.add(`${r2},${c2}|${r1},${c1}`);
-      }
-
-      // Filter out any wall that intersects the valid solution path
-      const validWalls = [];
-      level.walls.forEach(([c1, c2]) => {
-        const edgeKey = `${c1[0]},${c1[1]}|${c2[0]},${c2[1]}`;
-        if (!solutionEdges.has(edgeKey)) {
-          validWalls.push([c1, c2]);
-        }
-      });
-
-      // If any invalid wall was stripped, replace it with a guaranteed safe wall
-      if (validWalls.length < level.walls.length) {
-        const existingWallKeys = new Set(
-          validWalls.flatMap(([a, b]) => [
-            `${a[0]},${a[1]}|${b[0]},${b[1]}`,
-            `${b[0]},${b[1]}|${a[0]},${a[1]}`
-          ])
-        );
-        for (let r = 0; r < level.size && validWalls.length < level.walls.length; r++) {
-          for (let c = 0; c < level.size && validWalls.length < level.walls.length; c++) {
-            const candidates = [
-              [[r, c], [r, c + 1]],
-              [[r, c], [r + 1, c]]
-            ];
-            for (const [a, b] of candidates) {
-              if (b[0] < level.size && b[1] < level.size) {
-                const k = `${a[0]},${a[1]}|${b[0]},${b[1]}`;
-                if (!solutionEdges.has(k) && !existingWallKeys.has(k)) {
-                  validWalls.push([a, b]);
-                  existingWallKeys.add(k);
-                  existingWallKeys.add(`${b[0]},${b[1]}|${a[0]},${a[1]}`);
-                  break;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      level.walls = validWalls;
-      level.wallSet = new Set();
-      level.walls.forEach(([c1, c2]) => {
-        level.wallSet.add(`${c1[0]},${c1[1]}|${c2[0]},${c2[1]}`);
-      });
-
-      level._hydrated = true;
-      return level;
-    }
-
-    /**
-     * ============================================================================
-     * 6. HUB / LEVEL SELECTOR RENDERING
-     * ============================================================================
-     */
-    function getDifficultyBadgeClasses(diff) {
-      switch (diff) {
-        case 'Easy': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-        case 'Medium': return 'bg-sky-100 text-sky-700 border-sky-200';
-        case 'Hard': return 'bg-amber-100 text-amber-800 border-amber-200';
-        case 'Expert': return 'bg-rose-100 text-rose-700 border-rose-200';
-        default: return 'bg-slate-100 text-slate-700';
-      }
-    }
-
-    function renderHub() {
-      const completedCount = getCompletedCount();
-      const totalStars = getTotalStars();
-      const todayKey = getTodayKey();
-      const isDailyDone = state.stats.dailyCompletedDates?.includes(todayKey);
-
-      const formattedDate = new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
-      dom.dailyDateBadge.textContent = formattedDate;
-
-      dom.streakCountHeader.textContent = state.stats.dailyStreak || 0;
-      dom.hubDailyStreakStat.textContent = `${state.stats.dailyStreak || 0} Day${state.stats.dailyStreak === 1 ? '' : 's'} 🔥`;
-      dom.hubCompletedStat.textContent = `${completedCount} / ${LEVELS.length}`;
-      dom.hubStarsStat.textContent = `${totalStars} / ${LEVELS.length * 3} ★`;
-      dom.hubEndlessStat.textContent = `${state.stats.endlessSolved || 0} Board${state.stats.endlessSolved === 1 ? '' : 's'}`;
-
-      dom.dailyBtnLabel.textContent = isDailyDone
-        ? 'Replay Daily Challenge ✓'
-        : "Play Today's Daily Puzzle";
-      dom.playDailyBtn.onclick = () => startDailyChallenge();
-
-      // Render campaign level cards with progressive unlocking
-      dom.levelsGrid.innerHTML = '';
-      const filteredLevels = state.activeFilter === 'ALL'
-        ? LEVELS
-        : LEVELS.filter(l => l.difficulty === state.activeFilter);
-
-      filteredLevels.forEach(level => {
-        hydrateLevel(level);
-        const record = state.progress[level.id];
-        const isCompleted = Boolean(record?.completed);
-        const unlocked = isCampaignLevelUnlocked(level.id);
-        const stars = record?.stars || 0;
-
-        const card = document.createElement('button');
-        card.disabled = !unlocked;
-        card.className = `btn-tactile text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
-          !unlocked
-            ? 'bg-slate-100/80 border-slate-200/80 opacity-65 cursor-not-allowed'
-            : isCompleted
-              ? 'bg-white border-emerald-200 bg-emerald-50/20 hover:shadow-md'
-              : 'bg-white border-slate-200/90 hover:border-blue-300 hover:shadow-md'
-        }`;
-
-        card.innerHTML = `
-          <div class="flex items-start justify-between w-full gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl font-extrabold text-sm flex items-center justify-center ${
-                !unlocked
-                  ? 'bg-slate-200 text-slate-500'
-                  : isCompleted
-                    ? 'bg-emerald-500 text-white shadow-xs'
-                    : 'bg-blue-50 text-blue-700 border border-blue-200'
-              }">
-                ${!unlocked ? '🔒' : isCompleted ? '✓' : `#${level.id}`}
-              </div>
-              <div>
-                <h4 class="font-extrabold text-slate-900 text-sm leading-tight">${level.title}</h4>
-                <span class="text-xs text-slate-500 font-medium">${level.size}×${level.size} Grid • ${level.nodeCoords.length} Nodes</span>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getDifficultyBadgeClasses(level.difficulty)}">
-              ${level.difficulty}
-            </span>
-          </div>
-
-          <div class="flex items-center justify-between w-full pt-2 border-t border-slate-100 text-xs">
-            <div class="flex items-center gap-0.5 text-sm">
-              ${[1, 2, 3].map(s => `<span class="${s <= stars ? 'text-amber-400' : 'text-slate-200'}">★</span>`).join('')}
-            </div>
-            <span class="font-semibold ${!unlocked ? 'text-slate-400' : isCompleted ? 'text-emerald-700' : 'text-blue-600'}">
-              ${!unlocked ? 'Complete #' + (level.id - 1) : isCompleted ? `Best: ${formatTime(record.bestTime)}` : 'Play →'}
-            </span>
-          </div>
-        `;
-
-        if (unlocked) {
-          card.addEventListener('click', () => startCampaignLevel(level.id));
-        }
-        dom.levelsGrid.appendChild(card);
-      });
-    }
-
-    /**
-     * ============================================================================
-     * 8. GAME INITIALIZATION & MODE LAUNCHERS
-     * ============================================================================
-     */
-    function switchView(viewName) {
-      state.currentView = viewName;
-      if (viewName === 'hub') {
-        stopTimer();
-        dom.hubView.classList.remove('hidden');
-        dom.gameView.classList.add('hidden');
-        dom.exitGameBtn.classList.add('hidden');
-        dom.headerStreakBadge.classList.remove('hidden');
-        renderHub();
-      } else {
-        dom.hubView.classList.add('hidden');
-        dom.gameView.classList.remove('hidden');
-        dom.exitGameBtn.classList.remove('hidden');
-        dom.headerStreakBadge.classList.add('hidden');
-      }
-    }
-
-    function calculateResponsiveCellSize(gridSize) {
-      const maxBoardWidth = Math.min(window.innerWidth - 56, 440);
-      const maxBoardHeight = Math.max(260, window.innerHeight - 310);
-      const targetBoardPx = Math.min(maxBoardWidth, maxBoardHeight);
-      return Math.max(34, Math.floor(targetBoardPx / gridSize));
-    }
-
-    function launchPuzzleInstance(levelObj, badgeLabel) {
-      const level = hydrateLevel(levelObj);
-      state.currentLevel = level;
-      state.isWon = false;
-      state.isDragging = false;
-      state.hintCell = null;
-      state.elapsedSeconds = 0;
-      state.movesCount = 0;
-      state.undosCount = 0;
-
-      // Always start at Node 1
-      const startCoord = level.nodeCoords[0];
-      state.path = [[startCoord[0], startCoord[1]]];
-
-      // Update Header Metadata
-      dom.gameLevelBadge.textContent = badgeLabel;
-      dom.gameLevelTitle.textContent = level.title;
-      dom.gameDifficultyPill.textContent = level.difficulty;
-      dom.gameDifficultyPill.className = `px-2 py-0.5 rounded-md text-[11px] font-bold border ${getDifficultyBadgeClasses(level.difficulty)}`;
-      dom.gameGridSizeLabel.textContent = `${level.size}×${level.size} Grid • ${level.nodeCoords.length} Waypoints`;
-
-      switchView('game');
-      buildBoardDOM();
-      updateGameUI();
-      startTimer();
-    }
-
-    function startCampaignLevel(levelId) {
-      const level = LEVELS.find(l => l.id === levelId);
-      launchPuzzleInstance(level, `#${level.id}`);
-    }
-
-    function startEndlessPuzzle(difficulty = state.endlessDifficulty) {
-      const puzzle = generateProceduralPuzzle({
-        mode: 'endless',
-        difficulty,
-        customTitle: `Endless ${difficulty}`
-      });
-      launchPuzzleInstance(puzzle, '♾️');
-    }
-
-    function startDailyChallenge() {
-      const todayKey = getTodayKey();
-      const dayOfWeek = new Date().getDay(); // 0 Sun .. 6 Sat
-      const dailyDiff = dayOfWeek === 0 || dayOfWeek === 6 ? 'Hard' : 'Medium';
-      const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-      const puzzle = generateProceduralPuzzle({
-        mode: 'daily',
-        difficulty: dailyDiff,
-        seedStr: `pathlink-daily-${todayKey}`,
-        customTitle: `Daily • ${formattedDate}`
-      });
-      launchPuzzleInstance(puzzle, '📅');
-    }
-
-    function startTimer() {
-      stopTimer();
-      dom.timerText.textContent = formatTime(state.elapsedSeconds);
-      state.timerInterval = setInterval(() => {
-        if (!state.isWon && state.currentView === 'game') {
-          state.elapsedSeconds++;
-          dom.timerText.textContent = formatTime(state.elapsedSeconds);
-        }
-      }, 1000);
-    }
-
-    function stopTimer() {
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-      }
-    }
-
-    /**
-     * ============================================================================
-     * 8. BOARD RENDERING (Cells, SVG Path, Walls, Waypoint Badges)
-     * ============================================================================
-     */
-    function buildBoardDOM() {
-      const level = state.currentLevel;
-      const n = level.size;
-      const cellPx = calculateResponsiveCellSize(n);
-      state.cellSizePx = cellPx;
-      const totalPx = n * cellPx;
-
-      dom.boardContainer.style.width = `${totalPx}px`;
-      dom.boardContainer.style.height = `${totalPx}px`;
-
-      // 1. Render Background Grid Cells
-      dom.cellsLayer.style.gridTemplateColumns = `repeat(${n}, ${cellPx}px)`;
-      dom.cellsLayer.style.gridTemplateRows = `repeat(${n}, ${cellPx}px)`;
-      dom.cellsLayer.innerHTML = '';
-
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          const cell = document.createElement('div');
-          cell.dataset.r = r;
-          cell.dataset.c = c;
-          cell.className = 'grid-cell border border-slate-200/85 bg-slate-50/60 transition-colors duration-150';
-          cell.style.width = `${cellPx}px`;
-          cell.style.height = `${cellPx}px`;
-          // Subtle rounded outer corners
-          if (r === 0 && c === 0) cell.style.borderTopLeftRadius = '12px';
-          if (r === 0 && c === n - 1) cell.style.borderTopRightRadius = '12px';
-          if (r === n - 1 && c === 0) cell.style.borderBottomLeftRadius = '12px';
-          if (r === n - 1 && c === n - 1) cell.style.borderBottomRightRadius = '12px';
-          dom.cellsLayer.appendChild(cell);
-        }
-      }
-
-      // 2. Render Waypoint Badges
-      dom.nodesLayer.innerHTML = '';
-      const badgeSize = Math.round(cellPx * 0.66);
-      level.nodeCoords.forEach(([r, c], idx) => {
-        const num = idx + 1;
-        const badge = document.createElement('div');
-        badge.id = `node-badge-${num}`;
-        badge.textContent = num;
-        badge.style.width = `${badgeSize}px`;
-        badge.style.height = `${badgeSize}px`;
-        badge.style.left = `${c * cellPx + (cellPx - badgeSize) / 2}px`;
-        badge.style.top = `${r * cellPx + (cellPx - badgeSize) / 2}px`;
-        badge.style.fontSize = `${Math.max(12, Math.round(badgeSize * 0.46))}px`;
-        badge.className = 'absolute rounded-full flex items-center justify-center font-extrabold shadow-sm transition-all duration-200 border-2';
-        dom.nodesLayer.appendChild(badge);
-      });
-
-      renderBoardGraphics();
-    }
-
-    function renderBoardGraphics() {
-      const level = state.currentLevel;
-      const n = level.size;
-      const cellPx = state.cellSizePx;
-      const totalPx = n * cellPx;
-
-      // Build quick visited lookup
-      const visitedMap = new Map();
-      state.path.forEach(([r, c], idx) => visitedMap.set(coordKey(r, c), idx));
-
-      // Update Cell Tints
-      const cellEls = dom.cellsLayer.children;
-      for (let i = 0; i < cellEls.length; i++) {
-        const el = cellEls[i];
-        const r = Number(el.dataset.r);
-        const c = Number(el.dataset.c);
-        const isVisited = visitedMap.has(coordKey(r, c));
-        el.style.backgroundColor = isVisited ? 'rgba(219, 234, 254, 0.55)' : 'rgba(248, 250, 252, 0.7)';
-      }
-
-      // Build SVG Content (Gradient Defs, Path Line, Head Glow, Hint Ring, Walls)
-      const strokeWidth = Math.round(cellPx * 0.42);
-      const points = state.path.map(([r, c]) => {
-        const x = c * cellPx + cellPx / 2;
-        const y = r * cellPx + cellPx / 2;
-        return `${x},${y}`;
-      }).join(' ');
-
-      const head = state.path[state.path.length - 1];
-      const headX = head[1] * cellPx + cellPx / 2;
-      const headY = head[0] * cellPx + cellPx / 2;
-
-      let hintSvg = '';
-      if (state.hintCell && !state.isWon) {
-        const hx = state.hintCell[1] * cellPx + cellPx / 2;
-        const hy = state.hintCell[0] * cellPx + cellPx / 2;
-        hintSvg = `
-          <circle cx="${hx}" cy="${hy}" r="${cellPx * 0.34}" fill="rgba(245, 158, 11, 0.22)" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 3" class="hint-ring" style="transform-origin: ${hx}px ${hy}px;" />
-        `;
-      }
-
-      // Render Walls as crisp rounded dark capsules between cells
-      let wallsSvg = '';
-      const wallThickness = Math.max(6, Math.round(cellPx * 0.13));
-      level.walls.forEach(([c1, c2]) => {
-        const [r1, col1] = c1;
-        const [r2, col2] = c2;
-        if (r1 === r2) {
-          // Vertical wall between (r1, col1) and (r1, col2)
-          const wx = Math.max(col1, col2) * cellPx;
-          const wy1 = r1 * cellPx + 3;
-          const wy2 = (r1 + 1) * cellPx - 3;
-          wallsSvg += `<line x1="${wx}" y1="${wy1}" x2="${wx}" y2="${wy2}" stroke="#0f172a" stroke-width="${wallThickness}" stroke-linecap="round" />`;
-        } else {
-          // Horizontal wall between (r1, col1) and (r2, col1)
-          const wy = Math.max(r1, r2) * cellPx;
-          const wx1 = col1 * cellPx + 3;
-          const wx2 = (col1 + 1) * cellPx - 3;
-          wallsSvg += `<line x1="${wx1}" y1="${wy}" x2="${wx2}" y2="${wy}" stroke="#0f172a" stroke-width="${wallThickness}" stroke-linecap="round" />`;
-        }
-      });
-
-      dom.boardSvg.setAttribute('viewBox', `0 0 ${totalPx} ${totalPx}`);
-      dom.boardSvg.innerHTML = `
-        <defs>
-          <linearGradient id="pathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2563eb" />
-            <stop offset="55%" stop-color="#3b82f6" />
-            <stop offset="100%" stop-color="#06b6d4" />
-          </linearGradient>
-        </defs>
-
-        ${hintSvg}
-
-        <!-- Outer soft glow under path -->
-        ${state.path.length > 1 ? `
-          <polyline
-            points="${points}"
-            fill="none"
-            stroke="rgba(37, 99, 235, 0.22)"
-            stroke-width="${strokeWidth + 8}"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <polyline
-            points="${points}"
-            fill="none"
-            stroke="url(#pathGrad)"
-            stroke-width="${strokeWidth}"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        ` : ''}
-
-        <!-- Active Cursor Head Halo -->
-        ${!state.isWon ? `
-          <circle cx="${headX}" cy="${headY}" r="${strokeWidth * 0.72}" fill="rgba(37, 99, 235, 0.25)" />
-          <circle cx="${headX}" cy="${headY}" r="${strokeWidth * 0.44}" fill="#2563eb" />
-        ` : ''}
-
-        <!-- Walls Layer -->
-        ${wallsSvg}
-      `;
-
-      // Update Waypoint Node Badge Styling
-      const nextExpected = getNextExpectedNodeNumber();
-      level.nodeCoords.forEach(([r, c], idx) => {
-        const num = idx + 1;
-        const badge = document.getElementById(`node-badge-${num}`);
-        if (!badge) return;
-
-        const isVisited = visitedMap.has(coordKey(r, c));
-        const isCurrentHead = head[0] === r && head[1] === c;
-        const isNextTarget = num === nextExpected && !state.isWon;
-
-        if (isVisited) {
-          badge.className = 'absolute rounded-full flex items-center justify-center font-extrabold shadow-md transition-all duration-200 border-2 border-white bg-blue-600 text-white';
-          if (isCurrentHead) badge.style.transform = 'scale(1.08)';
-          else badge.style.transform = 'scale(1)';
-        } else if (isNextTarget) {
-          badge.className = 'absolute rounded-full flex items-center justify-center font-extrabold shadow-sm transition-all duration-200 border-2 border-blue-500 bg-white text-blue-700 ring-4 ring-blue-500/20';
-          badge.style.transform = 'scale(1)';
-        } else {
-          badge.className = 'absolute rounded-full flex items-center justify-center font-extrabold shadow-xs transition-all duration-200 border-2 border-slate-800 bg-slate-900 text-white';
-          badge.style.transform = 'scale(1)';
-        }
-      });
-    }
-
-    function getNextExpectedNodeNumber() {
-      const level = state.currentLevel;
-      let highestConnected = 1;
-      for (const [r, c] of state.path) {
-        const num = level.nodeMap.get(coordKey(r, c));
-        if (num && num === highestConnected + 1) {
-          highestConnected = num;
-        }
-      }
-      return Math.min(level.nodeCoords.length, highestConnected + 1);
-    }
-
-    function updateGameUI() {
-      const level = state.currentLevel;
-      const totalCells = level.size * level.size;
-      const currentCells = state.path.length;
-      const pct = Math.round((currentCells / totalCells) * 100);
-
-      dom.cellCounterText.textContent = `${currentCells} / ${totalCells}`;
-      dom.progressBarFill.style.width = `${pct}%`;
-
-      dom.undoBtn.disabled = currentCells <= 1 || state.isWon;
-      dom.resetBtn.disabled = currentCells <= 1 || state.isWon;
-
-      const maxNode = level.nodeCoords.length;
-      const nextNode = getNextExpectedNodeNumber();
-      const head = state.path[state.path.length - 1];
-      const headNodeNum = level.nodeMap.get(coordKey(head[0], head[1]));
-
-      if (state.isWon) {
-        dom.statusHintText.textContent = 'Puzzle Solved! Brilliant work.';
-      } else if (headNodeNum === maxNode && currentCells < totalCells) {
-        dom.statusHintText.textContent = `Reached ${maxNode} early! Backtrack to fill all ${totalCells} cells.`;
-      } else {
-        dom.statusHintText.textContent = `Connect to node ${nextNode} (${totalCells - currentCells} cells left)`;
-      }
-
-      renderBoardGraphics();
-    }
-
-    /**
-     * ============================================================================
-     * 9. POINTER / TOUCH DRAG INTERACTION & PATH LOGIC
-     * ============================================================================
-     */
-    function getCellFromClientXY(clientX, clientY) {
-      const rect = dom.boardContainer.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
-
-      const c = Math.floor(x / state.cellSizePx);
-      const r = Math.floor(y / state.cellSizePx);
-      if (r < 0 || r >= state.currentLevel.size || c < 0 || c >= state.currentLevel.size) return null;
-      return [r, c];
-    }
-
-    function handleCellInteraction(targetCell, isInitialDown = false) {
-      if (!targetCell || state.isWon) return;
-
-      const level = state.currentLevel;
-      const [tr, tc] = targetCell;
-      const pathLen = state.path.length;
-      const head = state.path[pathLen - 1];
-
-      // If pointer is still on the current head cell, do nothing
-      if (head[0] === tr && head[1] === tc) return;
-
-      // Case A: Check if targetCell is already in the path (Backtracking / Trimming)
-      const existingIdx = state.path.findIndex(([r, c]) => r === tr && c === tc);
-      if (existingIdx !== -1) {
-        // If dragging backward onto immediate previous cell, OR clicking an earlier cell
-        if (existingIdx === pathLen - 2 || isInitialDown) {
-          state.path = state.path.slice(0, existingIdx + 1);
-          state.undosCount++;
-          state.hintCell = null;
-          sound.playBacktrack();
-          updateGameUI();
-        }
-        return;
-      }
-
-      // Case B: Extending forward — must be orthogonally adjacent to current head
-      if (!areAdjacent(head, targetCell)) {
-        if (isInitialDown) {
-          // Subtle feedback if user clicks far away
-          triggerBoardShake();
-          sound.playBlocked();
-        }
-        return;
-      }
-
-      // Case C: Check for wall barrier between head and targetCell
-      if (hasWallBetween(level, head, targetCell)) {
-        triggerBoardShake();
-        sound.playBlocked();
-        return;
-      }
-
-      // Case D: Numbered Waypoint Order Validation
-      const targetNodeNum = level.nodeMap.get(coordKey(tr, tc));
-      const expectedNextNum = getNextExpectedNodeNumber();
-      const maxNodeNum = level.nodeCoords.length;
-      const totalCells = level.size * level.size;
-
-      if (targetNodeNum !== undefined) {
-        // Cannot step onto a future node out of sequence
-        if (targetNodeNum !== expectedNextNum) {
-          triggerBoardShake();
-          sound.playBlocked();
-          showToast(`Connect node ${expectedNextNum} before ${targetNodeNum}!`, '⚠️');
-          return;
-        }
-
-        // Cannot step onto the FINAL node unless this move completes 100% of the grid
-        if (targetNodeNum === maxNodeNum && pathLen + 1 < totalCells) {
-          triggerBoardShake();
-          sound.playBlocked();
-          showToast(`Fill all empty cells before finishing at ${maxNodeNum}!`, '🧩');
-          return;
-        }
-      }
-
-      // Valid Move! Extend path
-      state.path.push([tr, tc]);
-      state.movesCount++;
-      state.hintCell = null;
-
-      if (targetNodeNum !== undefined) {
-        sound.playNodeHit(targetNodeNum);
-        const badge = document.getElementById(`node-badge-${targetNodeNum}`);
-        if (badge) {
-          badge.classList.remove('node-pop');
-          void badge.offsetWidth;
-          badge.classList.add('node-pop');
-        }
-      } else {
-        sound.playStep(state.path.length, totalCells);
-      }
-
-      updateGameUI();
-      checkVictoryCondition();
-    }
-
-    function checkVictoryCondition() {
-      const level = state.currentLevel;
-      const totalCells = level.size * level.size;
-      if (state.path.length !== totalCells) return;
-
-      const lastCell = state.path[state.path.length - 1];
-      const finalNodeNum = level.nodeMap.get(coordKey(lastCell[0], lastCell[1]));
-      if (finalNodeNum !== level.nodeCoords.length) return;
-
-      // VICTORY!
-      state.isWon = true;
-      state.isDragging = false;
-      stopTimer();
-      sound.playVictory();
-      updateGameUI();
-
-      // Calculate Star Rating
-      const sec = state.elapsedSeconds;
-      const par = level.parSeconds;
-      const stars = sec <= par ? 3 : sec <= par * 1.6 ? 2 : 1;
-
-      if (level.mode === 'campaign') {
-        const prevRecord = state.progress[level.id];
-        state.progress[level.id] = {
-          completed: true,
-          bestTime: prevRecord?.bestTime ? Math.min(prevRecord.bestTime, sec) : sec,
-          stars: Math.max(prevRecord?.stars || 0, stars)
-        };
-      } else if (level.mode === 'daily') {
-        const todayKey = getTodayKey();
-        const yesterdayKey = getYesterdayKey();
-        if (!state.stats.dailyCompletedDates.includes(todayKey)) {
-          state.stats.dailyCompletedDates.push(todayKey);
-          if (state.stats.lastDailyDate === yesterdayKey) {
-            state.stats.dailyStreak = (state.stats.dailyStreak || 0) + 1;
-          } else {
-            state.stats.dailyStreak = 1;
-          }
-          state.stats.lastDailyDate = todayKey;
-        }
-      } else if (level.mode === 'endless') {
-        state.stats.endlessSolved = (state.stats.endlessSolved || 0) + 1;
-      }
-      saveProgress();
-
-      // Trigger Wave Animation across all nodes 1 -> N
-      level.nodeCoords.forEach((_, idx) => {
-        const badge = document.getElementById(`node-badge-${idx + 1}`);
-        if (badge) {
-          setTimeout(() => {
-            badge.classList.add('victory-wave');
-          }, idx * 75);
-        }
-      });
-
-      // Launch Confetti & Show Victory Modal
-      launchConfetti();
-      setTimeout(() => {
-        openVictoryModal(level, sec, stars);
-      }, 650);
-    }
-
-    // Pointer Events on Board
-    dom.boardWrapper.addEventListener('pointerdown', (e) => {
-      if (state.isWon) return;
-      sound.init();
-      state.isDragging = true;
-      dom.boardWrapper.setPointerCapture(e.pointerId);
-      const cell = getCellFromClientXY(e.clientX, e.clientY);
-      handleCellInteraction(cell, true);
-    });
-
-    dom.boardWrapper.addEventListener('pointermove', (e) => {
-      if (!state.isDragging || state.isWon) return;
-      const cell = getCellFromClientXY(e.clientX, e.clientY);
-      handleCellInteraction(cell, false);
-    });
-
-    const endDrag = () => {
-      state.isDragging = false;
-    };
-    dom.boardWrapper.addEventListener('pointerup', endDrag);
-    dom.boardWrapper.addEventListener('pointercancel', endDrag);
-
-    /**
-     * ============================================================================
-     * 10. SMART HINT SYSTEM (Uses stored verified Hamiltonian solution)
-     * ============================================================================
-     */
-    function triggerSmartHint() {
-      if (!state.currentLevel || state.isWon) return;
-      const sol = state.currentLevel.solution;
-
-      // Find longest prefix where player's path matches the verified solution
-      let divergeIdx = 0;
-      while (
-        divergeIdx < state.path.length &&
-        divergeIdx < sol.length &&
-        state.path[divergeIdx][0] === sol[divergeIdx][0] &&
-        state.path[divergeIdx][1] === sol[divergeIdx][1]
-      ) {
-        divergeIdx++;
-      }
-
-      if (divergeIdx < state.path.length) {
-        // Trim back to last accurate step and highlight the right next move
-        state.path = state.path.slice(0, divergeIdx);
-        state.hintCell = sol[divergeIdx];
-        sound.playBacktrack();
-        showToast('Rewound wrong branch — step onto the glowing cell!', '💡');
-      } else if (divergeIdx < sol.length) {
-        // Highlight next valid step
-        state.hintCell = sol[divergeIdx];
-        sound.playTone(659.25, 'sine', 0.16, 0.14);
-        showToast('Next optimal step highlighted on the grid!', '💡');
-      }
-
-      updateGameUI();
-    }
-
-    /**
-     * ============================================================================
-     * 11. VICTORY MODAL & CONFETTI PARTICLE SYSTEM
-     * ============================================================================
-     */
-    function openVictoryModal(level, sec, stars) {
-      dom.victoryLevelSubtitle.textContent =
-        level.mode === 'campaign' ? `Campaign #${level.id} • ${level.title}` :
-        level.mode === 'daily' ? `${level.title} • Daily Streak ${state.stats.dailyStreak}🔥` :
-        `${level.title} (${level.size}×${level.size})`;
-
-      dom.victoryPraiseText.textContent =
-        stars === 3 ? 'Flawless speed & precision!' :
-        stars === 2 ? 'Great logical flow!' : 'Puzzle solved cleanly!';
-
-      dom.victoryStarsContainer.innerHTML = [1, 2, 3].map(s =>
-        `<span class="inline-block transition-transform duration-300 ${s <= stars ? 'scale-110 drop-shadow-sm' : 'opacity-25 grayscale'}">⭐</span>`
-      ).join('');
-
-      dom.victoryTimeStat.textContent = formatTime(sec);
-      dom.victoryMovesStat.textContent = `${state.movesCount} / ${state.undosCount}`;
-
-      if (level.mode === 'campaign') {
-        dom.victoryRightLabel.textContent = 'Campaign';
-        dom.victoryStreakStat.textContent = `${getCompletedCount()} / ${LEVELS.length}`;
-        const hasNext = level.id < LEVELS.length;
-        dom.nextLevelBtn.querySelector('span').textContent = hasNext
-          ? `Next Stage (#${level.id + 1})`
-          : 'Try Endless Mode ♾️';
-      } else if (level.mode === 'endless') {
-        dom.victoryRightLabel.textContent = 'Endless Solved';
-        dom.victoryStreakStat.textContent = `${state.stats.endlessSolved} Boards`;
-        dom.nextLevelBtn.querySelector('span').textContent = `Next Random Puzzle 🎲`;
-      } else {
-        dom.victoryRightLabel.textContent = 'Daily Streak';
-        dom.victoryStreakStat.textContent = `${state.stats.dailyStreak} Day${state.stats.dailyStreak === 1 ? '' : 's'}`;
-        dom.nextLevelBtn.querySelector('span').textContent = 'Play Endless Mode ♾️';
-      }
-
-      dom.victoryModal.classList.remove('hidden');
-    }
-
-    function launchConfetti() {
-      const canvas = dom.confettiCanvas;
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ['#2563eb', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
-      const particles = Array.from({ length: 110 }, () => ({
-        x: canvas.width * (0.2 + Math.random() * 0.6),
-        y: canvas.height * 0.45,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -Math.random() * 13 - 4,
-        size: Math.random() * 7 + 5,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 12,
-        alpha: 1
-      }));
-
-      let frame = 0;
-      function animateConfetti() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let active = false;
-
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.36; // gravity
-          p.vx *= 0.985;
-          p.rot += p.vRot;
-          if (frame > 55) p.alpha -= 0.018;
-
-          if (p.alpha > 0 && p.y < canvas.height + 30) {
-            active = true;
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, p.alpha);
-            ctx.translate(p.x, p.y);
-            ctx.rotate((p.rot * Math.PI) / 180);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-            ctx.restore();
-          }
-        });
-
-        frame++;
-        if (active) {
-          requestAnimationFrame(animateConfetti);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-
-      requestAnimationFrame(animateConfetti);
-    }
-
-    /**
-     * ============================================================================
-     * 12. EVENT LISTENERS & INITIAL BOOTSTRAP
-     * ============================================================================
-     */
-    function syncSoundIcons() {
-      if (sound.muted) {
-        dom.soundOnIcon.classList.add('hidden');
-        dom.soundOffIcon.classList.remove('hidden');
-      } else {
-        dom.soundOnIcon.classList.remove('hidden');
-        dom.soundOffIcon.classList.add('hidden');
-      }
-    }
-
-    dom.soundToggleBtn.addEventListener('click', () => {
-      sound.toggleMute();
-      syncSoundIcons();
-      showToast(sound.muted ? 'Sound Muted' : 'Sound Enabled', sound.muted ? '🔇' : '🔊');
-    });
-
-    // How to Play Modal controls
-    const openHowToPlay = () => dom.howToPlayModal.classList.remove('hidden');
-    const closeHowToPlay = () => dom.howToPlayModal.classList.add('hidden');
-    dom.howToPlayNavBtn.addEventListener('click', openHowToPlay);
-    dom.heroHowToPlayBtn.addEventListener('click', openHowToPlay);
-    dom.closeHowToPlayTop.addEventListener('click', closeHowToPlay);
-    dom.gotItBtn.addEventListener('click', closeHowToPlay);
-    dom.howToPlayModal.addEventListener('click', (e) => {
-      if (e.target === dom.howToPlayModal) closeHowToPlay();
-    });
-
-    // Exit Button & Confirmation Modal
-    function requestExitGame() {
-      if (state.currentView !== 'game') return;
-      if (state.path.length > 1 && !state.isWon) {
-        dom.exitConfirmModal.classList.remove('hidden');
-      } else {
-        switchView('hub');
-      }
-    }
-
-    dom.exitGameBtn.addEventListener('click', requestExitGame);
-    dom.brandLogoBtn.addEventListener('click', () => {
-      if (state.currentView === 'game') requestExitGame();
-    });
-    dom.cancelExitBtn.addEventListener('click', () => dom.exitConfirmModal.classList.add('hidden'));
-    dom.confirmExitBtn.addEventListener('click', () => {
-      dom.exitConfirmModal.classList.add('hidden');
-      switchView('hub');
-    });
-
-    // Game Control Buttons
-    dom.undoBtn.addEventListener('click', () => {
-      if (state.path.length > 1 && !state.isWon) {
-        state.path.pop();
-        state.undosCount++;
-        state.hintCell = null;
-        sound.playBacktrack();
-        updateGameUI();
-      }
-    });
-
-    dom.resetBtn.addEventListener('click', () => {
-      if (state.path.length > 1 && !state.isWon) {
-        const start = state.currentLevel.nodeCoords[0];
-        state.path = [[start[0], start[1]]];
-        state.undosCount++;
-        state.hintCell = null;
-        sound.playBacktrack();
-        updateGameUI();
-        showToast('Board reset to node 1', '↻');
-      }
-    });
-
-    dom.hintBtn.addEventListener('click', triggerSmartHint);
-
-    // Victory Modal Buttons
-    dom.nextLevelBtn.addEventListener('click', () => {
-      dom.victoryModal.classList.add('hidden');
-      const lvl = state.currentLevel;
-      if (lvl.mode === 'campaign') {
-        const nextId = lvl.id + 1;
-        if (nextId <= LEVELS.length) {
-          startCampaignLevel(nextId);
-        } else {
-          startEndlessPuzzle('Hard');
-        }
-      } else if (lvl.mode === 'endless') {
-        startEndlessPuzzle(lvl.difficulty);
-      } else {
-        startEndlessPuzzle(state.endlessDifficulty);
-      }
-    });
-
-    dom.replayLevelBtn.addEventListener('click', () => {
-      dom.victoryModal.classList.add('hidden');
-      const lvl = state.currentLevel;
-      if (lvl.mode === 'campaign') {
-        startCampaignLevel(lvl.id);
-      } else {
-        // Replay exact same procedural board cleanly
-        launchPuzzleInstance(lvl, lvl.mode === 'daily' ? '📅' : '♾️');
-      }
-    });
-
-    dom.victoryHubBtn.addEventListener('click', () => {
-      dom.victoryModal.classList.add('hidden');
-      switchView('hub');
-    });
-
-    // Endless Mode Difficulty Selector & Generator Button
-    dom.endlessDiffBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.endlessDifficulty = btn.dataset.endlessDiff;
-        dom.endlessDiffBtns.forEach(b => {
-          b.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
-          b.classList.add('text-slate-600');
-        });
-        btn.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
-        btn.classList.remove('text-slate-600');
-      });
-    });
-
-    dom.startEndlessBtn.addEventListener('click', () => {
-      startEndlessPuzzle(state.endlessDifficulty);
-    });
-
-    // Difficulty Filter Pills
-    dom.filterPills.forEach(pill => {
-      pill.addEventListener('click', () => {
-        state.activeFilter = pill.dataset.filter;
-        dom.filterPills.forEach(p => {
-          p.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-        });
-        pill.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition';
-        renderHub();
-      });
-    });
-
-    // Responsive Resize Handler
-    window.addEventListener('resize', () => {
-      if (state.currentView === 'game' && state.currentLevel) {
-        buildBoardDOM();
-        updateGameUI();
-      }
-    });
-
-    // Keyboard Shortcuts (Z for Undo, R for Reset, H for Hint, Escape for Exit)
-    window.addEventListener('keydown', (e) => {
-      if (state.currentView !== 'game') return;
-      if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') {
-        dom.undoBtn.click();
-      } else if (e.key === 'r' || e.key === 'R') {
-        dom.resetBtn.click();
-      } else if (e.key === 'h' || e.key === 'H') {
-        dom.hintBtn.click();
-      } else if (e.key === 'Escape') {
-        if (!dom.howToPlayModal.classList.contains('hidden')) closeHowToPlay();
-        else if (!dom.exitConfirmModal.classList.contains('hidden')) dom.exitConfirmModal.classList.add('hidden');
-        else requestExitGame();
-      }
-    });
-
-    // Initial Startup
-    window.addEventListener('DOMContentLoaded', () => {
-      syncSoundIcons();
-      renderHub();
-    });
-  </script>
-<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
-<style>
-  html,body{overflow-x:clip}
-  img,canvas,video{max-width:100%}
-  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
-  .wingora-back:hover{background:#241a45;color:#ffc078}
-  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
-  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
-
-  /* Responsive fix (2026-12-23 audit): the floating back button must never
-     cover game controls. Inside the Wingora player the player bar already
-     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
-     bottom strip for it so every control stays reachable. */
-  html.wingora-embedded .wingora-back{display:none !important}
-  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
-</style>
-<a class="wingora-back" href="../../" aria-label="Back to Wingora home">← Wingora</a>
 <script>
-(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+"use strict";
+/* ---------- pure logic (also exported for node self-tests) ---------- */
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DIRS=[[-1,0],[1,0],[0,-1],[0,1]];
+/* Generate a Hamiltonian path: start from a serpentine path covering the
+   whole grid, then apply many random "backbite" moves (reverse a segment
+   from an endpoint to one of its grid neighbours). Each move keeps the
+   path Hamiltonian, so the result is always a valid full-cover path.
+   Numbered checkpoints are then placed along that solution path. */
+function generatePuzzle(n,rng){
+  let path=[];
+  for(let r=0;r<n;r++){
+    if(r%2===0){for(let c=0;c<n;c++)path.push([r,c])}
+    else{for(let c=n-1;c>=0;c--)path.push([r,c])}
+  }
+  const N=n*n;
+  for(let iter=0;iter<N*60;iter++){
+    const fromStart=rng()<0.5;
+    const p=fromStart?path:path.slice().reverse();
+    const head=p[0];
+    const indexOf=new Map(p.map(([r,c],i)=>[r+","+c,i]));
+    const options=[];
+    for(const[dr,dc]of DIRS){
+      const a=head[0]+dr,b=head[1]+dc;
+      if(a<0||a>=n||b<0||b>=n)continue;
+      const j=indexOf.get(a+","+b);
+      if(j>1)options.push(j);
+    }
+    if(!options.length)continue;
+    const j=options[Math.floor(rng()*options.length)];
+    /* new path: reverse(p[0..j-1]) followed by p[j..] */
+    const np=p.slice(0,j).reverse().concat(p.slice(j));
+    path=fromStart?np:np.reverse();
+  }
+  if(rng()<0.5)path.reverse();
+  const k=n===4?4:5;
+  const checkpoints=[];
+  for(let i=0;i<k;i++){
+    const idx=Math.round(i*(N-1)/(k-1));
+    checkpoints.push({r:path[idx][0],c:path[idx][1],num:i+1,idx});
+  }
+  return{size:n,path,checkpoints};
+}
+function isHamiltonian(n,path){
+  if(path.length!==n*n)return false;
+  const seen=new Set();
+  for(let i=0;i<path.length;i++){
+    const[r,c]=path[i];
+    if(r<0||r>=n||c<0||c>=n)return false;
+    const key=r+","+c;if(seen.has(key))return false;seen.add(key);
+    if(i>0&&Math.abs(r-path[i-1][0])+Math.abs(c-path[i-1][1])!==1)return false;
+  }
+  return true;
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={hashSeed,mulberry32,generatePuzzle,isHamiltonian};}
+
+/* ---------- UI ---------- */
+if(typeof document!=="undefined"){
+const T={
+ en:{back:"← Wingora",tagline:"One path through every square, nodes in order.",daily:"📅 Daily",practice:"🎲 Practice",filled:"Filled",nextNode:"Next node",streak:"Streak",undo:"↩ Undo",clear:"Clear",hint:"💡 Hint",restart:"↻ Restart",newBoard:"New board",howTitle:"How to play",
+  how1:"Start at node 1. Drag (or tap step by step) through neighbouring squares — up, down, left or right, never diagonally.",
+  how2:"Visit the numbered nodes in order: 1, then 2, then 3… and finish on the last node.",
+  how3:"Your path must cover EVERY square exactly once. No revisiting a square.",
+  how4:"Drag backwards or use Undo to retrace. Every board is generated from a real full path, so a solution always exists. The Daily board is the same for everyone today.",
+  footer:"A Wingora puzzle · new Daily board every day",
+  start:"Start at node 1 — drag or tap to draw your path.",go:"Keep going…",wrongNode:n=>`Node ${n} comes later — visit the nodes in order.`,
+  tooEarly:"The last node must be your final square.",stuck:"Dead end — drag back or Undo.",win:"🎉 Every square covered. Path complete!",
+  dailyDone:"Daily solved! Come back tomorrow 🌙",hintOff:"Your path differs from the hint route — Undo a few steps, or keep exploring your own way.",hintOn:"The glowing square is next on one solution route."},
+ bn:{back:"← Wingora",tagline:"সব ঘর দিয়ে একটাই পথ, নোডগুলো ক্রম অনুযায়ী।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",filled:"ভরা হয়েছে",nextNode:"পরের নোড",streak:"ধারাবাহিকতা",undo:"↩ ফেরত নিন",clear:"মুছুন",hint:"💡 ইঙ্গিত",restart:"↻ আবার শুরু",newBoard:"নতুন বোর্ড",howTitle:"কীভাবে খেলবেন",
+  how1:"১ নম্বর নোড থেকে শুরু করুন। পাশাপাশি ঘরে টেনে (বা ধাপে ধাপে চাপ দিয়ে) পথ আঁকুন — উপরে, নিচে, বামে বা ডানে, কখনোই কোণাকুণি নয়।",
+  how2:"নম্বর দেওয়া নোডগুলো ক্রম অনুযায়ী যান: ১, তারপর ২, তারপর ৩… এবং শেষ নোডে শেষ করুন।",
+  how3:"পথকে প্রতিটি ঘর ঠিক একবার করে ঢাকতে হবে। কোনো ঘরে দুবার যাওয়া যাবে না।",
+  how4:"পিছনে টানুন বা ‘ফেরত নিন’ দিয়ে পথ ছোট করুন। প্রতিটি বোর্ড সত্যিকারের পূর্ণ পথ থেকে তৈরি, তাই সমাধান সবসময় আছে। আজকের দৈনিক বোর্ড সবার জন্য একই।",
+  footer:"Wingora-র একটি ধাঁধা · প্রতিদিন নতুন দৈনিক বোর্ড",
+  start:"১ নম্বর নোড থেকে শুরু করুন — টেনে বা চাপ দিয়ে পথ আঁকুন।",go:"চলতে থাকুন…",wrongNode:n=>`${n} নম্বর নোড পরে আসবে — ক্রম অনুযায়ী যান।`,
+  tooEarly:"শেষ নোডটাই হতে হবে আপনার শেষ ঘর।",stuck:"পথ বন্ধ — পিছনে টানুন বা ফেরত নিন।",win:"🎉 সব ঘর ঢাকা হয়েছে। পথ সম্পূর্ণ!",
+  dailyDone:"দৈনিক সমাধান হয়ে গেছে! আগামীকাল আবার আসুন 🌙",hintOff:"আপনার পথ ইঙ্গিতের পথ থেকে আলাদা — কয়েক ধাপ ফেরত নিন, অথবা নিজের পথেই এগিয়ে যান।",hintOn:"জ্বলজ্বলে ঘরটি একটি সমাধান-পথের পরের ধাপ।"}
+};
+let lang="en";try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
+let mode="daily",size=5,puzzle=null,player=[],won=false,hintCell=null,dragging=false;
+const $=id=>document.getElementById(id);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function getStreak(){try{const s=JSON.parse(localStorage.getItem("wingora-pathlink-streak")||"{}");return s.count||0}catch(e){return 0}}
+function recordDailyWin(){
+  try{
+    const key="wingora-pathlink-streak";const s=JSON.parse(localStorage.getItem(key)||"{}");
+    const today=todayStr();if(s.last===today)return;
+    const y=new Date();y.setDate(y.getDate()-1);
+    const yStr=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+    localStorage.setItem(key,JSON.stringify({last:today,count:(s.last===yStr)?(s.count||0)+1:1}));
+  }catch(e){}
+}
+function nodeAt(r,c){const cp=puzzle.checkpoints.find(x=>x.r===r&&x.c===c);return cp?cp.num:0}
+function nextExpected(){
+  let reached=0;
+  for(const[r,c]of player){const num=nodeAt(r,c);if(num)reached=Math.max(reached,num)}
+  return reached+1;
+}
+function newGame(){
+  const rng=mode==="daily"?mulberry32(hashSeed("wingora-pathlink-"+todayStr())):mulberry32((Math.random()*2**31)>>>0);
+  size=mode==="daily"?5:size;
+  puzzle=generatePuzzle(size,rng);
+  player=[];won=false;hintCell=null;
+  render(T[lang].start,"");
+}
+/* try to extend / backtrack the player path to cell (r,c); returns message */
+function attempt(r,c){
+  if(won)return null;
+  const idx=player.findIndex(([a,b])=>a===r&&b===c);
+  if(idx>=0){
+    if(idx===player.length-2){player.pop();hintCell=null;return statusMsg()}
+    return null; /* head or older cell: ignore */
+  }
+  if(player.length===0){
+    if(nodeAt(r,c)!==1)return T[lang].start;
+    player.push([r,c]);hintCell=null;return statusMsg();
+  }
+  const[hr,hc]=player[player.length-1];
+  if(Math.abs(hr-r)+Math.abs(hc-c)!==1)return null;
+  const num=nodeAt(r,c),expected=nextExpected(),lastNum=puzzle.checkpoints.length;
+  if(num&&num!==expected)return T[lang].wrongNode(num);
+  if(num===lastNum&&player.length!==size*size-1)return T[lang].tooEarly;
+  player.push([r,c]);hintCell=null;
+  if(player.length===size*size){
+    won=true;
+    if(mode==="daily")recordDailyWin();
+    return{msg:T[lang].win+(mode==="daily"?" "+T[lang].dailyDone:""),cls:"win"};
+  }
+  return statusMsg();
+}
+function legalMoves(){
+  if(!player.length)return 1;
+  const[hr,hc]=player[player.length-1];let count=0;
+  for(const[dr,dc]of DIRS){
+    const a=hr+dr,b=hc+dc;
+    if(a<0||a>=size||b<0||b>=size)continue;
+    if(player.some(([x,y])=>x===a&&y===b))continue;
+    const num=nodeAt(a,b);
+    if(num&&num!==nextExpected())continue;
+    if(num===puzzle.checkpoints.length&&player.length!==size*size-1)continue;
+    count++;
+  }
+  return count;
+}
+function statusMsg(){
+  if(player.length&&player.length<size*size&&legalMoves()===0)return{msg:T[lang].stuck,cls:"stuck"};
+  return{msg:player.length?T[lang].go:T[lang].start,cls:""};
+}
+function doAttempt(r,c){
+  const res=attempt(r,c);
+  if(res===null)return;
+  if(typeof res==="string")render(res,"stuck");
+  else render(res.msg,res.cls);
+}
+function render(msg,cls){
+  const board=$("board");
+  board.style.gridTemplateColumns=`repeat(${size},1fr)`;
+  board.style.maxWidth=(size*96)+"px";
+  board.innerHTML="";
+  const order=new Map(player.map(([r,c],i)=>[r+","+c,i]));
+  const expected=nextExpected();
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++){
+    const b=document.createElement("button");
+    b.className="cell";b.dataset.r=r;b.dataset.c=c;
+    const oi=order.get(r+","+c),num=nodeAt(r,c);
+    if(oi!==undefined){
+      b.classList.add("inpath");
+      const t=size*size>1?oi/(size*size-1):0;
+      b.style.background=`hsl(${262-t*120} 65% ${42+t*14}%)`;
+      if(oi===player.length-1)b.classList.add("head");
+    }
+    if(hintCell&&hintCell[0]===r&&hintCell[1]===c)b.classList.add("hintcell");
+    if(num){
+      const s=document.createElement("span");
+      s.className="node"+(oi!==undefined?" done":(num===expected?" next":""));
+      s.textContent=num;b.appendChild(s);
+    }else if(oi!==undefined){
+      const s=document.createElement("span");s.className="step";s.textContent=oi+1;b.appendChild(s);
+    }
+    b.setAttribute("role","gridcell");
+    b.setAttribute("aria-label",`row ${r+1} column ${c+1}`+(num?`, node ${num}`:"")+(oi!==undefined?`, path step ${oi+1}`:""));
+    b.addEventListener("pointerdown",e=>{e.preventDefault();dragging=true;doAttempt(r,c)});
+    b.addEventListener("click",()=>doAttempt(r,c)); /* keyboard Enter/Space; idempotent after pointer */
+    b.addEventListener("keydown",e=>{
+      const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+      if(!d)return;e.preventDefault();
+      if(!player.length){const s=puzzle.checkpoints[0];doAttempt(s.r,s.c);focusCell(s.r,s.c);return}
+      const[hr,hc]=player[player.length-1];
+      const a=hr+d[0],bb=hc+d[1];
+      if(a>=0&&a<size&&bb>=0&&bb<size){doAttempt(a,bb);focusCell(player[player.length-1][0],player[player.length-1][1])}
+    });
+    board.appendChild(b);
+  }
+  $("filled").textContent=player.length+"/"+(size*size);
+  $("nextNode").textContent=won?"✓":Math.min(expected,puzzle.checkpoints.length);
+  $("streak").textContent=getStreak();
+  $("undoBtn").disabled=!player.length||won;
+  $("clearBtn").disabled=!player.length;
+  const m=$("msg");m.textContent=msg;m.className="msg "+cls;
+  $("modeDaily").setAttribute("aria-pressed",mode==="daily");
+  $("modePractice").setAttribute("aria-pressed",mode==="practice");
+  $("sizeRow").hidden=mode!=="practice";
+  document.querySelectorAll(".sizeBtn").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.size===size));
+}
+function focusCell(r,c){const el=$("board").children[r*size+c];if(el)el.focus()}
+$("board").addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  if(el&&el.classList&&el.classList.contains("cell"))doAttempt(+el.dataset.r,+el.dataset.c);
+});
+window.addEventListener("pointerup",()=>{dragging=false});
+window.addEventListener("pointercancel",()=>{dragging=false});
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(typeof T[lang][k]==="string")el.textContent=T[lang][k]});
+  $("langEn").setAttribute("aria-pressed",lang==="en");
+  $("langBn").setAttribute("aria-pressed",lang==="bn");
+  try{localStorage.setItem("wingora-lang",lang)}catch(e){}
+  const s=won?{msg:T[lang].win,cls:"win"}:statusMsg();
+  render(s.msg,s.cls);
+}
+$("langEn").addEventListener("click",()=>{lang="en";applyLang()});
+$("langBn").addEventListener("click",()=>{lang="bn";applyLang()});
+$("modeDaily").addEventListener("click",()=>{mode="daily";newGame()});
+$("modePractice").addEventListener("click",()=>{mode="practice";newGame()});
+document.querySelectorAll(".sizeBtn").forEach(b=>b.addEventListener("click",()=>{size=+b.dataset.size;newGame()}));
+$("undoBtn").addEventListener("click",()=>{player.pop();hintCell=null;const s=statusMsg();render(s.msg,s.cls)});
+$("clearBtn").addEventListener("click",()=>{player=[];won=false;hintCell=null;render(T[lang].start,"")});
+$("restartBtn").addEventListener("click",()=>{player=[];won=false;hintCell=null;render(T[lang].start,"")});
+$("hintBtn").addEventListener("click",()=>{
+  if(won)return;
+  const sol=puzzle.path;
+  const isPrefix=player.every(([r,c],i)=>sol[i][0]===r&&sol[i][1]===c);
+  if(isPrefix&&player.length<sol.length){hintCell=sol[player.length];render(T[lang].hintOn,"")}
+  else{hintCell=null;render(T[lang].hintOff,"")}
+});
+$("newBtn").addEventListener("click",()=>{if(mode==="daily")mode="practice";newGame()});
+newGame();applyLang();
+}
 </script>
 </body>
 </html>

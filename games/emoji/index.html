@@ -1,992 +1,428 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Emoji Equation · Wingora</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
-  <meta name="theme-color" content="#17122b" />
-  <meta name="description" content="Emoji Equation — solve maths equations written in emoji, on Wingora." />
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: 'Nunito', sans-serif;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      padding: 20px;
-      overflow-x: hidden;
-    }
-
-    .container { width: 100%; max-width: 420px; text-align: center; }
-
-    h1 {
-      font-size: 2.2rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .subtitle { font-size: 0.95rem; opacity: 0.7; margin-bottom: 16px; }
-
-    .high-score-display {
-      background: rgba(254, 202, 87, 0.15);
-      border: 1px solid rgba(254, 202, 87, 0.35);
-      border-radius: 12px;
-      padding: 10px 18px;
-      margin-bottom: 20px;
-      font-weight: 700;
-      color: #feca57;
-      font-size: 1rem;
-    }
-
-    .level-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      font-size: 0.95rem;
-      opacity: 0.85;
-    }
-
-    .level-badge {
-      background: rgba(255,255,255,0.12);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-weight: 700;
-    }
-
-    .score { font-weight: 700; color: #feca57; }
-
-    .timer {
-      font-weight: 800;
-      font-size: 1.15rem;
-      padding: 4px 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.1);
-      min-width: 70px;
-      display: inline-block;
-      transition: background 0.3s, color 0.3s;
-    }
-
-    .timer.warning {
-      background: rgba(254, 202, 87, 0.25);
-      color: #feca57;
-    }
-
-    .timer.danger {
-      background: rgba(231, 76, 60, 0.3);
-      color: #ff6b6b;
-      animation: pulse-timer 0.6s infinite;
-    }
-
-    @keyframes pulse-timer {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-    }
-
-    .puzzle-card {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px;
-      padding: 28px 20px;
-      margin-bottom: 24px;
-      backdrop-filter: blur(10px);
-      position: relative;
-    }
-
-    .equation {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin: 11px 0;
-      letter-spacing: 1px;
-      line-height: 1.5;
-    }
-
-    .emoji { font-size: 1.75rem; vertical-align: middle; }
-
-    .inputs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      margin-top: 24px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .input-group label { font-size: 1.7rem; }
-
-    .input-group input {
-      width: 68px;
-      height: 46px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      text-align: center;
-      border: 2px solid rgba(255,255,255,0.25);
-      border-radius: 12px;
-      background: rgba(0,0,0,0.3);
-      color: #fff;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .input-group input:focus { border-color: #48dbfb; }
-
-    .input-group input.correct {
-      border-color: #2ecc71;
-      background: rgba(46, 204, 113, 0.15);
-    }
-
-    .input-group input.wrong {
-      border-color: #e74c3c;
-      background: rgba(231, 76, 60, 0.15);
-      animation: shake 0.4s;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .btn {
-      background: linear-gradient(135deg, #ff6b6b, #feca57);
-      color: #1a1a2e;
-      border: none;
-      padding: 14px 28px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      border-radius: 50px;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-      font-family: 'Nunito', sans-serif;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(255, 107, 107, 0.35);
-    }
-
-    .btn:active { transform: translateY(0); }
-
-    .btn-secondary {
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-    }
-
-    .btn-secondary:hover { box-shadow: 0 8px 20px rgba(255,255,255,0.1); }
-
-    .btn-quit {
-      background: rgba(231, 76, 60, 0.25);
-      color: #ff6b6b;
-      border: 1px solid rgba(231, 76, 60, 0.4);
-    }
-
-    .btn-quit:hover {
-      background: rgba(231, 76, 60, 0.4);
-      box-shadow: 0 8px 20px rgba(231, 76, 60, 0.2);
-    }
-
-    .btn-pause {
-      background: rgba(72, 219, 251, 0.2);
-      color: #48dbfb;
-      border: 1px solid rgba(72, 219, 251, 0.4);
-    }
-
-    .btn-pause:hover {
-      background: rgba(72, 219, 251, 0.35);
-      box-shadow: 0 8px 20px rgba(72, 219, 251, 0.2);
-    }
-
-    .btn-reset {
-      background: rgba(155, 89, 182, 0.25);
-      color: #c39bd3;
-      border: 1px solid rgba(155, 89, 182, 0.4);
-    }
-
-    .btn-reset:hover {
-      background: rgba(155, 89, 182, 0.4);
-      box-shadow: 0 8px 20px rgba(155, 89, 182, 0.2);
-    }
-
-    /* Pause Overlay */
-    .pause-overlay {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: rgba(10, 15, 30, 0.85);
-      border-radius: 20px;
-      z-index: 20;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      backdrop-filter: blur(6px);
-    }
-
-    .pause-overlay.active {
-      display: flex;
-    }
-
-    .pause-overlay h2 {
-      font-size: 2rem;
-      margin-bottom: 8px;
-      color: #48dbfb;
-    }
-
-    .pause-overlay p {
-      opacity: 0.7;
-      margin-bottom: 24px;
-    }
-
-    .feedback {
-      min-height: 32px;
-      margin: 12px 0;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    .feedback.success { color: #2ecc71; }
-    .feedback.error { color: #e74c3c; }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 4px;
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
-      border-radius: 4px;
-      transition: width 0.4s ease;
-    }
-
-    .start-screen, .win-screen { display: none; }
-    .start-screen.active, .win-screen.active, .game-screen.active { display: block; }
-    .game-screen { display: none; }
-
-    .hint { font-size: 0.85rem; opacity: 0.6; margin-top: 16px; }
-    .emoji-big { font-size: 3.5rem; margin: 20px 0; }
-
-    .sound-toggle {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      background: rgba(255,255,255,0.12);
-      border: none;
-      color: #fff;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      font-size: 1.2rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s;
-    }
-
-    .sound-toggle:hover { background: rgba(255,255,255,0.22); }
-    .sound-toggle.muted { opacity: 0.5; }
-
-    .difficulty-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 8px;
-      margin-left: 6px;
-      vertical-align: middle;
-      font-weight: 700;
-    }
-
-    .tag-easy { background: #2ecc71; color: #1a1a2e; }
-    .tag-medium { background: #feca57; color: #1a1a2e; }
-    .tag-hard { background: #ff6b6b; color: #fff; }
-    .tag-expert { background: #9b59b6; color: #fff; }
-  </style>
-<!-- wingora-theme-v2 --><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
-:root{--wg-accent:#ffb454;--wg-bg:#14102a;--wg-panel:#211a45;--wg-ink:#f4f1ff;--wg-muted:#b9b2dd}
-html{background:var(--wg-bg)}
-body{background:radial-gradient(820px 480px at 88% -10%,rgba(154,123,255,.30),transparent 60%),radial-gradient(700px 440px at -12% 20%,rgba(79,216,196,.16),transparent 60%),radial-gradient(640px 460px at 60% 115%,rgba(255,180,84,.13),transparent 60%),var(--wg-bg)!important;color:var(--wg-ink)!important;font-family:"Hind Siliguri",system-ui,sans-serif!important}
-h1,h2,h3{font-family:"Sora","Hind Siliguri",sans-serif!important;letter-spacing:-.01em}
-button{border-radius:14px!important;font-family:inherit!important;transition:transform .15s ease,filter .15s ease}
-button:hover{filter:brightness(1.08)} button:active{transform:scale(.97)}
-:focus-visible{outline:3px solid var(--wg-accent)!important;outline-offset:2px}
-[class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"]{color:#241d4d}
-[class*="rounded-2xl"],[class*="rounded-3xl"]{box-shadow:0 14px 34px rgba(5,2,24,.35)}
-.wingora-back{background:rgba(33,26,69,.92)!important;color:var(--wg-ink)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;padding:10px 18px!important;font-family:"Sora","Hind Siliguri",sans-serif!important;font-weight:700!important;box-shadow:0 8px 22px rgba(5,2,24,.45)!important;backdrop-filter:blur(8px)}
-::selection{background:var(--wg-accent);color:#1c1436}
-/*wg-v3*/
-header,.header-shell{background:rgba(20,16,42,.90)!important;color:var(--wg-ink)!important;border-color:rgba(255,255,255,.10)!important;backdrop-filter:blur(12px)}
-header h1,header h2,header p,.header-shell h1,.header-shell p{color:var(--wg-ink)!important}
-[class*="text-slate-900"],[class*="text-slate-800"],[class*="text-[#1C1917]"],[class*="text-[#292524]"]{color:inherit}
-button{min-height:40px}
-/*wg-muted-fix*/[class*="text-[#1C1917]/"],[class*="text-slate-500"],[class*="text-slate-400"]{color:var(--wg-muted)}[class*="bg-white"] [class*="text-slate-500"],[class*="bg-white"] [class*="text-slate-400"]{color:#5b5478}
-@media(max-width:480px){body{overflow-x:clip}} 
-</style></head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emoji Math — Wingora</title>
+<meta name="description" content="Emoji Math: crack the emoji equations against the clock. A Wingora game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14102a;--panel:#211a45;--panel2:#2a2160;--ink:#f4f1ff;--muted:#b9b2dd;--amber:#ffb454;--teal:#4fd8c4;--coral:#ff7a8a;--violet:#9a7bff;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#4a2a3a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #3a2f7d}
+.lang{display:flex;background:var(--panel);border:1px solid #3a2f7d;border-radius:999px;padding:3px}
+.lang button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.hero{text-align:center;margin:6px 0 16px}
+.hero .glyphs{font-size:34px;letter-spacing:6px}
+h1{font-size:clamp(32px,8vw,50px);font-weight:800}
+h1 .a{color:var(--amber)}h1 .b{color:var(--coral)}
+.tag{color:var(--muted);margin-top:4px;font-size:15px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2f7d;border-radius:var(--r);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button,.btn{min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:700;padding:8px 10px}
+.tabs button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+.stat b{display:block;font-size:18px;white-space:nowrap;overflow:hidden}
+.stat span{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.timerbar{height:10px;background:#1a1440;border:1px solid #352a75;border-radius:999px;overflow:hidden;margin-bottom:14px}
+.timerbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .25s linear}
+.timerbar.low i{background:var(--coral)}
+.equations{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.eq{background:#191238;border:1px solid #352a75;border-radius:14px;padding:12px 10px;text-align:center;font-size:clamp(21px,6vw,30px);font-weight:700;letter-spacing:2px;word-break:break-word}
+.eq.final{border-color:var(--amber);background:#2a1f4d;box-shadow:inset 0 0 0 1px var(--amber)}
+.eq .q{color:var(--amber)}
+.guesses{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 10px}
+.guess{display:flex;align-items:center;gap:6px;background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:6px 8px}
+.guess .e{font-size:24px}
+.guess input{width:48px;height:44px;text-align:center;font-size:19px;font-weight:800;background:#241b52;border:2px solid #45379a;border-radius:10px;color:var(--ink)}
+.guess input.right{border-color:var(--teal);background:#123f3a}
+.guess input.wrong{border-color:var(--coral)}
+.guesslabel{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}
+.answerrow{display:flex;gap:8px;margin:10px 0}
+.answerrow input{flex:1;min-width:0;min-height:56px;text-align:center;font-size:26px;font-weight:800;background:#191238;border:2px solid #45379a;border-radius:14px;color:var(--ink)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#06302a;padding:8px 22px}
+.btn:active,.pad button:active{transform:scale(.96)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
+.pad button{min-height:52px;border-radius:14px;border:1px solid #45379a;background:#1a1440;font-size:20px;font-weight:800}
+.pad button.wide{grid-column:span 2;font-size:16px}
+.msg{min-height:28px;text-align:center;color:var(--muted);font-weight:700;margin:12px 2px 2px}
+.msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+details{margin-top:14px;background:var(--panel);border:1px solid #3a2f7d;border-radius:var(--r);padding:6px 16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15px}
+.win{display:none;text-align:center;margin-top:14px;background:linear-gradient(180deg,#173f4a,#1c2a5e);border:1px solid var(--teal);border-radius:var(--r);padding:20px 16px}
+.win.show{display:block;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.win .big{font-size:44px}
+.win h2{font-size:26px;margin:6px 0}
+.win p{color:var(--muted);margin-bottom:14px;line-height:1.6}
+.win .btn{margin:4px}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (max-width:420px){.card{padding:12px}.stats{grid-template-columns:repeat(4,1fr);gap:6px}.stat b{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
 <body>
-  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
-
-  <div class="container">
-    <!-- START SCREEN -->
-    <div class="start-screen active" id="startScreen">
-      <div class="emoji-big">🍎🍌🍇</div>
-      <h1>Emoji Equation</h1>
-      <p class="subtitle">Solve the emoji math puzzles!</p>
-      <div class="high-score-display">
-        🏆 High Score: <span id="highScoreDisplay">0</span>
-      </div>
-      <button class="btn" onclick="startGame()">Play</button>
-      <p class="hint">Find the value of each emoji</p>
-    </div>
-
-    <!-- GAME SCREEN -->
-    <div class="game-screen" id="gameScreen">
-      <div class="level-info">
-        <span class="level-badge">
-          Level <span id="levelNum">1</span>
-          <span class="difficulty-tag" id="diffTag">Easy</span>
-        </span>
-        <span class="timer" id="timer">0:45</span>
-        <span class="score">Score: <span id="score">0</span></span>
-      </div>
-
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-      </div>
-
-      <div class="puzzle-card">
-        <div id="equations"></div>
-        <div class="inputs" id="inputs"></div>
-
-        <!-- Pause Overlay -->
-        <div class="pause-overlay" id="pauseOverlay">
-          <h2>⏸ Paused</h2>
-          <p>Take your time</p>
-          <button class="btn" onclick="togglePause()">Resume</button>
-        </div>
-      </div>
-
-      <div class="feedback" id="feedback"></div>
-
-      <div class="btn-row">
-        <button class="btn" onclick="checkAnswer()">Check</button>
-        <button class="btn btn-secondary" onclick="showHint()">Hint</button>
-        <button class="btn btn-reset" onclick="resetLevel()">Reset</button>
-        <button class="btn btn-pause" id="pauseBtn" onclick="togglePause()">Pause</button>
-        <button class="btn btn-quit" onclick="quitGame()">Quit</button>
-      </div>
-    </div>
-
-    <!-- WIN SCREEN -->
-    <div class="win-screen" id="winScreen">
-      <div class="emoji-big">🎉</div>
-      <h1>You Win!</h1>
-      <p class="subtitle">Final Score: <span id="finalScore">0</span></p>
-      <div class="high-score-display">
-        🏆 High Score: <span id="winHighScore">0</span>
-      </div>
-      <div id="newHighScoreMsg" style="display:none; color:#feca57; font-weight:800; margin-bottom:16px; font-size:1.2rem;">
-        🎊 New High Score! 🎊
-      </div>
-      <div class="btn-row">
-        <button class="btn" onclick="startGame()">Play Again</button>
-        <button class="btn btn-secondary" onclick="quitGame()">Quit</button>
-      </div>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../">← Wingora</a>
+    <div class="lang" role="group" aria-label="Language / ভাষা">
+      <button id="langEn" aria-pressed="true">EN</button>
+      <button id="langBn" aria-pressed="false">বাংলা</button>
     </div>
   </div>
-
-  <script>
-    // ========== SOUND SYSTEM ==========
-    let audioCtx = null;
-    let soundEnabled = true;
-
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-    }
-
-    function playTone(freq, duration, type = 'sine', volume = 0.15) {
-      if (!soundEnabled) return;
-      initAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function playSuccess() {
-      playTone(523.25, 0.12, 'sine', 0.12);
-      setTimeout(() => playTone(659.25, 0.12, 'sine', 0.12), 100);
-      setTimeout(() => playTone(783.99, 0.25, 'sine', 0.14), 200);
-    }
-
-    function playError() {
-      playTone(200, 0.15, 'square', 0.08);
-      setTimeout(() => playTone(150, 0.2, 'square', 0.08), 120);
-    }
-
-    function playClick() {
-      playTone(800, 0.06, 'sine', 0.08);
-    }
-
-    function playHint() {
-      playTone(440, 0.1, 'triangle', 0.1);
-      setTimeout(() => playTone(554, 0.15, 'triangle', 0.1), 100);
-    }
-
-    function playWin() {
-      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-        setTimeout(() => playTone(freq, 0.2, 'sine', 0.12), i * 120);
-      });
-    }
-
-    function playLevelStart() {
-      playTone(392, 0.1, 'sine', 0.1);
-      setTimeout(() => playTone(523.25, 0.15, 'sine', 0.1), 100);
-    }
-
-    function playNewHigh() {
-      [659.25, 783.99, 1046.50, 1318.51].forEach((freq, i) => {
-        setTimeout(() => playTone(freq, 0.18, 'sine', 0.13), i * 100);
-      });
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById('soundToggle');
-      btn.textContent = soundEnabled ? '🔊' : '🔇';
-      btn.classList.toggle('muted', !soundEnabled);
-      if (soundEnabled) playClick();
-    }
-
-    // ========== HIGH SCORE ==========
-    function getHighScore() {
-      return parseInt(localStorage.getItem('emojiEquationHighScore') || '0');
-    }
-
-    function saveHighScore(newScore) {
-      const current = getHighScore();
-      if (newScore > current) {
-        localStorage.setItem('emojiEquationHighScore', newScore.toString());
-        return true;
-      }
-      return false;
-    }
-
-    function updateHighScoreDisplay() {
-      const hs = getHighScore();
-      document.getElementById('highScoreDisplay').textContent = hs;
-      document.getElementById('winHighScore').textContent = hs;
-    }
-
-    // ========== LEVELS (16 total) ==========
-    // ========== PROCEDURAL PUZZLE GENERATOR ==========
-    // Every new game creates completely unique puzzles
-
-    const EMOJI_POOLS = [
-      ["🍎", "🍌", "🍇", "🍓", "🍊", "🍋", "🍑", "🍒"],
-      ["🐱", "🐶", "🐰", "🦊", "🐼", "🐨", "🐯", "🦁"],
-      ["🍕", "🍔", "🍟", "🍩", "🍪", "🧁", "🍰", "🍦"],
-      ["🌟", "🌙", "☀️", "⭐", "✨", "💫", "🌈", "☁️"],
-      ["🚀", "🪐", "👽", "🛸", "🌌", "☄️", "🌍", "🌑"],
-      ["🎸", "🎺", "🥁", "🎹", "🎻", "🎤", "🎧", "🎷"],
-      ["⚽", "🏀", "🎾", "🏈", "⚾", "🏐", "🏉", "🎱"],
-      ["👑", "💍", "💎", "🔮", "🎯", "🏆", "🥇", "⚔️"],
-      ["🌵", "🌻", "🌷", "🌹", "🌴", "🌲", "🍀", "🌸"],
-      ["🔥", "💧", "🌿", "❄️", "⚡", "🌪️", "🌊", "🪨"],
-      ["🦄", "🐉", "🦅", "🐺", "🦋", "🐝", "🐢", "🐙"],
-      ["🧠", "💡", "📚", "🔬", "🧪", "🔭", "💻", "📱"]
-    ];
-
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function pickUnique(arr, count) {
-      const shuffled = [...arr].sort(() => Math.random() - 0.5);
-      return shuffled.slice(0, count);
-    }
-
-    // Generate one valid puzzle for a given difficulty
-    function generatePuzzle(difficulty) {
-      const pool = EMOJI_POOLS[randInt(0, EMOJI_POOLS.length - 1)];
-      let numVars, valueRange, maxCount;
-
-      if (difficulty === "Easy") {
-        numVars = 2;
-        valueRange = [3, 8];
-        maxCount = 3;
-      } else if (difficulty === "Medium") {
-        numVars = 3;
-        valueRange = [3, 9];
-        maxCount = 4;
-      } else if (difficulty === "Hard") {
-        numVars = 3;
-        valueRange = [4, 12];
-        maxCount = 4;
-      } else { // Expert
-        numVars = 3;
-        valueRange = [4, 14];
-        maxCount = 5;
-      }
-
-      const emojis = pickUnique(pool, numVars);
-      const values = {};
-      emojis.forEach(e => {
-        values[e] = randInt(valueRange[0], valueRange[1]);
-      });
-
-      // Sometimes make two emojis equal (adds a nice twist)
-      if (numVars >= 3 && Math.random() < 0.35) {
-        values[emojis[2]] = values[emojis[1]];
-      }
-
-      const equations = [];
-
-      // Equation 1: several of the first emoji
-      const count1 = randInt(2, Math.min(maxCount, 4));
-      const left1 = Array(count1).fill(emojis[0]);
-      equations.push({
-        left: left1,
-        right: values[emojis[0]] * count1
-      });
-
-      // Equation 2: first + second
-      equations.push({
-        left: [emojis[0], emojis[1]],
-        right: values[emojis[0]] + values[emojis[1]]
-      });
-
-      if (numVars >= 3) {
-        // Equation 3: second + third
-        equations.push({
-          left: [emojis[1], emojis[2]],
-          right: values[emojis[1]] + values[emojis[2]]
-        });
-
-        // Equation 4: several of the last emoji (helps confirm)
-        const countLast = randInt(2, Math.min(maxCount, 4));
-        equations.push({
-          left: Array(countLast).fill(emojis[numVars - 1]),
-          right: values[emojis[numVars - 1]] * countLast
-        });
-      } else {
-        // Easy: one more equation with second emoji
-        const count2 = randInt(2, 3);
-        equations.push({
-          left: Array(count2).fill(emojis[1]),
-          right: values[emojis[1]] * count2
-        });
-      }
-
-      // Build a helpful hint
-      const firstCount = equations[0].left.length;
-      const hint = `${firstCount} ${emojis[0]} = ${equations[0].right} → one ${emojis[0]} = ${values[emojis[0]]}.`;
-
-      return {
-        difficulty,
-        equations,
-        answers: values,
-        hint
-      };
-    }
-
-    // Create a full run of unique puzzles
-    function createNewLevels() {
-      const result = [];
-      // 3 Easy, 4 Medium, 5 Hard, 4 Expert = 16 levels
-      for (let i = 0; i < 3; i++) result.push(generatePuzzle("Easy"));
-      for (let i = 0; i < 4; i++) result.push(generatePuzzle("Medium"));
-      for (let i = 0; i < 5; i++) result.push(generatePuzzle("Hard"));
-      for (let i = 0; i < 4; i++) result.push(generatePuzzle("Expert"));
-      return result;
-    }
-
-    let currentLevel = 0;
-    let score = 0;
-    let usedHint = false;
-    let activeLevels = [];
-    let timerInterval = null;
-    let timeLeft = 0;
-    let isPaused = false;
-
-    // Time limits per difficulty (seconds)
-    const TIME_LIMITS = {
-      Easy: 50,
-      Medium: 40,
-      Hard: 35,
-      Expert: 30
-    };
-
-    function startGame() {
-      initAudio();
-      playClick();
-      currentLevel = 0;
-      score = 0;
-      usedHint = false;
-      isPaused = false;
-      activeLevels = createNewLevels();   // brand new unique puzzles every game
-      document.getElementById('startScreen').classList.remove('active');
-      document.getElementById('winScreen').classList.remove('active');
-      document.getElementById('gameScreen').classList.add('active');
-      document.getElementById('newHighScoreMsg').style.display = 'none';
-      document.getElementById('pauseOverlay').classList.remove('active');
-      document.getElementById('pauseBtn').textContent = 'Pause';
-      loadLevel();
-    }
-
-    function quitGame() {
-      playClick();
-      stopTimer();
-      isPaused = false;
-      document.getElementById('pauseOverlay').classList.remove('active');
-      document.getElementById('pauseBtn').textContent = 'Pause';
-      document.getElementById('gameScreen').classList.remove('active');
-      document.getElementById('winScreen').classList.remove('active');
-      document.getElementById('startScreen').classList.add('active');
-      updateHighScoreDisplay();
-    }
-
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function togglePause() {
-      if (!document.getElementById('gameScreen').classList.contains('active')) return;
-
-      isPaused = !isPaused;
-      const overlay = document.getElementById('pauseOverlay');
-      const pauseBtn = document.getElementById('pauseBtn');
-
-      if (isPaused) {
-        stopTimer();
-        overlay.classList.add('active');
-        pauseBtn.textContent = 'Resume';
-        // Disable inputs while paused
-        document.querySelectorAll('#inputs input').forEach(inp => inp.disabled = true);
-        playClick();
-      } else {
-        overlay.classList.remove('active');
-        pauseBtn.textContent = 'Pause';
-        document.querySelectorAll('#inputs input').forEach(inp => inp.disabled = false);
-        // Resume timer from remaining time
-        if (timeLeft > 0) {
-          startTimer(timeLeft);
-        }
-        playClick();
-        // Refocus first input
-        setTimeout(() => {
-          const first = document.querySelector('#inputs input:not([disabled])');
-          if (first) first.focus();
-        }, 50);
-      }
-    }
-
-    function resetLevel() {
-      if (isPaused) return; // don't reset while paused
-      if (!document.getElementById('gameScreen').classList.contains('active')) return;
-
-      playClick();
-      usedHint = false;
-
-      // Clear inputs
-      document.querySelectorAll('#inputs input').forEach(inp => {
-        inp.value = '';
-        inp.classList.remove('correct', 'wrong');
-        inp.disabled = false;
-      });
-
-      // Clear feedback
-      document.getElementById('feedback').textContent = '';
-      document.getElementById('feedback').className = 'feedback';
-
-      // Restart timer for this difficulty
-      const level = activeLevels[currentLevel];
-      const limit = TIME_LIMITS[level.difficulty] || 40;
-      startTimer(limit);
-
-      // Focus first input
-      setTimeout(() => {
-        const first = document.querySelector('#inputs input');
-        if (first) first.focus();
-      }, 50);
-    }
-
-    function formatTime(seconds) {
-      const m = Math.floor(seconds / 60);
-      const s = seconds % 60;
-      return m + ':' + (s < 10 ? '0' : '') + s;
-    }
-
-    function updateTimerDisplay() {
-      const el = document.getElementById('timer');
-      el.textContent = formatTime(timeLeft);
-      el.classList.remove('warning', 'danger');
-      if (timeLeft <= 10) {
-        el.classList.add('danger');
-      } else if (timeLeft <= 20) {
-        el.classList.add('warning');
-      }
-    }
-
-    function startTimer(seconds) {
-      stopTimer();
-      timeLeft = seconds;
-      updateTimerDisplay();
-
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        updateTimerDisplay();
-
-        if (timeLeft <= 0) {
-          stopTimer();
-          onTimeUp();
-        }
-      }, 1000);
-    }
-
-    function onTimeUp() {
-      playError();
-      const feedback = document.getElementById('feedback');
-      feedback.textContent = "⏰ Time's up!";
-      feedback.className = 'feedback error';
-
-      // Disable inputs
-      document.querySelectorAll('#inputs input').forEach(inp => {
-        inp.disabled = true;
-        inp.classList.add('wrong');
-      });
-
-      // Move to next level after short delay (0 points)
-      setTimeout(() => {
-        currentLevel++;
-        if (currentLevel >= activeLevels.length) {
-          // Finished (even with timeouts)
-          playWin();
-          const isNewHigh = saveHighScore(score);
-          document.getElementById('gameScreen').classList.remove('active');
-          document.getElementById('winScreen').classList.add('active');
-          document.getElementById('finalScore').textContent = score;
-          document.getElementById('progressFill').style.width = '100%';
-          updateHighScoreDisplay();
-          if (isNewHigh) {
-            document.getElementById('newHighScoreMsg').style.display = 'block';
-            playNewHigh();
-          } else {
-            document.getElementById('newHighScoreMsg').style.display = 'none';
-          }
-        } else {
-          loadLevel();
-        }
-      }, 1500);
-    }
-
-    function loadLevel() {
-      usedHint = false;
-      isPaused = false;
-      stopTimer();
-      document.getElementById('pauseOverlay').classList.remove('active');
-      document.getElementById('pauseBtn').textContent = 'Pause';
-      const level = activeLevels[currentLevel];
-      document.getElementById('levelNum').textContent = currentLevel + 1;
-      document.getElementById('score').textContent = score;
-      document.getElementById('feedback').textContent = '';
-      document.getElementById('feedback').className = 'feedback';
-
-      // Difficulty tag
-      const tag = document.getElementById('diffTag');
-      tag.textContent = level.difficulty;
-      tag.className = 'difficulty-tag tag-' + level.difficulty.toLowerCase();
-
-      // Progress
-      const progress = (currentLevel / activeLevels.length) * 100;
-      document.getElementById('progressFill').style.width = progress + '%';
-
-      // Start timer for this difficulty
-      const limit = TIME_LIMITS[level.difficulty] || 40;
-      startTimer(limit);
-
-      // Equations
-      const eqContainer = document.getElementById('equations');
-      eqContainer.innerHTML = '';
-      level.equations.forEach(eq => {
-        const div = document.createElement('div');
-        div.className = 'equation';
-        const leftSide = eq.left.map(e => `<span class="emoji">${e}</span>`).join(' + ');
-        div.innerHTML = `${leftSide} = ${eq.right}`;
-        eqContainer.appendChild(div);
-      });
-
-      // Inputs
-      const inputContainer = document.getElementById('inputs');
-      inputContainer.innerHTML = '';
-      Object.keys(level.answers).forEach(emoji => {
-        const group = document.createElement('div');
-        group.className = 'input-group';
-        group.innerHTML = `
-          <label>${emoji}</label>
-          <input type="number" id="val-${emoji}" min="0" max="99" placeholder="?">
-        `;
-        inputContainer.appendChild(group);
-      });
-
-      playLevelStart();
-
-      setTimeout(() => {
-        const first = document.querySelector('#inputs input');
-        if (first) first.focus();
-      }, 100);
-    }
-
-    function checkAnswer() {
-      if (isPaused) return;
-      const level = activeLevels[currentLevel];
-      let allCorrect = true;
-
-      Object.keys(level.answers).forEach(emoji => {
-        const input = document.getElementById(`val-${emoji}`);
-        const userVal = parseInt(input.value);
-        if (userVal === level.answers[emoji]) {
-          input.classList.remove('wrong');
-          input.classList.add('correct');
-        } else {
-          input.classList.remove('correct');
-          input.classList.add('wrong');
-          allCorrect = false;
-        }
-      });
-
-      const feedback = document.getElementById('feedback');
-
-      if (allCorrect) {
-        stopTimer();
-        feedback.textContent = 'Correct! 🎉';
-        feedback.className = 'feedback success';
-        playSuccess();
-
-        // Points based on difficulty + small time bonus
-        let points = 100;
-        if (level.difficulty === "Medium") points = 120;
-        if (level.difficulty === "Hard") points = 150;
-        if (level.difficulty === "Expert") points = 200;
-        if (usedHint) points = Math.floor(points * 0.6);
-
-        // Time bonus (up to +30 points for finishing with lots of time left)
-        const timeBonus = Math.floor(timeLeft / 2);
-        points += timeBonus;
-
-        score += points;
-        document.getElementById('score').textContent = score;
-
-        setTimeout(() => {
-          currentLevel++;
-          if (currentLevel >= activeLevels.length) {
-            // Finished all levels
-            playWin();
-            const isNewHigh = saveHighScore(score);
-            document.getElementById('gameScreen').classList.remove('active');
-            document.getElementById('winScreen').classList.add('active');
-            document.getElementById('finalScore').textContent = score;
-            document.getElementById('progressFill').style.width = '100%';
-            updateHighScoreDisplay();
-
-            if (isNewHigh) {
-              document.getElementById('newHighScoreMsg').style.display = 'block';
-              playNewHigh();
-            } else {
-              document.getElementById('newHighScoreMsg').style.display = 'none';
-            }
-          } else {
-            loadLevel();
-          }
-        }, 900);
-      } else {
-        feedback.textContent = 'Not quite... try again!';
-        feedback.className = 'feedback error';
-        playError();
-      }
-    }
-
-    function showHint() {
-      if (isPaused || usedHint) return;
-      usedHint = true;
-      playHint();
-      const level = activeLevels[currentLevel];
-      document.getElementById('feedback').textContent = '💡 ' + level.hint;
-      document.getElementById('feedback').className = 'feedback';
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && document.getElementById('gameScreen').classList.contains('active') && !isPaused) {
-        checkAnswer();
-      }
-      // Space bar also toggles pause during game
-      if (e.key === ' ' && document.getElementById('gameScreen').classList.contains('active')) {
-        e.preventDefault();
-        togglePause();
-      }
-    });
-
-    // Show high score on load
-    updateHighScoreDisplay();
-  </script>
-<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
-<style>
-  html,body{overflow-x:clip}
-  img,canvas,video{max-width:100%}
-  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
-  .wingora-back:hover{background:#241a45;color:#ffc078}
-  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
-  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
-
-  /* Responsive fix (2026-12-23 audit): the floating back button must never
-     cover game controls. Inside the Wingora player the player bar already
-     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
-     bottom strip for it so every control stays reachable. */
-  html.wingora-embedded .wingora-back{display:none !important}
-  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
-</style>
-<a class="wingora-back" href="../../" aria-label="Back to Wingora home">← Wingora</a>
+  <header class="hero">
+    <div class="glyphs" aria-hidden="true">🍎➕🍌</div>
+    <h1><span class="a">Emoji</span> <span class="b">Math</span></h1>
+    <p class="tag" data-i18n="tag">Every emoji hides a digit. Crack the equations before time runs out!</p>
+  </header>
+  <main class="card">
+    <div class="tabs" role="group" aria-label="Mode">
+      <button id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily challenge</button>
+      <button id="modeEndless" aria-pressed="false" data-i18n="endless">♾️ Endless</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statScore">0</b><span data-i18n="score">Score</span></div>
+      <div class="stat"><b id="statLives">❤️❤️❤️</b><span data-i18n="lives">Lives</span></div>
+      <div class="stat"><b id="statLevel">1</b><span id="statLevelLabel" data-i18n="puzzle">Puzzle</span></div>
+      <div class="stat"><b id="statTime">60</b><span data-i18n="seconds">Seconds</span></div>
+    </div>
+    <div class="timerbar" id="timerBar" aria-hidden="true"><i id="timerFill" style="width:100%"></i></div>
+
+    <div class="equations" id="equations" aria-label="Equations"></div>
+
+    <p class="guesslabel" data-i18n="guessLabel">Optional: guess each emoji's digit (+10 per correct guess)</p>
+    <div class="guesses" id="guesses"></div>
+    <div style="text-align:center"><button class="btn" id="checkGuesses" data-i18n="checkGuesses">Check my guesses</button></div>
+
+    <div class="answerrow">
+      <input id="answer" type="text" inputmode="numeric" pattern="[0-9-]*" autocomplete="off" aria-label="Your answer">
+      <button class="btn primary" id="submitBtn" data-i18n="submit">Answer ✓</button>
+    </div>
+    <div class="pad" id="pad" aria-label="Number pad"></div>
+
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="controls">
+      <button class="btn" id="restartBtn" data-i18n="restart">↻ Restart run</button>
+      <button class="btn" id="skipBtn" data-i18n="skip">⏭ Skip (−1 ❤️)</button>
+    </div>
+
+    <section class="win" id="winBox" aria-live="polite">
+      <div class="big" id="winEmoji" aria-hidden="true">🏆</div>
+      <h2 id="winTitle"></h2>
+      <p id="winText"></p>
+      <button class="btn primary" id="winNext"></button>
+      <button class="btn" id="winAgain" data-i18n="playAgain">Play again</button>
+    </section>
+  </main>
+  <details>
+    <summary data-i18n="how">How to play</summary>
+    <ul id="howList"></ul>
+  </details>
+</div>
 <script>
-(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+"use strict";
+/*LOGIC-START*/
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function makeRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+const EMOJI_SETS=[
+["🍎","🍌","🍇","🍓","🍊","🍍","🥝","🍑"],
+["🐱","🐶","🦊","🐼","🐸","🦉","🐙","🦋"],
+["🚀","⭐","🌙","🪐","☄️","🌍","👽","🛸"],
+["⚽","🏀","🎾","🏈","🎱","🏓","🏸","🥊"],
+["🍕","🍔","🍟","🍩","🍦","🍰","🍿","🍫"],
+["🌸","🌻","🌷","🌵","🍄","🌴","🍀","🌈"],
+["🎸","🎺","🥁","🎻","🎹","🪕","🎤","🎧"]
+];
+/* Tokens: {v:i} = variable i, or one of "+","-","×","(",")" */
+function evalTokens(tokens,values){
+  let pos=0;
+  function parseExpr(){let x=parseTerm();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++];const y=parseTerm();x=op==="+"?x+y:x-y}return x}
+  function parseTerm(){let x=parseFactor();while(tokens[pos]==="×"){pos++;x=x*parseFactor()}return x}
+  function parseFactor(){
+    const t=tokens[pos++];
+    if(t==="("){const x=parseExpr();pos++;return x} /* skip ")" */
+    return values[t.v];
+  }
+  return parseExpr();
+}
+function countAssignments(equations,n,cap){
+  cap=cap||2;let count=0;const used=new Array(10).fill(false),assign=new Array(n).fill(0);
+  (function bt(i){
+    if(count>=cap)return;
+    if(i===n){if(equations.every(e=>evalTokens(e.tokens,assign)===e.value))count++;return}
+    for(let d=1;d<=9;d++)if(!used[d]){used[d]=true;assign[i]=d;bt(i+1);used[d]=false;if(count>=cap)return}
+  })(0);
+  return count;
+}
+/* Generate a puzzle whose emoji digits are PROVEN unique: distinct digits 1-9,
+   equations checked by brute force over every distinct-digit assignment. */
+function generatePuzzle(rng,level){
+  const n=level<3?3:4;
+  const set=EMOJI_SETS[Math.floor(rng()*EMOJI_SETS.length)];
+  const emojis=shuffled(set,rng).slice(0,n);
+  const values=shuffled([1,2,3,4,5,6,7,8,9],rng).slice(0,n);
+  const maxCoeff=level<2?1:2;
+  for(let attempt=0;attempt<300;attempt++){
+    const equations=[];
+    for(let row=0;row<n;row++){
+      let tokens=[];
+      if(level>=4&&row===0){
+        const a=Math.floor(rng()*n);let b=Math.floor(rng()*n);if(b===a)b=(b+1)%n;
+        tokens=[{v:a},"×",{v:b}];
+        if(n>3&&rng()<0.7){let c=Math.floor(rng()*n);tokens.push("+",{v:c})}
+      }else{
+        const coeffs=new Array(n).fill(0);
+        coeffs[row]=1+Math.floor(rng()*maxCoeff);
+        for(let i=0;i<n;i++)if(i!==row&&rng()<0.65)coeffs[i]=Math.floor(rng()*(maxCoeff+1));
+        if(coeffs.reduce((s,c)=>s+c,0)<2)coeffs[(row+1)%n]+=1;
+        if(coeffs.reduce((s,c)=>s+c,0)>5)continue;
+        if(coeffs.filter(c=>c>0).length<2)continue;
+        coeffs.forEach((c,i)=>{for(let k=0;k<c;k++){if(tokens.length)tokens.push("+");tokens.push({v:i})}});
+      }
+      equations.push({tokens:tokens,value:evalTokens(tokens,values)});
+    }
+    if(equations.length<n)continue;
+    if(equations.some(e=>e.value<=0||e.value>120))continue;
+    if(countAssignments(equations,n,2)!==1)continue;
+    /* final question */
+    const templates=n===3
+      ?[[{v:0},"×",{v:1},"+",{v:2}],[{v:0},"×",{v:1},"-",{v:2}],[{v:0},"+",{v:1},"×",{v:2}],["(",{v:0},"+",{v:1},")","×",{v:2}],[{v:2},"×",{v:0},"+",{v:1}]]
+      :[[{v:0},"×",{v:1},"+",{v:2}],[{v:0},"×",{v:1},"-",{v:2}],[{v:0},"+",{v:1},"×",{v:2}],["(",{v:0},"+",{v:1},")","×",{v:2}],[{v:0},"×",{v:1},"+",{v:2},"×",{v:3}],[{v:3},"×",{v:0},"+",{v:1},"-",{v:2}]];
+    const order=shuffled(templates.map((_,i)=>i),rng);
+    for(const ti of order){
+      /* permute variable roles so the same template feels different */
+      const perm=shuffled([0,1,2,3].slice(0,n),rng);
+      const tokens=templates[ti].map(t=>(t&&typeof t==="object")?{v:perm[t.v]}:t);
+      const answer=evalTokens(tokens,values);
+      if(answer>0&&answer<250)return{emojis:emojis,values:values,equations:equations,finalTokens:tokens,answer:answer,level:level};
+    }
+  }
+  /* Deterministic fallback (still unique): A+A+B, B+C+C, A+C+C style */
+  const eqs=[[{v:0},"+",{v:0},"+",{v:1}],[{v:1},"+",{v:2},"+",{v:2}],[{v:0},"+",{v:2},"+",{v:2}]];
+  if(n===4)eqs.push([{v:3},"+",{v:3},"+",{v:0}]);
+  const equations=eqs.map(t=>({tokens:t,value:evalTokens(t,values)}));
+  const finalTokens=[{v:0},"×",{v:1},"+",{v:2}];
+  return{emojis:emojis,values:values,equations:equations,finalTokens:finalTokens,answer:evalTokens(finalTokens,values),level:level};
+}
+function tokensToText(tokens,emojis){
+  return tokens.map(t=>(t&&typeof t==="object")?emojis[t.v]:t).join(" ");
+}
+function timeForLevel(level){return Math.max(30,75-level*5)}
+/*LOGIC-END*/
+
+const I18N={
+en:{tag:"Every emoji hides a digit. Crack the equations before time runs out!",daily:"📅 Daily challenge",endless:"♾️ Endless",score:"Score",lives:"Lives",puzzle:"Puzzle",level:"Level",seconds:"Seconds",guessLabel:"Optional: guess each emoji's digit (+10 per correct guess)",checkGuesses:"Check my guesses",submit:"Answer ✓",restart:"↻ Restart run",skip:"⏭ Skip (−1 ❤️)",playAgain:"Play again",how:"How to play",
+howItems:["Each emoji stands for a different digit from 1 to 9.","Use the equations to work out every emoji's value.","Then solve the final equation (highlighted) and enter the answer.","Faster answers earn more points. A wrong answer or a timeout costs one heart ❤️ — you have 3.","Daily challenge: 5 puzzles, getting harder. Endless: levels keep rising until your hearts run out.","Tip: × is worked out before + and −, unless brackets say otherwise."],
+correct:p=>"🎉 Correct! +"+p+" points",wrong:l=>"❌ Not quite — "+l+" heart"+(l===1?"":"s")+" left. Try again!",timeout:a=>"⏰ Time's up! The answer was "+a+".",skipped:a=>"Skipped. The answer was "+a+".",guessResult:(c,n)=>"You got "+c+" of "+n+" emoji values right.",enterAnswer:"Type an answer first!",dailyDone:"Daily challenge complete!",gameOver:"Out of hearts!",winDaily:(s,b)=>"Final score: "+s+(b?" · Best daily: "+b:"")+". Come back tomorrow for a new set! 🌅",winEndless:(s,l,b)=>"Score: "+s+" · Reached level "+l+(b?" · Best: "+b:"")+".",nextPuzzle:"Next puzzle →",tryEndless:"Try endless mode ♾️",reveal:(em,vals)=>em.map((e,i)=>e+" = "+vals[i]).join("   "),streak:s=>"🔥 Streak ×"+s},
+bn:{tag:"প্রতিটি ইমোজির আড়ালে একটি অঙ্ক লুকিয়ে আছে। সময় শেষ হওয়ার আগেই সমীকরণগুলো ভাঙুন!",daily:"📅 দৈনিক চ্যালেঞ্জ",endless:"♾️ অন্তহীন",score:"স্কোর",lives:"প্রাণ",puzzle:"পাজল",level:"লেভেল",seconds:"সেকেন্ড",guessLabel:"ঐচ্ছিক: প্রতিটি ইমোজির অঙ্ক অনুমান করুন (সঠিক হলে +১০)",checkGuesses:"আমার অনুমান যাচাই করুন",submit:"উত্তর ✓",restart:"↻ আবার শুরু",skip:"⏭ বাদ দিন (−১ ❤️)",playAgain:"আবার খেলুন",how:"কীভাবে খেলবেন",
+howItems:["প্রতিটি ইমোজি ১ থেকে ৯-এর মধ্যে আলাদা একটি অঙ্ক বোঝায়।","সমীকরণগুলো ব্যবহার করে প্রতিটি ইমোজির মান বের করুন।","তারপর শেষ সমীকরণটি (হাইলাইট করা) সমাধান করে উত্তর লিখুন।","দ্রুত উত্তর দিলে বেশি পয়েন্ট। ভুল উত্তর বা সময় শেষ হলে একটি হৃদয় ❤️ কমবে — মোট ৩টি আছে।","দৈনিক চ্যালেঞ্জ: ৫টি পাজল, ক্রমশ কঠিন। অন্তহীন: হৃদয় শেষ না হওয়া পর্যন্ত লেভেল বাড়তেই থাকবে।","টিপস: বন্ধনী না থাকলে + ও − এর আগে × হিসাব হয়।"],
+correct:p=>"🎉 সঠিক! +"+p+" পয়েন্ট",wrong:l=>"❌ ঠিক হয়নি — "+l+"টি হৃদয় বাকি। আবার চেষ্টা করুন!",timeout:a=>"⏰ সময় শেষ! উত্তর ছিল "+a+"।",skipped:a=>"বাদ দেওয়া হয়েছে। উত্তর ছিল "+a+"।",guessResult:(c,n)=>n+"টি ইমোজির মধ্যে "+c+"টির মান ঠিক হয়েছে।",enterAnswer:"আগে একটি উত্তর লিখুন!",dailyDone:"দৈনিক চ্যালেঞ্জ শেষ!",gameOver:"হৃদয় শেষ!",winDaily:(s,b)=>"চূড়ান্ত স্কোর: "+s+(b?" · সেরা দৈনিক: "+b:"")+"। আগামীকাল নতুন সেটের জন্য ফিরে আসুন! 🌅",winEndless:(s,l,b)=>"স্কোর: "+s+" · পৌঁছেছেন লেভেল "+l+(b?" · সেরা: "+b:"")+"।",nextPuzzle:"পরের পাজল →",tryEndless:"অন্তহীন মোড খেলুন ♾️",reveal:(em,vals)=>em.map((e,i)=>e+" = "+vals[i]).join("   "),streak:s=>"🔥 ধারাবাহিক ×"+s}
+};
+let lang="en";
+try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+let mode="daily",rng=null,puzzle=null,score=0,lives=3,level=1,puzzleIndex=0,streak=0,timeLeft=60,timeTotal=60,timerId=null,locked=false,guessedRight=new Set();
+const DAILY_COUNT=5;
+
+function startRun(){
+  score=0;lives=3;level=1;puzzleIndex=0;streak=0;locked=false;
+  rng=mode==="daily"?makeRng(hashSeed("emoji-math-"+todayStr())):makeRng((Math.random()*4294967296)>>>0);
+  $("winBox").classList.remove("show");
+  nextPuzzle();
+}
+function nextPuzzle(){
+  const lvl=mode==="daily"?puzzleIndex+1:level;
+  puzzle=generatePuzzle(rng,lvl);
+  guessedRight=new Set();locked=false;
+  timeTotal=mode==="daily"?60:timeForLevel(level);
+  timeLeft=timeTotal;
+  $("answer").value="";
+  renderPuzzle();updateStats();setMsg("","");
+  startTimer();
+}
+function renderPuzzle(){
+  const box=$("equations");box.innerHTML="";
+  puzzle.equations.forEach(eq=>{
+    const d=document.createElement("div");d.className="eq";
+    d.textContent=tokensToText(eq.tokens,puzzle.emojis)+" = "+eq.value;
+    box.appendChild(d);
+  });
+  const f=document.createElement("div");f.className="eq final";
+  f.innerHTML="";
+  f.appendChild(document.createTextNode(tokensToText(puzzle.finalTokens,puzzle.emojis)+" = "));
+  const q=document.createElement("span");q.className="q";q.textContent="?";f.appendChild(q);
+  box.appendChild(f);
+  const g=$("guesses");g.innerHTML="";
+  puzzle.emojis.forEach((e,i)=>{
+    const wrap=document.createElement("label");wrap.className="guess";
+    const s=document.createElement("span");s.className="e";s.textContent=e;
+    const inp=document.createElement("input");
+    inp.type="text";inp.inputMode="numeric";inp.maxLength=1;inp.dataset.i=i;
+    inp.setAttribute("aria-label",e+" = ?");
+    wrap.appendChild(s);wrap.appendChild(document.createTextNode("="));wrap.appendChild(inp);
+    g.appendChild(wrap);
+  });
+}
+function updateStats(){
+  $("statScore").textContent=score;
+  $("statLives").textContent="❤️".repeat(Math.max(0,lives))+"🖤".repeat(Math.max(0,3-lives));
+  $("statLevel").textContent=mode==="daily"?(puzzleIndex+1)+"/"+DAILY_COUNT:level;
+  $("statLevelLabel").textContent=mode==="daily"?I18N[lang].puzzle:I18N[lang].level;
+  $("statTime").textContent=Math.ceil(timeLeft);
+  $("timerFill").style.width=Math.max(0,timeLeft/timeTotal*100)+"%";
+  $("timerBar").classList.toggle("low",timeLeft<=10);
+}
+function setMsg(text,cls){const m=$("msg");m.textContent=text;m.className="msg "+(cls||"")}
+function startTimer(){
+  stopTimer();
+  timerId=setInterval(()=>{
+    if(locked)return;
+    timeLeft-=0.25;
+    if(timeLeft<=0){timeLeft=0;updateStats();onTimeout();return}
+    updateStats();
+  },250);
+}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+
+function advance(){
+  if(lives<=0)return endRun();
+  if(mode==="daily"){
+    puzzleIndex++;
+    if(puzzleIndex>=DAILY_COUNT)return endRun();
+  }else level++;
+  nextPuzzle();
+}
+function onTimeout(){
+  if(locked)return;locked=true;stopTimer();
+  lives--;streak=0;updateStats();
+  setMsg(I18N[lang].timeout(puzzle.answer)+"  "+I18N[lang].reveal(puzzle.emojis,puzzle.values),"bad");
+  setTimeout(advance,2200);
+}
+function submit(){
+  if(locked||!puzzle)return;
+  const raw=$("answer").value.trim();
+  if(raw===""||isNaN(+raw)){setMsg(I18N[lang].enterAnswer,"bad");return}
+  if(+raw===puzzle.answer){
+    locked=true;stopTimer();streak++;
+    const pts=100+Math.ceil(timeLeft)*2+(mode==="daily"?puzzleIndex:level)*20+(streak>1?(streak-1)*25:0);
+    score+=pts;updateStats();
+    setMsg(I18N[lang].correct(pts)+(streak>1?"  "+I18N[lang].streak(streak):"")+"  "+I18N[lang].reveal(puzzle.emojis,puzzle.values),"good");
+    setTimeout(advance,1800);
+  }else{
+    lives--;streak=0;updateStats();
+    const card=document.querySelector(".card");
+    card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+    $("answer").value="";
+    if(lives<=0){locked=true;stopTimer();setMsg(I18N[lang].wrong(0),"bad");setTimeout(endRun,1400)}
+    else setMsg(I18N[lang].wrong(lives),"bad");
+  }
+}
+function endRun(){
+  stopTimer();locked=true;
+  const t=I18N[lang];
+  let best=0;
+  if(mode==="daily"){
+    best=+store.get("emoji-best-daily")||0;
+    if(score>best){best=score;store.set("emoji-best-daily",String(score))}
+    store.set("emoji-daily-done",todayStr());
+    $("winEmoji").textContent=lives>0?"🏆":"💪";
+    $("winTitle").textContent=lives>0?t.dailyDone:t.gameOver;
+    $("winText").textContent=t.winDaily(score,best);
+    $("winNext").textContent=t.tryEndless;
+  }else{
+    best=+store.get("emoji-best-endless")||0;
+    if(score>best){best=score;store.set("emoji-best-endless",String(score))}
+    $("winEmoji").textContent="🏁";
+    $("winTitle").textContent=t.gameOver;
+    $("winText").textContent=t.winEndless(score,level,best);
+    $("winNext").textContent=t.playAgain;
+  }
+  $("winBox").classList.add("show");
+  $("winBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("submitBtn").addEventListener("click",submit);
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+$("checkGuesses").addEventListener("click",()=>{
+  if(!puzzle)return;
+  let correct=0;
+  document.querySelectorAll("#guesses input").forEach(inp=>{
+    const i=+inp.dataset.i,v=parseInt(inp.value,10);
+    inp.classList.remove("right","wrong");
+    if(v===puzzle.values[i]){
+      inp.classList.add("right");correct++;
+      if(!guessedRight.has(i)){guessedRight.add(i);score+=10}
+    }else if(inp.value.trim()!=="")inp.classList.add("wrong");
+  });
+  updateStats();
+  setMsg(I18N[lang].guessResult(correct,puzzle.emojis.length),correct===puzzle.emojis.length?"good":"");
+});
+$("skipBtn").addEventListener("click",()=>{
+  if(locked)return;locked=true;stopTimer();lives--;streak=0;updateStats();
+  setMsg(I18N[lang].skipped(puzzle.answer)+"  "+I18N[lang].reveal(puzzle.emojis,puzzle.values),"bad");
+  setTimeout(advance,2000);
+});
+$("restartBtn").addEventListener("click",startRun);
+$("winAgain").addEventListener("click",startRun);
+$("winNext").addEventListener("click",()=>{if(mode==="daily")setMode("endless");else startRun()});
+function setMode(m){
+  mode=m;
+  $("modeDaily").setAttribute("aria-pressed",m==="daily");
+  $("modeEndless").setAttribute("aria-pressed",m==="endless");
+  startRun();
+}
+$("modeDaily").addEventListener("click",()=>setMode("daily"));
+$("modeEndless").addEventListener("click",()=>setMode("endless"));
+
+/* number pad */
+(function buildPad(){
+  const pad=$("pad");
+  ["1","2","3","4","5","6","7","8","9","0"].forEach(d=>{
+    const b=document.createElement("button");b.textContent=d;b.setAttribute("aria-label",d);
+    b.addEventListener("click",()=>{if($("answer").value.length<6)$("answer").value+=d});
+    pad.appendChild(b);
+  });
+  const del=document.createElement("button");del.textContent="⌫";del.className="wide";del.setAttribute("aria-label","Delete");
+  del.addEventListener("click",()=>{$("answer").value=$("answer").value.slice(0,-1)});
+  pad.appendChild(del);
+  const clr=document.createElement("button");clr.textContent="C";clr.className="wide";clr.setAttribute("aria-label","Clear");
+  clr.addEventListener("click",()=>{$("answer").value=""});
+  pad.appendChild(clr);
+  /* pad grid is 5 wide: 10 digits = 2 rows, then ⌫(2)+C(2) leaves 1 — add enter */
+  const ent=document.createElement("button");ent.textContent="⏎";ent.setAttribute("aria-label","Submit");
+  ent.addEventListener("click",submit);
+  pad.appendChild(ent);
+})();
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  $("langEn").setAttribute("aria-pressed",lang==="en");
+  $("langBn").setAttribute("aria-pressed",lang==="bn");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[lang][k])el.textContent=I18N[lang][k]});
+  $("howList").innerHTML=I18N[lang].howItems.map(s=>"<li>"+s+"</li>").join("");
+  if(puzzle)updateStats();
+}
+$("langEn").addEventListener("click",()=>{lang="en";store.set("wingora-lang","en");applyLang()});
+$("langBn").addEventListener("click",()=>{lang="bn";store.set("wingora-lang","bn");applyLang()});
+applyLang();
+setMode("daily");
 </script>
 </body>
 </html>

@@ -1,2227 +1,354 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Soluna — Daily & Infinite Sun & Moon Logic Puzzle · Wingora</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317122b'/%3E%3Cpath d='M10 44c10-2 16-8 18-20 6 8 14 12 26 12-8 8-18 12-28 12-6 0-12-1-16-4z' fill='%23ffb454'/%3E%3Cpath d='M14 52c8-1 13-5 15-13 5 6 11 9 20 9-6 6-14 9-21 9-5 0-10-2-14-5z' fill='%234fd8c4'/%3E%3C/svg%3E" />
-  <meta name="theme-color" content="#17122b" />
-  <meta name="description" content="Soluna — daily sun and moon logic puzzle on Wingora." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* Smooth pop-in animation for placed symbols */
-    @keyframes symbolPop {
-      0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
-      70% { transform: scale(1.12) rotate(3deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-
-    .animate-symbol-pop {
-      animation: symbolPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Gentle shake for rule violation */
-    @keyframes errorShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-4px); }
-      40% { transform: translateX(4px); }
-      60% { transform: translateX(-3px); }
-      80% { transform: translateX(3px); }
-    }
-
-    .animate-error-shake {
-      animation: errorShake 0.35s ease-in-out;
-    }
-
-    /* Victory wave celebration */
-    @keyframes victoryFlip {
-      0% { transform: scale(1) rotateY(0deg); }
-      50% { transform: scale(1.12) rotateY(180deg); }
-      100% { transform: scale(1) rotateY(360deg); }
-    }
-
-    .animate-victory-tile {
-      animation: victoryFlip 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* Hint pulse ring */
-    @keyframes hintPulse {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
-      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-    }
-
-    .animate-hint-glow {
-      animation: hintPulse 1.4s ease-out 2;
-      border-color: #10B981 !important;
-    }
-
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.4);
-      border-radius: 9999px;
-    }
-
-    /* Grid Constraint Connectors */
-    .constraint-badge {
-      position: absolute;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 9999px;
-      font-weight: 800;
-      font-size: 13px;
-      line-height: 1;
-      pointer-events: none;
-      transition: all 0.2s ease;
-    }
-
-    @media (max-width: 400px) {
-      .constraint-badge {
-        width: 19px;
-        height: 19px;
-        font-size: 11px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soluna — Wingora</title>
+<meta name="description" content="Soluna: a daily sun-and-moon logic puzzle from Wingora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Wingora safety: never let an icon or control blow up unstyled */
-svg{max-width:100%;height:auto}
-button,input,select,textarea{font:inherit}
-img,canvas,video{max-width:100%}
-/* Precompiled Tailwind utilities (generated from this game's classes; no runtime needed) */
-*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Plus Jakarta Sans", system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.right-1\.5{right:0.375rem}.top-1\.5{top:0.375rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-4{margin-top:1rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-12{height:3rem}.h-14{height:3.5rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.h-1\.5{height:0.375rem}.h-7{height:1.75rem}.max-h-\[90vh\]{max-height:90vh}.min-h-\[44px\]{min-height:44px}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-1\.5{width:0.375rem}.w-7{width:1.75rem}.max-w-2xl{max-width:42rem}.max-w-\[390px\]{max-width:390px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.select-all{-webkit-user-select:all;user-select:all}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.grid-rows-6{grid-template-rows:repeat(6, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[10px\]{border-radius:10px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[\#0A66C2\]\/20{border-color:rgb(10 102 194 / 0.2)}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-blue-200\/60{border-color:rgb(191 219 254 / 0.6)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-blue-300{--tw-border-opacity:1;border-color:rgb(147 197 253 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175 / var(--tw-border-opacity, 1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133 / var(--tw-border-opacity, 1))}.border-rose-600{--tw-border-opacity:1;border-color:rgb(225 29 72 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.bg-\[\#0A66C2\]{--tw-bg-opacity:1;background-color:rgb(10 102 194 / var(--tw-bg-opacity, 1))}.bg-\[\#F3F2EF\]{--tw-bg-opacity:1;background-color:rgb(243 242 239 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-50\/60{background-color:rgb(239 246 255 / 0.6)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950\/60{background-color:rgb(2 6 23 / 0.6)}.bg-slate-950\/65{background-color:rgb(2 6 23 / 0.65)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-slate-100\/90{background-color:rgb(241 245 249 / 0.9)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-orange-400{--tw-gradient-to:rgb(251 146 60 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fb923c var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:0.75rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#0A66C2\]{--tw-text-opacity:1;color:rgb(10 102 194 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.opacity-70{opacity:0.7}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-150{transition-duration:150ms}.ease-in-out{transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1)}.ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}.hover\:border-\[\#0A66C2\]:hover{--tw-border-opacity:1;border-color:rgb(10 102 194 / var(--tw-border-opacity, 1))}.hover\:bg-\[\#004182\]:hover{--tw-bg-opacity:1;background-color:rgb(0 65 130 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:opacity-100:hover{opacity:1}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-40:disabled{opacity:0.4}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.dark\:border-amber-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(146 64 14 / var(--tw-border-opacity, 1))}.dark\:border-amber-800\/50:is(.dark *){border-color:rgb(146 64 14 / 0.5)}.dark\:border-amber-800\/60:is(.dark *){border-color:rgb(146 64 14 / 0.6)}.dark\:border-emerald-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(6 95 70 / var(--tw-border-opacity, 1))}.dark\:border-indigo-500\/30:is(.dark *){border-color:rgb(99 102 241 / 0.3)}.dark\:border-indigo-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(55 48 163 / var(--tw-border-opacity, 1))}.dark\:border-indigo-800\/40:is(.dark *){border-color:rgb(55 48 163 / 0.4)}.dark\:border-rose-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(159 18 57 / var(--tw-border-opacity, 1))}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-700\/70:is(.dark *){border-color:rgb(51 65 85 / 0.7)}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:border-rose-500:is(.dark *){--tw-border-opacity:1;border-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.dark\:border-slate-600:is(.dark *){--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.dark\:border-slate-700\/80:is(.dark *){border-color:rgb(51 65 85 / 0.8)}.dark\:bg-amber-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(69 26 3 / var(--tw-bg-opacity, 1))}.dark\:bg-amber-950\/30:is(.dark *){background-color:rgb(69 26 3 / 0.3)}.dark\:bg-amber-950\/40:is(.dark *){background-color:rgb(69 26 3 / 0.4)}.dark\:bg-amber-950\/50:is(.dark *){background-color:rgb(69 26 3 / 0.5)}.dark\:bg-amber-950\/60:is(.dark *){background-color:rgb(69 26 3 / 0.6)}.dark\:bg-emerald-950\/50:is(.dark *){background-color:rgb(2 44 34 / 0.5)}.dark\:bg-emerald-950\/60:is(.dark *){background-color:rgb(2 44 34 / 0.6)}.dark\:bg-indigo-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 27 75 / var(--tw-bg-opacity, 1))}.dark\:bg-indigo-950\/30:is(.dark *){background-color:rgb(30 27 75 / 0.3)}.dark\:bg-indigo-950\/60:is(.dark *){background-color:rgb(30 27 75 / 0.6)}.dark\:bg-rose-950\/50:is(.dark *){background-color:rgb(76 5 25 / 0.5)}.dark\:bg-slate-100:is(.dark *){--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-700:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/60:is(.dark *){background-color:rgb(30 41 59 / 0.6)}.dark\:bg-slate-800\/70:is(.dark *){background-color:rgb(30 41 59 / 0.7)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900\/90:is(.dark *){background-color:rgb(15 23 42 / 0.9)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.dark\:bg-rose-950\/60:is(.dark *){background-color:rgb(76 5 25 / 0.6)}.dark\:bg-slate-600:is(.dark *){--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/90:is(.dark *){background-color:rgb(30 41 59 / 0.9)}.dark\:text-amber-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.dark\:text-emerald-300:is(.dark *){--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-indigo-300:is(.dark *){--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.dark\:text-indigo-400:is(.dark *){--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-slate-700:is(.dark *){--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.dark\:text-slate-900:is(.dark *){--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:text-emerald-200:is(.dark *){--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.dark\:text-indigo-200:is(.dark *){--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.dark\:text-rose-200:is(.dark *){--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.dark\:hover\:border-indigo-400:hover:is(.dark *){--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-white:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800\/70:hover:is(.dark *){background-color:rgb(30 41 59 / 0.7)}.dark\:hover\:text-white:hover:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:h-8{height:2rem}.sm\:w-8{width:2rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:gap-2{gap:0.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-8{padding:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
+:root{--bg:#14102a;--panel:#211a45;--panel2:#2a2160;--ink:#f4f1ff;--muted:#b9b2dd;--amber:#ffb454;--teal:#4fd8c4;--coral:#ff7a8a;--violet:#9a7bff;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#173f4a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #3a2f7d}
+.lang{display:flex;background:var(--panel);border:1px solid #3a2f7d;border-radius:999px;padding:3px}
+.lang button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.hero{text-align:center;margin:6px 0 16px}
+.hero .glyphs{font-size:34px;letter-spacing:8px}
+h1{font-size:clamp(34px,8vw,52px);font-weight:800;letter-spacing:.5px}
+h1 .sun{color:var(--amber)}h1 .moon{color:var(--teal)}
+.tag{color:var(--muted);margin-top:4px;font-size:15px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2f7d;border-radius:var(--r);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button,.btn{min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:700;padding:8px 10px}
+.tabs button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+label.diff{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:600}
+select{min-height:48px;border-radius:14px;background:#1a1440;border:1px solid #45379a;padding:8px 10px;flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:19px}
+.stat span{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.boardwrap{position:relative;width:min(100%,520px);margin:6px auto;aspect-ratio:1}
+.board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:6px;width:100%;height:100%}
+.cell{border:1px solid #45379a;background:#191238;border-radius:14px;font-size:clamp(24px,7.5vw,40px);line-height:1;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .08s,background .15s,border-color .15s;padding:0;min-width:0;min-height:0}
+.cell:active{transform:scale(.94)}
+.cell.given{background:#2e2470;border-color:#5a48c4;cursor:default}
+.cell.given::after{content:"";position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.7}
+.cell.conflict{background:#4a1f38;border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}
+.cell.hinted{border-color:var(--teal)}
+.clue{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:var(--ink);color:#241b52;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.45);border:2px solid var(--panel)}
+.clue.bad{background:var(--coral);color:#fff}
+.msg{min-height:26px;text-align:center;color:var(--muted);font-weight:600;margin:10px 2px 2px}
+.msg.good{color:var(--teal)}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#06302a}
+.btn:active{transform:scale(.97)}
+details{margin-top:14px;background:var(--panel);border:1px solid #3a2f7d;border-radius:var(--r);padding:6px 16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15px}
+.win{display:none;text-align:center;margin-top:14px;background:linear-gradient(180deg,#173f4a,#1c2a5e);border:1px solid var(--teal);border-radius:var(--r);padding:20px 16px}
+.win.show{display:block;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.win .big{font-size:44px}
+.win h2{font-size:26px;margin:6px 0}
+.win p{color:var(--muted);margin-bottom:14px}
+@media (max-width:420px){.board{gap:4px}.cell{border-radius:10px}.clue{width:20px;height:20px;font-size:13px}.card{padding:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<!-- wingora-theme-v2 --><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
-:root{--wg-accent:#ffd166;--wg-bg:#14102a;--wg-panel:#211a45;--wg-ink:#f4f1ff;--wg-muted:#b9b2dd}
-html{background:var(--wg-bg)}
-body{background:radial-gradient(820px 480px at 88% -10%,rgba(154,123,255,.30),transparent 60%),radial-gradient(700px 440px at -12% 20%,rgba(79,216,196,.16),transparent 60%),radial-gradient(640px 460px at 60% 115%,rgba(255,180,84,.13),transparent 60%),var(--wg-bg)!important;color:var(--wg-ink)!important;font-family:"Hind Siliguri",system-ui,sans-serif!important}
-h1,h2,h3{font-family:"Sora","Hind Siliguri",sans-serif!important;letter-spacing:-.01em}
-button{border-radius:14px!important;font-family:inherit!important;transition:transform .15s ease,filter .15s ease}
-button:hover{filter:brightness(1.08)} button:active{transform:scale(.97)}
-:focus-visible{outline:3px solid var(--wg-accent)!important;outline-offset:2px}
-[class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"]{color:#241d4d}
-[class*="rounded-2xl"],[class*="rounded-3xl"]{box-shadow:0 14px 34px rgba(5,2,24,.35)}
-.wingora-back{background:rgba(33,26,69,.92)!important;color:var(--wg-ink)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;padding:10px 18px!important;font-family:"Sora","Hind Siliguri",sans-serif!important;font-weight:700!important;box-shadow:0 8px 22px rgba(5,2,24,.45)!important;backdrop-filter:blur(8px)}
-::selection{background:var(--wg-accent);color:#1c1436}
-/*wg-v3*/
-header,.header-shell{background:rgba(20,16,42,.90)!important;color:var(--wg-ink)!important;border-color:rgba(255,255,255,.10)!important;backdrop-filter:blur(12px)}
-header h1,header h2,header p,.header-shell h1,.header-shell p{color:var(--wg-ink)!important}
-[class*="text-slate-900"],[class*="text-slate-800"],[class*="text-[#1C1917]"],[class*="text-[#292524]"]{color:inherit}
-button{min-height:40px}
-/*wg-muted-fix*/[class*="text-[#1C1917]/"],[class*="text-slate-500"],[class*="text-slate-400"]{color:var(--wg-muted)}[class*="bg-white"] [class*="text-slate-500"],[class*="bg-white"] [class*="text-slate-400"]{color:#5b5478}
-@media(max-width:480px){body{overflow-x:clip}} 
-</style></head>
-<body class="bg-[#F3F2EF] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
-
-  <!-- Confetti Overlay Canvas -->
-  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-3">
-    <div class="max-w-2xl mx-auto flex items-center justify-between">
-      <!-- Brand Logo -->
-      <button id="header-logo-btn" class="flex items-center gap-2.5 group focus:outline-none text-left">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-400 to-indigo-600 p-0.5 shadow-sm group-hover:scale-105 transition-transform">
-          <div class="w-full h-full bg-white dark:bg-slate-900 rounded-[10px] flex items-center justify-center relative overflow-hidden">
-            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
-              <circle cx="12" cy="12" r="5.5" fill="#F59E0B" />
-              <path d="M12 3.5V5.5M12 18.5V20.5M3.5 12H5.5M18.5 12H20.5M6 6L7.4 7.4M16.6 16.6L18 18M18 6L16.6 7.4M7.4 16.6L6 18" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
-              <path d="M23.5 15.5C21.2 15.5 19.5 17.3 19.5 19.6C19.5 22.2 21.6 24.3 24.2 24.3C25.8 24.3 27.2 23.5 28 22.2C27.4 22.4 26.8 22.5 26.1 22.5C23.5 22.5 21.4 20.4 21.4 17.8C21.4 16.9 21.7 16.1 22.1 15.4C22.6 15.5 23 15.5 23.5 15.5Z" fill="#4F46E5"/>
-            </svg>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Soluna</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 dark:bg-indigo-950 text-[#0A66C2] dark:text-indigo-300 border border-blue-200/60 dark:border-indigo-800">Logic</span>
-          </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Balance the Sun & Moon</p>
-        </div>
-      </button>
-
-      <!-- Header Utility Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Streak Badge -->
-        <div id="header-streak-pill" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Daily Streak">
-          <span>🔥</span>
-          <span id="header-streak-count">0</span>
-        </div>
-
-        <!-- How to Play -->
-        <button id="btn-help" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="How to Play" aria-label="How to Play">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-        </button>
-
-        <!-- Stats -->
-        <button id="btn-stats" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Statistics" aria-label="Statistics">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M18 20V10M12 20V4M6 20v-6"/>
-          </svg>
-        </button>
-
-        <!-- Sound Toggle -->
-        <button id="btn-sound" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Sound" aria-label="Toggle Sound">
-          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
-          </svg>
-          <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <line x1="23" y1="9" x2="17" y2="15"/>
-            <line x1="17" y1="9" x2="23" y2="15"/>
-          </svg>
-        </button>
-
-        <!-- Theme Toggle -->
-        <button id="btn-theme" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
-          <svg id="icon-theme-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg id="icon-theme-sun" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-          </svg>
-        </button>
-      </div>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../../">← Wingora</a>
+    <div class="lang" role="group" aria-label="Language / ভাষা">
+      <button id="langEn" aria-pressed="true">EN</button>
+      <button id="langBn" aria-pressed="false">বাংলা</button>
     </div>
+  </div>
+  <header class="hero">
+    <div class="glyphs" aria-hidden="true">☀️ 🌙</div>
+    <h1><span class="sun">So</span><span class="moon">luna</span></h1>
+    <p class="tag" data-i18n="tag">Balance the sun and the moon in every row and column.</p>
   </header>
-
-  <!-- Main Content Container -->
-  <main class="flex-1 flex flex-col items-center justify-center px-4 py-6 max-w-2xl mx-auto w-full">
-
-    <!-- ==================== VIEW 1: MAIN MENU ==================== -->
-    <section id="view-menu" class="w-full space-y-5 animate-fade-in">
-      <!-- Hero Banner Card -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-sm text-center relative overflow-hidden">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 mb-4">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="menu-date-label">Daily Puzzle Ready</span>
-        </div>
-
-        <div class="flex justify-center items-center gap-4 mb-4">
-          <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center shadow-sm">
-            <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-              <circle cx="18" cy="18" r="8" fill="#F59E0B"/>
-              <path d="M18 4V7.5M18 28.5V32M4 18H7.5M28.5 18H32M8.1 8.1L10.6 10.6M25.4 25.4L27.9 27.9M27.9 8.1L25.4 10.6M10.6 25.4L8.1 27.9" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="text-slate-300 dark:text-slate-700 font-extrabold text-xl">= / ×</div>
-          <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center shadow-sm">
-            <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-              <path d="M25.5 22.8C24.2 23.3 22.8 23.6 21.3 23.6C15.6 23.6 11 19 11 13.3C11 10.8 11.9 8.5 13.4 6.7C9.2 8.2 6.2 12.2 6.2 16.9C6.2 22.9 11.1 27.8 17.1 27.8C21.1 27.8 24.6 25.6 26.5 22.3C26.2 22.5 25.8 22.7 25.5 22.8Z" fill="#4F46E5"/>
-            </svg>
-          </div>
-        </div>
-
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
-          Soluna Logic Puzzle
-        </h1>
-        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-          Fill the 6×6 grid with Suns & Moons. Equal counts per row & column, no three in a row, and obey every <strong class="text-slate-800 dark:text-slate-200">=</strong> and <strong class="text-slate-800 dark:text-slate-200">×</strong> clue.
-        </p>
-      </div>
-
-      <!-- Mode Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- Daily Challenge Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border-2 border-[#0A66C2]/20 dark:border-indigo-500/30 shadow-sm flex flex-col justify-between hover:border-[#0A66C2] dark:hover:border-indigo-400 transition-all">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-indigo-950 text-[#0A66C2] dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">
-                Daily Challenge
-              </span>
-              <span id="daily-puzzle-num" class="text-xs font-bold text-slate-400">#1</span>
-            </div>
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1.5">Today's Board</h2>
-            <p id="daily-status-desc" class="text-sm text-slate-500 dark:text-slate-400 mb-5">
-              Same curated puzzle for every player today. Keep your daily streak alive!
-            </p>
-          </div>
-          <button id="btn-play-daily" class="w-full py-3 px-4 rounded-xl bg-[#0A66C2] hover:bg-[#004182] active:scale-[0.99] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-            <span id="btn-play-daily-text">Play Daily Puzzle</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Infinite Play Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
-                Infinite Mode
-              </span>
-              <span class="text-xs font-semibold text-slate-400">Unlimited</span>
-            </div>
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1.5">Endless Practice</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
-              Generate fresh, uniquely solvable 6×6 puzzles anytime at your chosen difficulty.
-            </p>
-
-            <!-- Difficulty Selector Pills -->
-            <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-4" id="difficulty-selector">
-              <button data-diff="easy" class="diff-btn py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
-                Easy
-              </button>
-              <button data-diff="medium" class="diff-btn py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-                Medium
-              </button>
-              <button data-diff="hard" class="diff-btn py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-                Hard
-              </button>
-            </div>
-          </div>
-
-          <button id="btn-play-infinite" class="w-full py-3 px-4 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.99] text-white dark:text-slate-900 font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-            <span>Start Infinite Game</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <polygon points="5 3 19 12 5 21 5 3"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Rules Strip -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-slate-900 dark:text-white">Quick Tip:</span>
-          <span>Tap once for <strong>Sun</strong>, twice for <strong>Moon</strong>, three times to clear.</span>
-        </div>
-        <button id="btn-menu-rules" class="font-bold text-[#0A66C2] dark:text-indigo-400 hover:underline">
-          View Visual Guide →
-        </button>
-      </div>
+  <main class="card">
+    <div class="tabs" role="group" aria-label="Mode">
+      <button id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily</button>
+      <button id="modePractice" aria-pressed="false" data-i18n="practice">🎲 Practice</button>
+    </div>
+    <div class="row" id="diffRow" hidden>
+      <label class="diff"><span data-i18n="difficulty">Difficulty</span>
+        <select id="difficulty">
+          <option value="easy" data-i18n="easy">Easy</option>
+          <option value="medium" selected data-i18n="medium">Medium</option>
+          <option value="hard" data-i18n="hard">Hard</option>
+        </select>
+      </label>
+      <button class="btn" id="newPuzzle" data-i18n="newPuzzle">New puzzle</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statTime">0:00</b><span data-i18n="time">Time</span></div>
+      <div class="stat"><b id="statFilled">0/36</b><span data-i18n="filled">Filled</span></div>
+      <div class="stat"><b id="statBest">—</b><span data-i18n="best">Best</span></div>
+    </div>
+    <div class="boardwrap">
+      <div class="board" id="board" role="grid" aria-label="Soluna board"></div>
+      <div id="clues" aria-hidden="true"></div>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="controls">
+      <button class="btn" id="undoBtn" data-i18n="undo">↩ Undo</button>
+      <button class="btn" id="hintBtn" data-i18n="hint">💡 Hint</button>
+      <button class="btn" id="clearBtn" data-i18n="clear">🧹 Clear</button>
+    </div>
+    <div class="controls" style="grid-template-columns:1fr">
+      <button class="btn primary" id="restartBtn" data-i18n="restart">↻ Restart puzzle</button>
+    </div>
+    <section class="win" id="winBox" aria-live="polite">
+      <div class="big" aria-hidden="true">🌅</div>
+      <h2 data-i18n="winTitle">Perfect balance!</h2>
+      <p id="winText"></p>
+      <button class="btn primary" id="winNext" data-i18n="playPractice">Play a practice puzzle</button>
     </section>
-
-    <!-- ==================== VIEW 2: ACTIVE GAME BOARD ==================== -->
-    <section id="view-game" class="w-full hidden flex-col items-center space-y-4">
-      <!-- Top Game Sub-bar -->
-      <div class="w-full bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between">
-        <button id="btn-exit-game" class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
-          <span>Menu</span>
-        </button>
-
-        <div class="flex flex-col items-center">
-          <span id="game-mode-badge" class="text-xs font-extrabold uppercase tracking-wider text-[#0A66C2] dark:text-indigo-400">
-            Daily #1
-          </span>
-          <span id="game-progress-text" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            0 / 36 filled
-          </span>
-        </div>
-
-        <!-- Timer Pill -->
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-sm font-bold text-slate-800 dark:text-slate-200">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-          <span id="game-timer">00:00</span>
-        </div>
-      </div>
-
-      <!-- Smart Feedback / Error / Hint Banner -->
-      <div id="status-banner" class="w-full min-h-[44px] rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-all bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300">
-        <div class="flex items-center gap-2.5">
-          <span id="status-icon" class="text-base">💡</span>
-          <span id="status-message">Each row & column needs <strong>3 Suns</strong> and <strong>3 Moons</strong>.</span>
-        </div>
-        <button id="btn-dismiss-banner" class="hidden text-xs font-bold opacity-70 hover:opacity-100 px-1.5 py-0.5">✕</button>
-      </div>
-
-      <!-- Board Card Wrapper -->
-      <div class="w-full bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col items-center">
-        <!-- 6x6 Interactive Grid Container -->
-        <div class="relative w-full max-w-[390px] aspect-square select-none" id="board-wrapper">
-          <div id="puzzle-grid" class="grid grid-cols-6 grid-rows-6 gap-1.5 sm:gap-2 w-full h-full">
-            <!-- 36 cells rendered dynamically via JS -->
-          </div>
-          <!-- Constraints Overlay Layer -->
-          <div id="constraints-layer" class="absolute inset-0 pointer-events-none">
-            <!-- '=' and '×' badges rendered dynamically -->
-          </div>
-        </div>
-
-        <!-- Symbol Legend / Quick Tap Helper -->
-        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 w-full max-w-[390px] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <div class="flex items-center gap-3">
-            <span class="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 1× Tap = Sun
-            </span>
-            <span class="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
-              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span> 2× Tap = Moon
-            </span>
-          </div>
-          <span class="hidden sm:inline text-[11px]">Right-click for Moon</span>
-        </div>
-      </div>
-
-      <!-- Game Action Controls -->
-      <div class="w-full grid grid-cols-3 gap-2.5">
-        <button id="btn-undo" class="py-3 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 transition-all active:scale-[0.98]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path d="M3 7v6h6"/>
-            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
-          </svg>
-          <span>Undo</span>
-        </button>
-
-        <button id="btn-hint" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white transition-all active:scale-[0.98]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
-          </svg>
-          <span>Hint</span>
-        </button>
-
-        <button id="btn-reset" class="py-3 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 transition-all active:scale-[0.98]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-          </svg>
-          <span>Reset</span>
-        </button>
-      </div>
-
-      <!-- Infinite Mode Quick New Puzzle Bar -->
-      <div id="infinite-footer-bar" class="hidden w-full flex items-center justify-between bg-white dark:bg-slate-900 rounded-xl px-4 py-2.5 border border-slate-200/80 dark:border-slate-800 text-xs">
-        <span class="text-slate-500 dark:text-slate-400">Want another board?</span>
-        <button id="btn-next-infinite-inline" class="font-bold text-[#0A66C2] dark:text-indigo-400 hover:underline flex items-center gap-1">
-          <span>Generate New Puzzle</span>
-          <span>↻</span>
-        </button>
-      </div>
-    </section>
-
   </main>
-
-  <!-- ==================== MODAL: HOW TO PLAY ==================== -->
-  <div id="modal-help" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 border border-slate-200 dark:border-slate-800 shadow-xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">How to Play Soluna</h2>
-        <button class="close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
-      </div>
-
-      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-        Fill every square on the 6×6 grid with a <strong>Sun</strong> or a <strong>Moon</strong> using pure logic—no guessing required!
-      </p>
-
-      <!-- Rule 1 -->
-      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A66C2] dark:text-indigo-400">Rule 1 • Equal Balance</div>
-        <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-          Every row and every column must contain exactly <strong>3 Suns</strong> and <strong>3 Moons</strong>.
-        </p>
-        <div class="flex items-center justify-center gap-1.5 pt-1">
-          <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 flex items-center justify-center text-sm">☀️</span>
-          <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-sm">🌙</span>
-          <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 flex items-center justify-center text-sm">☀️</span>
-          <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-sm">🌙</span>
-          <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-sm">🌙</span>
-          <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 flex items-center justify-center text-sm">☀️</span>
-          <span class="ml-2 text-emerald-600 font-bold text-xs">✓ 3 & 3</span>
-        </div>
-      </div>
-
-      <!-- Rule 2 -->
-      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A66C2] dark:text-indigo-400">Rule 2 • No Three in a Row</div>
-        <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-          Never place more than <strong>2 identical symbols</strong> next to each other horizontally or vertically.
-        </p>
-        <div class="flex items-center justify-center gap-3 pt-1 text-xs font-bold">
-          <div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 border border-rose-200 dark:border-rose-800">
-            <span>☀️ ☀️ ☀️</span> <span>✕</span>
-          </div>
-          <div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 border border-emerald-200 dark:border-emerald-800">
-            <span>☀️ ☀️ 🌙</span> <span>✓</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Rule 3 & 4 -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A66C2] dark:text-indigo-400">Rule 3 • Same (=)</div>
-          <p class="text-xs text-slate-600 dark:text-slate-300">
-            Cells joined by <strong>=</strong> must hold the <strong>same</strong> symbol.
-          </p>
-          <div class="text-center font-bold text-sm pt-1">☀️ = ☀️</div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A66C2] dark:text-indigo-400">Rule 4 • Opposite (×)</div>
-          <p class="text-xs text-slate-600 dark:text-slate-300">
-            Cells joined by <strong>×</strong> must hold <strong>opposite</strong> symbols.
-          </p>
-          <div class="text-center font-bold text-sm pt-1">☀️ × 🌙</div>
-        </div>
-      </div>
-
-      <button class="close-modal w-full py-3 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white font-bold text-sm transition-colors">
-        Got It, Let's Play!
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: STATISTICS ==================== -->
-  <div id="modal-stats" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Your Statistics</h2>
-        <button class="close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-center">
-          <div id="stat-played" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</div>
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Puzzles Solved</div>
-        </div>
-        <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-center">
-          <div id="stat-streak" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0 🔥</div>
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Daily Streak</div>
-        </div>
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-center">
-          <div id="stat-best" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">--:--</div>
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Best Time</div>
-        </div>
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-center">
-          <div id="stat-avg" class="text-2xl font-extrabold font-mono text-[#0A66C2] dark:text-indigo-400">--:--</div>
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Average Time</div>
-        </div>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-blue-50/60 dark:bg-indigo-950/30 border border-blue-200/60 dark:border-indigo-800/40 flex items-center justify-between text-xs">
-        <span class="font-semibold text-slate-700 dark:text-slate-300">Max Daily Streak</span>
-        <span id="stat-max-streak" class="font-extrabold text-[#0A66C2] dark:text-indigo-300">0 Days</span>
-      </div>
-
-      <button class="close-modal w-full py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm">
-        Close
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: CONFIRMATION DIALOG ==================== -->
-  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 text-center">
-      <div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center mx-auto text-xl font-bold">
-        !
-      </div>
-      <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Leave Current Puzzle?</h3>
-      <p id="confirm-desc" class="text-sm text-slate-600 dark:text-slate-400">
-        Your progress is automatically saved, so you can resume anytime.
-      </p>
-      <div class="grid grid-cols-2 gap-2.5 pt-2">
-        <button id="btn-confirm-cancel" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm text-slate-700 dark:text-slate-200">
-          Stay
-        </button>
-        <button id="btn-confirm-ok" class="py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#004182] font-bold text-sm text-white">
-          Confirm
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: VICTORY CELEBRATION ==================== -->
-  <div id="modal-victory" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 text-center relative overflow-hidden">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold uppercase tracking-wider border border-emerald-200 dark:border-emerald-800">
-        <span>✨ Puzzle Solved!</span>
-      </div>
-
-      <div>
-        <h2 id="victory-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">Brilliant Logic!</h2>
-        <p id="victory-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Soluna Daily #1 completed
-        </p>
-      </div>
-
-      <!-- Summary Metrics -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-          <div id="victory-time" class="text-lg font-extrabold font-mono text-slate-900 dark:text-white">00:42</div>
-          <div class="text-[11px] font-semibold text-slate-500">Time</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-          <div id="victory-hints" class="text-lg font-extrabold text-slate-900 dark:text-white">0</div>
-          <div class="text-[11px] font-semibold text-slate-500">Hints Used</div>
-        </div>
-        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50">
-          <div id="victory-streak" class="text-lg font-extrabold text-amber-600 dark:text-amber-400">1 🔥</div>
-          <div class="text-[11px] font-semibold text-slate-500">Streak</div>
-        </div>
-      </div>
-
-      <!-- Mini Emoji Grid Preview (Share Card) -->
-      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex flex-col items-center">
-        <div id="victory-emoji-grid" class="font-mono text-sm sm:text-base leading-snug tracking-widest select-all">
-          <!-- 6x6 emojis injected here -->
-        </div>
-      </div>
-
-      <!-- Share & Next Actions -->
-      <div class="space-y-2.5">
-        <button id="btn-share-result" class="w-full py-3 px-4 rounded-xl bg-[#0A66C2] hover:bg-[#004182] active:scale-[0.99] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          <span id="btn-share-text">Copy Result to Share</span>
-        </button>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-victory-menu" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm transition-colors">
-            Main Menu
-          </button>
-          <button id="btn-victory-next" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 font-bold text-xs sm:text-sm transition-colors">
-            Play Infinite ↻
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /**
-     * =========================================================================
-     * SOLUNA — SUN & MOON LOGIC PUZZLE ENGINE
-     * Architecture:
-     * 1. SoundFX Engine (Web Audio API procedural synthesizer, zero external files)
-     * 2. Seeded PRNG (Mulberry32) for deterministic Daily Puzzles
-     * 3. 6x6 Takuzu/Tango Board Generator + Backtracking Unique-Solution Solver
-     * 4. Rule Validator & Logical Hint Reasoner
-     * 5. Canvas Confetti Particle Celebration System
-     * 6. Full UI & LocalStorage Persistence Controller
-     * =========================================================================
-     */
-
-    const GRID_SIZE = 6;
-    const HALF_SIZE = 3; // 3 Suns (1) and 3 Moons (2) per row/col
-    const EMPTY = 0;
-    const SUN = 1;
-    const MOON = 2;
-
-    // SVG Templates for crisp vector rendering
-    const SUN_SVG = `
-      <svg class="w-7 h-7 sm:w-8 sm:h-8 pointer-events-none drop-shadow-xs" viewBox="0 0 36 36" fill="none">
-        <circle cx="18" cy="18" r="8" fill="#F59E0B"/>
-        <path d="M18 4V7.5M18 28.5V32M4 18H7.5M28.5 18H32M8.1 8.1L10.6 10.6M25.4 25.4L27.9 27.9M27.9 8.1L25.4 10.6M10.6 25.4L8.1 27.9" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-    `;
-
-    const MOON_SVG = `
-      <svg class="w-7 h-7 sm:w-8 sm:h-8 pointer-events-none drop-shadow-xs" viewBox="0 0 36 36" fill="none">
-        <path d="M25.5 22.8C24.2 23.3 22.8 23.6 21.3 23.6C15.6 23.6 11 19 11 13.3C11 10.8 11.9 8.5 13.4 6.7C9.2 8.2 6.2 12.2 6.2 16.9C6.2 22.9 11.1 27.8 17.1 27.8C21.1 27.8 24.6 25.6 26.5 22.3C26.2 22.5 25.8 22.7 25.5 22.8Z" fill="#4F46E5"/>
-      </svg>
-    `;
-
-    /* -------------------------------------------------------------------------
-       1. PROCEDURAL WEB AUDIO SOUND ENGINE
-       ------------------------------------------------------------------------- */
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.muted = localStorage.getItem('soluna_muted') === 'true';
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-
-      playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, delay = 0) {
-        if (this.muted) return;
-        try {
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        } catch (e) {
-          // Ignore audio context restrictions if blocked
-        }
-      }
-
-      playSun() {
-        this.playTone(587.33, 'sine', 0.13, 0.11); // D5 warm chime
-      }
-
-      playMoon() {
-        this.playTone(440.00, 'triangle', 0.14, 0.12); // A4 mellow tone
-      }
-
-      playClear() {
-        this.playTone(310, 'sine', 0.08, 0.07);
-      }
-
-      playUndo() {
-        this.playTone(392, 'sine', 0.09, 0.08);
-      }
-
-      playError() {
-        this.playTone(190, 'sawtooth', 0.18, 0.07);
-        this.playTone(165, 'sawtooth', 0.22, 0.07, 0.08);
-      }
-
-      playHint() {
-        this.playTone(523.25, 'sine', 0.14, 0.10, 0);
-        this.playTone(783.99, 'sine', 0.22, 0.11, 0.09);
-      }
-
-      playVictory() {
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
-        notes.forEach((n, idx) => {
-          this.playTone(n, 'triangle', 0.35, 0.13, idx * 0.09);
-        });
-      }
-    }
-
-    const sfx = new SoundEngine();
-
-    /* -------------------------------------------------------------------------
-       2. SEEDED RANDOM & DATE UTILITIES
-       ------------------------------------------------------------------------- */
-    function mulberry32(seed) {
-      return function () {
-        let t = (seed += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function getTodayInfo() {
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
-      const dateKey = `${year}-${month}-${day}`;
-
-      // Epoch start: Dec 1, 2024 for Puzzle # numbering
-      const epoch = new Date(2024, 11, 1);
-      const currentMidnight = new Date(year, now.getMonth(), now.getDate());
-      const diffDays = Math.max(1, Math.floor((currentMidnight - epoch) / (1000 * 60 * 60 * 24)) + 1);
-
-      // Numeric hash from dateKey
-      let seed = 0;
-      for (let i = 0; i < dateKey.length; i++) {
-        seed = (seed * 31 + dateKey.charCodeAt(i)) >>> 0;
-      }
-
-      const displayDate = now.toLocaleDateString(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric'
-      });
-
-      return { dateKey, puzzleNumber: diffDays, seed, displayDate };
-    }
-
-    /* -------------------------------------------------------------------------
-       3. PUZZLE GENERATOR & UNIQUE-SOLUTION SOLVER
-       ------------------------------------------------------------------------- */
-    class SolunaEngine {
-      // Valid 6-cell rows with 3 Suns (1) and 3 Moons (2) and no 3 adjacent
-      static getValidRows() {
-        if (this._validRows) return this._validRows;
-        const rows = [];
-        const backtrack = (arr) => {
-          if (arr.length === GRID_SIZE) {
-            const suns = arr.filter((v) => v === SUN).length;
-            if (suns === HALF_SIZE) rows.push([...arr]);
-            return;
-          }
-          for (const sym of [SUN, MOON]) {
-            const n = arr.length;
-            if (n >= 2 && arr[n - 1] === sym && arr[n - 2] === sym) continue;
-            arr.push(sym);
-            backtrack(arr);
-            arr.pop();
-          }
-        };
-        backtrack([]);
-        this._validRows = rows;
-        return rows;
-      }
-
-      // Generate a complete valid 6x6 solution grid using seeded RNG
-      static generateSolvedGrid(rng) {
-        const validRows = this.getValidRows();
-        const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(EMPTY));
-
-        const isColPartialValid = (rowIdx) => {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            let suns = 0;
-            let moons = 0;
-            for (let r = 0; r <= rowIdx; r++) {
-              if (grid[r][c] === SUN) suns++;
-              else if (grid[r][c] === MOON) moons++;
-              if (r >= 2 && grid[r][c] === grid[r - 1][c] && grid[r][c] === grid[r - 2][c]) {
-                return false;
-              }
-            }
-            if (suns > HALF_SIZE || moons > HALF_SIZE) return false;
-          }
-          return true;
-        };
-
-        const fillRow = (r) => {
-          if (r === GRID_SIZE) return true;
-          // Shuffle candidate rows
-          const candidates = [...validRows];
-          for (let i = candidates.length - 1; i > 0; i--) {
-            const j = Math.floor(rng() * (i + 1));
-            [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-          }
-
-          for (const row of candidates) {
-            grid[r] = [...row];
-            if (isColPartialValid(r) && fillRow(r + 1)) {
-              return true;
-            }
-          }
-          grid[r].fill(EMPTY);
-          return false;
-        };
-
-        fillRow(0);
-        return grid;
-      }
-
-      // Count solutions up to limit (used to guarantee uniqueness)
-      static countSolutions(givens, hConstraints, vConstraints, limit = 2) {
-        const board = givens.map((row) => [...row]);
-        let count = 0;
-
-        const isConsistent = (r, c, val) => {
-          // Horizontal triple check
-          if (c >= 2 && board[r][c - 1] === val && board[r][c - 2] === val) return false;
-          if (c >= 1 && c + 1 < GRID_SIZE && board[r][c - 1] === val && board[r][c + 1] === val) return false;
-          if (c + 2 < GRID_SIZE && board[r][c + 1] === val && board[r][c + 2] === val) return false;
-
-          // Vertical triple check
-          if (r >= 2 && board[r - 1][c] === val && board[r - 2][c] === val) return false;
-          if (r >= 1 && r + 1 < GRID_SIZE && board[r - 1][c] === val && board[r + 1][c] === val) return false;
-          if (r + 2 < GRID_SIZE && board[r + 1][c] === val && board[r + 2][c] === val) return false;
-
-          // Row count check
-          let rCount = 1;
-          for (let j = 0; j < GRID_SIZE; j++) {
-            if (j !== c && board[r][j] === val) rCount++;
-          }
-          if (rCount > HALF_SIZE) return false;
-
-          // Col count check
-          let cCount = 1;
-          for (let i = 0; i < GRID_SIZE; i++) {
-            if (i !== r && board[i][c] === val) cCount++;
-          }
-          if (cCount > HALF_SIZE) return false;
-
-          // Horizontal constraint left & right
-          if (c > 0 && hConstraints[r][c - 1] && board[r][c - 1] !== EMPTY) {
-            const rel = hConstraints[r][c - 1];
-            if (rel === '=' && board[r][c - 1] !== val) return false;
-            if (rel === '×' && board[r][c - 1] === val) return false;
-          }
-          if (c < GRID_SIZE - 1 && hConstraints[r][c] && board[r][c + 1] !== EMPTY) {
-            const rel = hConstraints[r][c];
-            if (rel === '=' && board[r][c + 1] !== val) return false;
-            if (rel === '×' && board[r][c + 1] === val) return false;
-          }
-
-          // Vertical constraint top & bottom
-          if (r > 0 && vConstraints[r - 1][c] && board[r - 1][c] !== EMPTY) {
-            const rel = vConstraints[r - 1][c];
-            if (rel === '=' && board[r - 1][c] !== val) return false;
-            if (rel === '×' && board[r - 1][c] === val) return false;
-          }
-          if (r < GRID_SIZE - 1 && vConstraints[r][c] && board[r + 1][c] !== EMPTY) {
-            const rel = vConstraints[r][c];
-            if (rel === '=' && board[r + 1][c] !== val) return false;
-            if (rel === '×' && board[r + 1][c] === val) return false;
-          }
-
-          return true;
-        };
-
-        const solve = (idx) => {
-          if (count >= limit) return;
-          if (idx === GRID_SIZE * GRID_SIZE) {
-            count++;
-            return;
-          }
-          const r = Math.floor(idx / GRID_SIZE);
-          const c = idx % GRID_SIZE;
-
-          if (board[r][c] !== EMPTY) {
-            solve(idx + 1);
-            return;
-          }
-
-          for (const sym of [SUN, MOON]) {
-            if (isConsistent(r, c, sym)) {
-              board[r][c] = sym;
-              solve(idx + 1);
-              board[r][c] = EMPTY;
-              if (count >= limit) return;
-            }
-          }
-        };
-
-        solve(0);
-        return count;
-      }
-
-      // Generate a complete playable puzzle with unique solution
-      static generatePuzzle(difficulty = 'medium', seed = null) {
-        const rng = seed !== null ? mulberry32(seed) : Math.random;
-        const solution = this.generateSolvedGrid(rng);
-
-        // Configure clue density based on difficulty
-        const config = {
-          easy: { targetGivens: 12, targetConstraints: 11 },
-          medium: { targetGivens: 8, targetConstraints: 11 },
-          hard: { targetGivens: 5, targetConstraints: 10 },
-        }[difficulty] || { targetGivens: 8, targetConstraints: 11 };
-
-        // Start with all cells revealed and strip down while preserving uniqueness
-        const givens = solution.map((row) => [...row]);
-        const hConstraints = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE - 1).fill(null));
-        const vConstraints = Array.from({ length: GRID_SIZE - 1 }, () => Array(GRID_SIZE).fill(null));
-
-        // Build candidate edge constraints from solution
-        const allEdges = [];
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE - 1; c++) {
-            allEdges.push({
-              type: 'h',
-              r,
-              c,
-              rel: solution[r][c] === solution[r][c + 1] ? '=' : '×'
-            });
-          }
-        }
-        for (let r = 0; r < GRID_SIZE - 1; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            allEdges.push({
-              type: 'v',
-              r,
-              c,
-              rel: solution[r][c] === solution[r + 1][c] ? '=' : '×'
-            });
-          }
-        }
-
-        // Shuffle edges and place initial constraints
-        for (let i = allEdges.length - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          [allEdges[i], allEdges[j]] = [allEdges[j], allEdges[i]];
-        }
-
-        let placedConstraints = 0;
-        for (const edge of allEdges) {
-          if (placedConstraints >= config.targetConstraints) break;
-          if (edge.type === 'h') hConstraints[edge.r][edge.c] = edge.rel;
-          else vConstraints[edge.r][edge.c] = edge.rel;
-          placedConstraints++;
-        }
-
-        // Shuffle all 36 cell coordinates to remove givens while keeping 1 unique solution
-        const coords = [];
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            coords.push([r, c]);
-          }
-        }
-        for (let i = coords.length - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          [coords[i], coords[j]] = [coords[j], coords[i]];
-        }
-
-        let currentGivens = GRID_SIZE * GRID_SIZE;
-        for (const [r, c] of coords) {
-          if (currentGivens <= config.targetGivens) break;
-          const backup = givens[r][c];
-          givens[r][c] = EMPTY;
-
-          if (this.countSolutions(givens, hConstraints, vConstraints, 2) === 1) {
-            currentGivens--;
-          } else {
-            // Try adding an adjacent edge constraint to unlock removing this given
-            let rescued = false;
-            const neighborEdges = allEdges.filter((e) =>
-              (e.type === 'h' && e.r === r && (e.c === c || e.c === c - 1) && !hConstraints[e.r][e.c]) ||
-              (e.type === 'v' && e.c === c && (e.r === r || e.r === r - 1) && !vConstraints[e.r][e.c])
-            );
-            if (neighborEdges.length > 0 && placedConstraints < config.targetConstraints + 3) {
-              const pick = neighborEdges[0];
-              if (pick.type === 'h') hConstraints[pick.r][pick.c] = pick.rel;
-              else vConstraints[pick.r][pick.c] = pick.rel;
-
-              if (this.countSolutions(givens, hConstraints, vConstraints, 2) === 1) {
-                currentGivens--;
-                placedConstraints++;
-                rescued = true;
-              } else {
-                if (pick.type === 'h') hConstraints[pick.r][pick.c] = null;
-                else vConstraints[pick.r][pick.c] = null;
-              }
-            }
-            if (!rescued) {
-              givens[r][c] = backup;
-            }
-          }
-        }
-
-        return {
-          difficulty,
-          solution,
-          givens,
-          hConstraints,
-          vConstraints
-        };
-      }
-
-      // Validate current user board and return detailed errors
-      static validateBoard(board, hConstraints, vConstraints) {
-        const errorCells = new Set();
-        const errorHConstraints = new Set();
-        const errorVConstraints = new Set();
-        let message = null;
-
-        const addCell = (r, c) => errorCells.add(`${r},${c}`);
-
-        // 1. Check horizontal & vertical 3-in-a-row
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE - 2; c++) {
-            const v = board[r][c];
-            if (v !== EMPTY && v === board[r][c + 1] && v === board[r][c + 2]) {
-              addCell(r, c);
-              addCell(r, c + 1);
-              addCell(r, c + 2);
-              if (!message) {
-                const name = v === SUN ? 'Suns' : 'Moons';
-                message = `Row ${r + 1} has 3 ${name} in a row — max 2 allowed side-by-side.`;
-              }
-            }
-          }
-        }
-
-        for (let c = 0; c < GRID_SIZE; c++) {
-          for (let r = 0; r < GRID_SIZE - 2; r++) {
-            const v = board[r][c];
-            if (v !== EMPTY && v === board[r + 1][c] && v === board[r + 2][c]) {
-              addCell(r, c);
-              addCell(r + 1, c);
-              addCell(r + 2, c);
-              if (!message) {
-                const name = v === SUN ? 'Suns' : 'Moons';
-                message = `Column ${c + 1} has 3 ${name} stacked — max 2 allowed vertically.`;
-              }
-            }
-          }
-        }
-
-        // 2. Check row & column symbol counts (> 3)
-        for (let r = 0; r < GRID_SIZE; r++) {
-          let suns = 0, moons = 0;
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (board[r][c] === SUN) suns++;
-            else if (board[r][c] === MOON) moons++;
-          }
-          if (suns > HALF_SIZE || moons > HALF_SIZE) {
-            for (let c = 0; c < GRID_SIZE; c++) {
-              if ((suns > HALF_SIZE && board[r][c] === SUN) || (moons > HALF_SIZE && board[r][c] === MOON)) {
-                addCell(r, c);
-              }
-            }
-            if (!message) {
-              const name = suns > HALF_SIZE ? 'Suns' : 'Moons';
-              message = `Row ${r + 1} has too many ${name} (must be 3 Suns and 3 Moons).`;
-            }
-          }
-        }
-
-        for (let c = 0; c < GRID_SIZE; c++) {
-          let suns = 0, moons = 0;
-          for (let r = 0; r < GRID_SIZE; r++) {
-            if (board[r][c] === SUN) suns++;
-            else if (board[r][c] === MOON) moons++;
-          }
-          if (suns > HALF_SIZE || moons > HALF_SIZE) {
-            for (let r = 0; r < GRID_SIZE; r++) {
-              if ((suns > HALF_SIZE && board[r][c] === SUN) || (moons > HALF_SIZE && board[r][c] === MOON)) {
-                addCell(r, c);
-              }
-            }
-            if (!message) {
-              const name = suns > HALF_SIZE ? 'Suns' : 'Moons';
-              message = `Column ${c + 1} has too many ${name} (must be 3 Suns and 3 Moons).`;
-            }
-          }
-        }
-
-        // 3. Check '=' and '×' constraints
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE - 1; c++) {
-            const rel = hConstraints[r][c];
-            const a = board[r][c];
-            const b = board[r][c + 1];
-            if (rel && a !== EMPTY && b !== EMPTY) {
-              if ((rel === '=' && a !== b) || (rel === '×' && a === b)) {
-                addCell(r, c);
-                addCell(r, c + 1);
-                errorHConstraints.add(`${r},${c}`);
-                if (!message) {
-                  message = rel === '='
-                    ? `Cells separated by "=" in Row ${r + 1} must be identical.`
-                    : `Cells separated by "×" in Row ${r + 1} must be opposite.`;
-                }
-              }
-            }
-          }
-        }
-
-        for (let r = 0; r < GRID_SIZE - 1; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            const rel = vConstraints[r][c];
-            const a = board[r][c];
-            const b = board[r + 1][c];
-            if (rel && a !== EMPTY && b !== EMPTY) {
-              if ((rel === '=' && a !== b) || (rel === '×' && a === b)) {
-                addCell(r, c);
-                addCell(r + 1, c);
-                errorVConstraints.add(`${r},${c}`);
-                if (!message) {
-                  message = rel === '='
-                    ? `Cells separated by "=" in Column ${c + 1} must be identical.`
-                    : `Cells separated by "×" in Column ${c + 1} must be opposite.`;
-                }
-              }
-            }
-          }
-        }
-
-        // Check if completely solved
-        let filled = 0;
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (board[r][c] !== EMPTY) filled++;
-          }
-        }
-
-        const isSolved = filled === GRID_SIZE * GRID_SIZE && errorCells.size === 0;
-        return {
-          isSolved,
-          filled,
-          errorCells,
-          errorHConstraints,
-          errorVConstraints,
-          message
-        };
-      }
-
-      // Smart Logical Hint Finder with human-readable explanation
-      static findSmartHint(board, solution, hConstraints, vConstraints) {
-        // First: check if user placed any wrong cell compared to solution
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (board[r][c] !== EMPTY && board[r][c] !== solution[r][c]) {
-              const correctName = solution[r][c] === SUN ? 'Sun' : 'Moon';
-              return {
-                r,
-                c,
-                val: solution[r][c],
-                reason: `Row ${r + 1}, Col ${c + 1} had an incorrect symbol — fixed to ${correctName} to keep the board solvable.`
-              };
-            }
-          }
-        }
-
-        // Second: Look for direct '=' or '×' deductions
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE - 1; c++) {
-            const rel = hConstraints[r][c];
-            if (!rel) continue;
-            if (board[r][c] !== EMPTY && board[r][c + 1] === EMPTY) {
-              const target = solution[r][c + 1];
-              return {
-                r,
-                c: c + 1,
-                val: target,
-                reason: rel === '='
-                  ? `The "=" sign means Row ${r + 1}, Col ${c + 2} must match its left neighbor (${target === SUN ? 'Sun' : 'Moon'}).`
-                  : `The "×" sign means Row ${r + 1}, Col ${c + 2} must be opposite to its left neighbor (${target === SUN ? 'Sun' : 'Moon'}).`
-              };
-            }
-            if (board[r][c + 1] !== EMPTY && board[r][c] === EMPTY) {
-              const target = solution[r][c];
-              return {
-                r,
-                c,
-                val: target,
-                reason: rel === '='
-                  ? `The "=" sign means Row ${r + 1}, Col ${c + 1} must match its right neighbor (${target === SUN ? 'Sun' : 'Moon'}).`
-                  : `The "×" sign means Row ${r + 1}, Col ${c + 1} must be opposite to its right neighbor (${target === SUN ? 'Sun' : 'Moon'}).`
-              };
-            }
-          }
-        }
-
-        for (let r = 0; r < GRID_SIZE - 1; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            const rel = vConstraints[r][c];
-            if (!rel) continue;
-            if (board[r][c] !== EMPTY && board[r + 1][c] === EMPTY) {
-              const target = solution[r + 1][c];
-              return {
-                r: r + 1,
-                c,
-                val: target,
-                reason: rel === '='
-                  ? `The "=" sign means Row ${r + 2}, Col ${c + 1} must match the cell above it.`
-                  : `The "×" sign means Row ${r + 2}, Col ${c + 1} must be opposite to the cell above it.`
-              };
-            }
-            if (board[r + 1][c] !== EMPTY && board[r][c] === EMPTY) {
-              const target = solution[r][c];
-              return {
-                r,
-                c,
-                val: target,
-                reason: rel === '='
-                  ? `The "=" sign means Row ${r + 1}, Col ${c + 1} must match the cell below it.`
-                  : `The "×" sign means Row ${r + 1}, Col ${c + 1} must be opposite to the cell below it.`
-              };
-            }
-          }
-        }
-
-        // Third: Look for 2-adjacent prevention (e.g. Sun Sun _ -> Moon)
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (board[r][c] !== EMPTY) continue;
-            const target = solution[r][c];
-            const oppName = target === SUN ? 'Moons' : 'Suns';
-            const targetName = target === SUN ? 'Sun' : 'Moon';
-
-            if ((c >= 2 && board[r][c - 1] !== EMPTY && board[r][c - 1] === board[r][c - 2]) ||
-                (c <= 3 && board[r][c + 1] !== EMPTY && board[r][c + 1] === board[r][c + 2]) ||
-                (c >= 1 && c <= 4 && board[r][c - 1] !== EMPTY && board[r][c - 1] === board[r][c + 1])) {
-              return {
-                r,
-                c,
-                val: target,
-                reason: `Avoiding 3 ${oppName} in a row forces Row ${r + 1}, Col ${c + 1} to be a ${targetName}.`
-              };
-            }
-
-            if ((r >= 2 && board[r - 1][c] !== EMPTY && board[r - 1][c] === board[r - 2][c]) ||
-                (r <= 3 && board[r + 1][c] !== EMPTY && board[r + 1][c] === board[r + 2][c]) ||
-                (r >= 1 && r <= 4 && board[r - 1][c] !== EMPTY && board[r - 1][c] === board[r + 1][c])) {
-              return {
-                r,
-                c,
-                val: target,
-                reason: `Avoiding 3 stacked ${oppName} forces Row ${r + 1}, Col ${c + 1} to be a ${targetName}.`
-              };
-            }
-          }
-        }
-
-        // Fourth: Look for Row or Column already having 3 of one symbol
-        for (let r = 0; r < GRID_SIZE; r++) {
-          let suns = 0, moons = 0, emptyCol = -1;
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (board[r][c] === SUN) suns++;
-            else if (board[r][c] === MOON) moons++;
-            else if (emptyCol === -1) emptyCol = c;
-          }
-          if (emptyCol !== -1 && (suns === HALF_SIZE || moons === HALF_SIZE)) {
-            const target = solution[r][emptyCol];
-            return {
-              r,
-              c: emptyCol,
-              val: target,
-              reason: `Row ${r + 1} already has 3 ${suns === HALF_SIZE ? 'Suns' : 'Moons'}, so remaining cells must be ${target === SUN ? 'Suns' : 'Moons'}.`
-            };
-          }
-        }
-
-        for (let c = 0; c < GRID_SIZE; c++) {
-          let suns = 0, moons = 0, emptyRow = -1;
-          for (let r = 0; r < GRID_SIZE; r++) {
-            if (board[r][c] === SUN) suns++;
-            else if (board[r][c] === MOON) moons++;
-            else if (emptyRow === -1) emptyRow = r;
-          }
-          if (emptyRow !== -1 && (suns === HALF_SIZE || moons === HALF_SIZE)) {
-            const target = solution[emptyRow][c];
-            return {
-              r: emptyRow,
-              c,
-              val: target,
-              reason: `Column ${c + 1} already has 3 ${suns === HALF_SIZE ? 'Suns' : 'Moons'}, so remaining cells must be ${target === SUN ? 'Suns' : 'Moons'}.`
-            };
-          }
-        }
-
-        // Fallback: Reveal first unsolved cell logically
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (board[r][c] === EMPTY) {
-              const target = solution[r][c];
-              return {
-                r,
-                c,
-                val: target,
-                reason: `By elimination across Row ${r + 1} & Column ${c + 1}, this cell must be a ${target === SUN ? 'Sun' : 'Moon'}.`
-              };
-            }
-          }
-        }
-
-        return null;
-      }
-    }
-
-    /* -------------------------------------------------------------------------
-       4. CANVAS CONFETTI CELEBRATION
-       ------------------------------------------------------------------------- */
-    class ConfettiManager {
-      constructor(canvas) {
-        this.canvas = canvas;
-        this.ctx = canvas.getContext('2d');
-        this.particles = [];
-        this.animating = false;
-        this.resize();
-        window.addEventListener('resize', () => this.resize());
-      }
-
-      resize() {
-        this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
-      }
-
-      burst() {
-        const colors = ['#F59E0B', '#4F46E5', '#10B981', '#0A66C2', '#EC4899', '#FBBF24'];
-        const count = 110;
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.random() * Math.PI) + Math.PI; // upward spray
-          const speed = 6 + Math.random() * 11;
-          this.particles.push({
-            x: this.canvas.width * (0.3 + Math.random() * 0.4),
-            y: this.canvas.height * 0.55,
-            vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 6,
-            vy: Math.sin(angle) * speed - Math.random() * 4,
-            size: 6 + Math.random() * 6,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            rotation: Math.random() * 360,
-            rotSpeed: (Math.random() - 0.5) * 12,
-            gravity: 0.28,
-            drag: 0.985,
-            alpha: 1
-          });
-        }
-        if (!this.animating) {
-          this.animating = true;
-          this.loop();
-        }
-      }
-
-      loop() {
-        if (this.particles.length === 0) {
-          this.animating = false;
-          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-          return;
-        }
-
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        for (let i = this.particles.length - 1; i >= 0; i--) {
-          const p = this.particles[i];
-          p.vx *= p.drag;
-          p.vy += p.gravity;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rotation += p.rotSpeed;
-          p.alpha -= 0.008;
-
-          if (p.alpha <= 0 || p.y > this.canvas.height + 30) {
-            this.particles.splice(i, 1);
-            continue;
-          }
-
-          this.ctx.save();
-          this.ctx.globalAlpha = Math.max(0, p.alpha);
-          this.ctx.translate(p.x, p.y);
-          this.ctx.rotate((p.rotation * Math.PI) / 180);
-          this.ctx.fillStyle = p.color;
-          this.ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-          this.ctx.restore();
-        }
-
-        requestAnimationFrame(() => this.loop());
-      }
-    }
-
-    /* -------------------------------------------------------------------------
-       5. APPLICATION STATE & UI CONTROLLER
-       ------------------------------------------------------------------------- */
-    const state = {
-      view: 'menu', // 'menu' | 'game'
-      mode: 'daily', // 'daily' | 'infinite'
-      difficulty: 'easy',
-      puzzle: null,
-      board: [],
-      history: [],
-      hintsUsed: 0,
-      secondsElapsed: 0,
-      timerInterval: null,
-      paused: false,
-      isSolved: false,
-      errorTimeout: null,
-      activeErrors: {
-        errorCells: new Set(),
-        errorHConstraints: new Set(),
-        errorVConstraints: new Set(),
-        message: null
-      },
-      hintCell: null,
-      stats: {
-        played: 0,
-        streak: 0,
-        maxStreak: 0,
-        lastDailyCompleted: null,
-        bestTime: null,
-        totalTime: 0
-      }
-    };
-
-    const confetti = new ConfettiManager(document.getElementById('confetti-canvas'));
-
-    // Load saved stats & theme
-    function loadPersistedData() {
-      try {
-        const savedStats = localStorage.getItem('soluna_stats');
-        if (savedStats) {
-          state.stats = { ...state.stats, ...JSON.parse(savedStats) };
-        }
-      } catch (e) {}
-
-      // Check streak validity (if missed yesterday, reset current streak)
-      const today = getTodayInfo();
-      if (state.stats.lastDailyCompleted && state.stats.lastDailyCompleted !== today.dateKey) {
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-        if (state.stats.lastDailyCompleted !== yKey) {
-          state.stats.streak = 0;
-        }
-      }
-
-      // Theme setup
-      const savedTheme = localStorage.getItem('soluna_theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      }
-      updateThemeIcons();
-      updateSoundIcons();
-    }
-
-    function saveStats() {
-      try {
-        localStorage.setItem('soluna_stats', JSON.stringify(state.stats));
-      } catch (e) {}
-    }
-
-    function formatTime(secs) {
-      const m = Math.floor(secs / 60);
-      const s = secs % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    /* -------------------------------------------------------------------------
-       UI RENDERING & MENU UPDATES
-       ------------------------------------------------------------------------- */
-    function updateThemeIcons() {
-      const isDark = document.documentElement.classList.contains('dark');
-      document.getElementById('icon-theme-moon').classList.toggle('hidden', isDark);
-      document.getElementById('icon-theme-sun').classList.toggle('hidden', !isDark);
-    }
-
-    function updateSoundIcons() {
-      document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
-      document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
-    }
-
-    function refreshMenuUI() {
-      const today = getTodayInfo();
-      document.getElementById('menu-date-label').textContent = `${today.displayDate} • Puzzle #${today.puzzleNumber}`;
-      document.getElementById('daily-puzzle-num').textContent = `#${today.puzzleNumber}`;
-      document.getElementById('header-streak-count').textContent = state.stats.streak;
-
-      const dailySaved = getSavedDailyState(today.dateKey);
-      const btnText = document.getElementById('btn-play-daily-text');
-      const statusDesc = document.getElementById('daily-status-desc');
-
-      if (dailySaved && dailySaved.isSolved) {
-        btnText.textContent = 'View Completed Daily';
-        statusDesc.textContent = `Solved in ${formatTime(dailySaved.secondsElapsed)}! Come back tomorrow or play Infinite Mode.`;
-      } else if (dailySaved && dailySaved.board) {
-        btnText.textContent = 'Resume Daily Puzzle';
-        statusDesc.textContent = `In progress (${formatTime(dailySaved.secondsElapsed)}). Pick up right where you left off.`;
-      } else {
-        btnText.textContent = 'Play Daily Puzzle';
-        statusDesc.textContent = 'Same curated puzzle for every player today. Keep your daily streak alive!';
-      }
-    }
-
-    function getSavedDailyState(dateKey) {
-      try {
-        const raw = localStorage.getItem(`soluna_daily_${dateKey}`);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveDailyState() {
-      if (state.mode !== 'daily') return;
-      const today = getTodayInfo();
-      try {
-        localStorage.setItem(
-          `soluna_daily_${today.dateKey}`,
-          JSON.stringify({
-            puzzle: state.puzzle,
-            board: state.board,
-            history: state.history,
-            hintsUsed: state.hintsUsed,
-            secondsElapsed: state.secondsElapsed,
-            isSolved: state.isSolved
-          })
-        );
-      } catch (e) {}
-    }
-
-    function switchView(targetView) {
-      state.view = targetView;
-      document.getElementById('view-menu').classList.toggle('hidden', targetView !== 'menu');
-      document.getElementById('view-game').classList.toggle('hidden', targetView !== 'game');
-      if (targetView === 'game') {
-        document.getElementById('view-game').classList.add('flex');
-        renderConstraints();
-      } else {
-        stopTimer();
-        refreshMenuUI();
-      }
-    }
-
-    /* -------------------------------------------------------------------------
-       GAME LIFECYCLE & INTERACTIONS
-       ------------------------------------------------------------------------- */
-    function startDailyGame() {
-      const today = getTodayInfo();
-      state.mode = 'daily';
-      state.hintCell = null;
-      clearErrorState();
-
-      const saved = getSavedDailyState(today.dateKey);
-      if (saved && saved.puzzle) {
-        state.puzzle = saved.puzzle;
-        state.board = saved.board;
-        state.history = saved.history || [];
-        state.hintsUsed = saved.hintsUsed || 0;
-        state.secondsElapsed = saved.secondsElapsed || 0;
-        state.isSolved = Boolean(saved.isSolved);
-      } else {
-        state.puzzle = SolunaEngine.generatePuzzle('medium', today.seed);
-        state.board = state.puzzle.givens.map((row) => [...row]);
-        state.history = [];
-        state.hintsUsed = 0;
-        state.secondsElapsed = 0;
-        state.isSolved = false;
-        saveDailyState();
-      }
-
-      document.getElementById('game-mode-badge').textContent = `Daily #${today.puzzleNumber}`;
-      document.getElementById('infinite-footer-bar').classList.add('hidden');
-      switchView('game');
-      renderBoard();
-      updateBanner('💡', 'Each row & column needs <strong>3 Suns</strong> and <strong>3 Moons</strong>.', 'neutral');
-
-      if (state.isSolved) {
-        document.getElementById('game-timer').textContent = formatTime(state.secondsElapsed);
-        showVictoryModal(false);
-      } else {
-        startTimer();
-      }
-    }
-
-    function startInfiniteGame(difficulty = state.difficulty) {
-      state.mode = 'infinite';
-      state.difficulty = difficulty;
-      state.hintCell = null;
-      clearErrorState();
-
-      state.puzzle = SolunaEngine.generatePuzzle(difficulty, null);
-      state.board = state.puzzle.givens.map((row) => [...row]);
-      state.history = [];
-      state.hintsUsed = 0;
-      state.secondsElapsed = 0;
-      state.isSolved = false;
-
-      const diffLabel = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
-      document.getElementById('game-mode-badge').textContent = `Infinite • ${diffLabel}`;
-      document.getElementById('infinite-footer-bar').classList.remove('hidden');
-      switchView('game');
-      renderBoard();
-      updateBanner('💡', 'Each row & column needs <strong>3 Suns</strong> and <strong>3 Moons</strong>.', 'neutral');
-      startTimer();
-    }
-
-    function startTimer() {
-      stopTimer();
-      state.paused = false;
-      document.getElementById('game-timer').textContent = formatTime(state.secondsElapsed);
-      state.timerInterval = setInterval(() => {
-        if (!state.paused && !state.isSolved && state.view === 'game') {
-          state.secondsElapsed++;
-          document.getElementById('game-timer').textContent = formatTime(state.secondsElapsed);
-          if (state.mode === 'daily' && state.secondsElapsed % 5 === 0) {
-            saveDailyState();
-          }
-        }
-      }, 1000);
-    }
-
-    function stopTimer() {
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-      }
-    }
-
-    function clearErrorState() {
-      if (state.errorTimeout) {
-        clearTimeout(state.errorTimeout);
-        state.errorTimeout = null;
-      }
-      state.activeErrors = {
-        errorCells: new Set(),
-        errorHConstraints: new Set(),
-        errorVConstraints: new Set(),
-        message: null
-      };
-    }
-
-    function handleCellInteract(r, c, reverse = false) {
-      if (state.isSolved) return;
-      if (state.puzzle.givens[r][c] !== EMPTY) {
-        // Subtle feedback for locked cell
-        const el = document.querySelector(`[data-cell="${r}-${c}"]`);
-        if (el) {
-          el.classList.remove('animate-error-shake');
-          void el.offsetWidth;
-          el.classList.add('animate-error-shake');
-        }
-        return;
-      }
-
-      const prevVal = state.board[r][c];
-      let nextVal;
-      if (!reverse) {
-        // Cycle: EMPTY -> SUN -> MOON -> EMPTY
-        nextVal = prevVal === EMPTY ? SUN : prevVal === SUN ? MOON : EMPTY;
-      } else {
-        // Right-click cycle: EMPTY -> MOON -> SUN -> EMPTY
-        nextVal = prevVal === EMPTY ? MOON : prevVal === MOON ? SUN : EMPTY;
-      }
-
-      state.history.push({ r, c, prevVal, nextVal });
-      state.board[r][c] = nextVal;
-      state.hintCell = null;
-
-      if (nextVal === SUN) sfx.playSun();
-      else if (nextVal === MOON) sfx.playMoon();
-      else sfx.playClear();
-
-      evaluateBoardAfterMove(r, c);
-    }
-
-    function evaluateBoardAfterMove(changedR = -1, changedC = -1) {
-      if (state.mode === 'daily') saveDailyState();
-
-      const check = SolunaEngine.validateBoard(
-        state.board,
-        state.puzzle.hConstraints,
-        state.puzzle.vConstraints
-      );
-
-      // Immediate victory check
-      if (check.isSolved) {
-        clearErrorState();
-        state.isSolved = true;
-        stopTimer();
-        renderBoard(changedR, changedC, true);
-        handlePuzzleSolved();
-        return;
-      }
-
-      // Clear previous error visual while user is mid-placement, then check after 650ms
-      clearErrorState();
-      renderBoard(changedR, changedC, false);
-
-      if (check.errorCells.size > 0) {
-        state.errorTimeout = setTimeout(() => {
-          state.activeErrors = check;
-          sfx.playError();
-          updateBanner('⚠️', check.message, 'error');
-          renderBoard(-1, -1, false);
-        }, 650);
-      } else {
-        updateBanner('💡', 'Each row & column needs <strong>3 Suns</strong> and <strong>3 Moons</strong>.', 'neutral');
-      }
-    }
-
-    function handleUndo() {
-      if (state.isSolved || state.history.length === 0) return;
-      const last = state.history.pop();
-      state.board[last.r][last.c] = last.prevVal;
-      state.hintCell = null;
-      sfx.playUndo();
-      evaluateBoardAfterMove(last.r, last.c);
-    }
-
-    function handleReset() {
-      if (state.isSolved) return;
-      const hasMoves = state.board.some((row, r) =>
-        row.some((val, c) => val !== state.puzzle.givens[r][c])
-      );
-      if (!hasMoves) return;
-
-      openConfirmDialog(
-        'Reset Board?',
-        'This will clear all symbols you placed and restore the starting clues.',
-        () => {
-          state.board = state.puzzle.givens.map((row) => [...row]);
-          state.history = [];
-          state.hintCell = null;
-          clearErrorState();
-          sfx.playClear();
-          if (state.mode === 'daily') saveDailyState();
-          updateBanner('💡', 'Board cleared. Ready for a fresh start!', 'neutral');
-          renderBoard();
-        }
-      );
-    }
-
-    function handleHint() {
-      if (state.isSolved) return;
-      const hint = SolunaEngine.findSmartHint(
-        state.board,
-        state.puzzle.solution,
-        state.puzzle.hConstraints,
-        state.puzzle.vConstraints
-      );
-      if (!hint) return;
-
-      const prevVal = state.board[hint.r][hint.c];
-      state.history.push({ r: hint.r, c: hint.c, prevVal, nextVal: hint.val });
-      state.board[hint.r][hint.c] = hint.val;
-      state.hintsUsed++;
-      state.hintCell = `${hint.r},${hint.c}`;
-
-      sfx.playHint();
-      updateBanner('✨', `<strong>Hint:</strong> ${hint.reason}`, 'hint');
-
-      const check = SolunaEngine.validateBoard(
-        state.board,
-        state.puzzle.hConstraints,
-        state.puzzle.vConstraints
-      );
-      if (check.isSolved) {
-        clearErrorState();
-        state.isSolved = true;
-        stopTimer();
-        renderBoard(hint.r, hint.c, true);
-        handlePuzzleSolved();
-      } else {
-        if (state.mode === 'daily') saveDailyState();
-        renderBoard(hint.r, hint.c, false);
-      }
-    }
-
-    function handlePuzzleSolved() {
-      sfx.playVictory();
-      confetti.burst();
-
-      const today = getTodayInfo();
-      state.stats.played++;
-      state.stats.totalTime += state.secondsElapsed;
-      if (state.stats.bestTime === null || state.secondsElapsed < state.stats.bestTime) {
-        state.stats.bestTime = state.secondsElapsed;
-      }
-
-      if (state.mode === 'daily') {
-        if (state.stats.lastDailyCompleted !== today.dateKey) {
-          state.stats.streak++;
-          state.stats.lastDailyCompleted = today.dateKey;
-          if (state.stats.streak > state.stats.maxStreak) {
-            state.stats.maxStreak = state.stats.streak;
-          }
-        }
-        saveDailyState();
-      }
-
-      saveStats();
-      document.getElementById('header-streak-count').textContent = state.stats.streak;
-      updateBanner('🎉', '<strong>Solved!</strong> Perfect balance of Sun and Moon.', 'success');
-
-      setTimeout(() => {
-        showVictoryModal(true);
-      }, 750);
-    }
-
-    /* -------------------------------------------------------------------------
-       BOARD & CONSTRAINT RENDERING
-       ------------------------------------------------------------------------- */
-    function renderBoard(popR = -1, popC = -1, victoryWave = false) {
-      const gridEl = document.getElementById('puzzle-grid');
-      gridEl.innerHTML = '';
-
-      let filledCount = 0;
-
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          const val = state.board[r][c];
-          if (val !== EMPTY) filledCount++;
-
-          const isGiven = state.puzzle.givens[r][c] !== EMPTY;
-          const key = `${r},${c}`;
-          const isError = state.activeErrors.errorCells.has(key);
-          const isHint = state.hintCell === key;
-
-          const cell = document.createElement('button');
-          cell.type = 'button';
-          cell.dataset.cell = `${r}-${c}`;
-          cell.setAttribute('aria-label', `Row ${r + 1} Column ${c + 1}`);
-
-          let baseClasses =
-            'relative rounded-xl border-2 flex items-center justify-center transition-all duration-150 focus:outline-none ';
-
-          if (isError) {
-            baseClasses +=
-              'bg-rose-50 dark:bg-rose-950/60 border-rose-400 dark:border-rose-500 animate-error-shake ';
-          } else if (isGiven) {
-            baseClasses +=
-              'bg-slate-100/90 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 cursor-default ';
-          } else {
-            baseClasses +=
-              'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 border-slate-200/90 dark:border-slate-700/80 active:scale-95 cursor-pointer ';
-          }
-
-          if (isHint) {
-            baseClasses += 'animate-hint-glow ';
-          }
-
-          if (victoryWave) {
-            baseClasses += 'animate-victory-tile ';
-            cell.style.animationDelay = `${(r + c) * 45}ms`;
-          }
-
-          cell.className = baseClasses;
-
-          if (val !== EMPTY) {
-            const wrapper = document.createElement('div');
-            if (r === popR && c === popC) {
-              wrapper.className = 'animate-symbol-pop';
-            }
-            wrapper.innerHTML = val === SUN ? SUN_SVG : MOON_SVG;
-            cell.appendChild(wrapper);
-          }
-
-          // Subtle corner dot for locked given cells
-          if (isGiven) {
-            const dot = document.createElement('span');
-            dot.className =
-              'absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600';
-            cell.appendChild(dot);
-          }
-
-          cell.addEventListener('click', () => handleCellInteract(r, c, false));
-          cell.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
-            handleCellInteract(r, c, true);
-          });
-
-          gridEl.appendChild(cell);
-        }
-      }
-
-      document.getElementById('game-progress-text').textContent = `${filledCount} / 36 filled`;
-      document.getElementById('btn-undo').disabled = state.history.length === 0 || state.isSolved;
-      document.getElementById('btn-hint').disabled = state.isSolved;
-
-      renderConstraints();
-    }
-
-    function renderConstraints() {
-      const layer = document.getElementById('constraints-layer');
-      layer.innerHTML = '';
-      if (!state.puzzle) return;
-
-      // Horizontal constraints between (r, c) and (r, c+1)
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE - 1; c++) {
-          const rel = state.puzzle.hConstraints[r][c];
-          if (!rel) continue;
-
-          const badge = document.createElement('div');
-          const isErr = state.activeErrors.errorHConstraints.has(`${r},${c}`);
-          badge.className = `constraint-badge shadow-xs border ${
-            isErr
-              ? 'bg-rose-500 text-white border-rose-600 scale-110'
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600'
-          }`;
-          badge.textContent = rel;
-
-          // Position accurately at boundary midpoint
-          const leftPct = ((c + 1) / GRID_SIZE) * 100;
-          const topPct = ((r + 0.5) / GRID_SIZE) * 100;
-          badge.style.left = `calc(${leftPct}% - 11px)`;
-          badge.style.top = `calc(${topPct}% - 11px)`;
-
-          layer.appendChild(badge);
-        }
-      }
-
-      // Vertical constraints between (r, c) and (r+1, c)
-      for (let r = 0; r < GRID_SIZE - 1; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          const rel = state.puzzle.vConstraints[r][c];
-          if (!rel) continue;
-
-          const badge = document.createElement('div');
-          const isErr = state.activeErrors.errorVConstraints.has(`${r},${c}`);
-          badge.className = `constraint-badge shadow-xs border ${
-            isErr
-              ? 'bg-rose-500 text-white border-rose-600 scale-110'
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600'
-          }`;
-          badge.textContent = rel;
-
-          const leftPct = ((c + 0.5) / GRID_SIZE) * 100;
-          const topPct = ((r + 1) / GRID_SIZE) * 100;
-          badge.style.left = `calc(${leftPct}% - 11px)`;
-          badge.style.top = `calc(${topPct}% - 11px)`;
-
-          layer.appendChild(badge);
-        }
-      }
-    }
-
-    function updateBanner(icon, htmlText, tone = 'neutral') {
-      const banner = document.getElementById('status-banner');
-      document.getElementById('status-icon').textContent = icon;
-      document.getElementById('status-message').innerHTML = htmlText;
-
-      banner.className =
-        'w-full min-h-[44px] rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-all border ';
-
-      if (tone === 'error') {
-        banner.className +=
-          'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200';
-      } else if (tone === 'hint') {
-        banner.className +=
-          'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
-      } else if (tone === 'success') {
-        banner.className +=
-          'bg-blue-50 dark:bg-indigo-950/60 border-blue-300 dark:border-indigo-800 text-[#0A66C2] dark:text-indigo-200';
-      } else {
-        banner.className +=
-          'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300';
-      }
-    }
-
-    /* -------------------------------------------------------------------------
-       MODALS & SHARE CARD GENERATION
-       ------------------------------------------------------------------------- */
-    function openModal(id) {
-      state.paused = true;
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-
-    function closeAllModals() {
-      ['modal-help', 'modal-stats', 'modal-confirm', 'modal-victory'].forEach((id) => {
-        const el = document.getElementById(id);
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-      });
-      state.paused = false;
-    }
-
-    let confirmCallback = null;
-    function openConfirmDialog(title, desc, onConfirm) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-desc').textContent = desc;
-      confirmCallback = onConfirm;
-      openModal('modal-confirm');
-    }
-
-    function showStatsModal() {
-      document.getElementById('stat-played').textContent = state.stats.played;
-      document.getElementById('stat-streak').textContent = `${state.stats.streak} 🔥`;
-      document.getElementById('stat-max-streak').textContent = `${state.stats.maxStreak} Days`;
-      document.getElementById('stat-best').textContent =
-        state.stats.bestTime !== null ? formatTime(state.stats.bestTime) : '--:--';
-      document.getElementById('stat-avg').textContent =
-        state.stats.played > 0
-          ? formatTime(Math.round(state.stats.totalTime / state.stats.played))
-          : '--:--';
-      openModal('modal-stats');
-    }
-
-    function buildEmojiGridString() {
-      return state.board
-        .map((row) => row.map((v) => (v === SUN ? '☀️' : '🌙')).join(''))
-        .join('\n');
-    }
-
-    function showVictoryModal(freshWin) {
-      const today = getTodayInfo();
-      const titleLabel =
-        state.mode === 'daily'
-          ? `Soluna Daily #${today.puzzleNumber}`
-          : `Soluna Infinite (${state.difficulty.toUpperCase()})`;
-
-      document.getElementById('victory-title').textContent = freshWin ? 'Brilliant Logic!' : 'Daily Completed';
-      document.getElementById('victory-subtitle').textContent = titleLabel;
-      document.getElementById('victory-time').textContent = formatTime(state.secondsElapsed);
-      document.getElementById('victory-hints').textContent = state.hintsUsed;
-      document.getElementById('victory-streak').textContent = `${state.stats.streak} 🔥`;
-
-      const emojiRows = state.board.map((row) =>
-        row.map((v) => (v === SUN ? '☀️' : '🌙')).join(' ')
-      );
-      document.getElementById('victory-emoji-grid').innerHTML = emojiRows.join('<br/>');
-      document.getElementById('btn-share-text').textContent = 'Copy Result to Share';
-
-      openModal('modal-victory');
-    }
-
-    function copyShareResult() {
-      const today = getTodayInfo();
-      const header =
-        state.mode === 'daily'
-          ? `Soluna #${today.puzzleNumber} ☀️🌙`
-          : `Soluna (${state.difficulty.toUpperCase()}) ☀️🌙`;
-      const meta = `⏱️ ${formatTime(state.secondsElapsed)} | 💡 ${state.hintsUsed} hints | 🔥 ${state.stats.streak} streak`;
-      const gridText = buildEmojiGridString();
-      const fullShare = `${header}\n${meta}\n\n${gridText}`;
-
-      // Use reliable textarea + execCommand fallback for iframe safety
-      const textarea = document.createElement('textarea');
-      textarea.value = fullShare;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        document.getElementById('btn-share-text').textContent = 'Copied to Clipboard! ✓';
-      } catch (err) {
-        document.getElementById('btn-share-text').textContent = 'Ready to Paste!';
-      }
-      document.body.removeChild(textarea);
-    }
-
-    /* -------------------------------------------------------------------------
-       EVENT LISTENERS INITIALIZATION
-       ------------------------------------------------------------------------- */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadPersistedData();
-      refreshMenuUI();
-
-      // Header buttons
-      document.getElementById('header-logo-btn').addEventListener('click', () => {
-        if (state.view === 'game' && !state.isSolved && state.history.length > 0) {
-          openConfirmDialog('Return to Main Menu?', 'Your current progress is saved.', () => {
-            closeAllModals();
-            switchView('menu');
-          });
-        } else {
-          closeAllModals();
-          switchView('menu');
-        }
-      });
-
-      document.getElementById('btn-help').addEventListener('click', () => openModal('modal-help'));
-      document.getElementById('btn-menu-rules').addEventListener('click', () => openModal('modal-help'));
-      document.getElementById('btn-stats').addEventListener('click', showStatsModal);
-
-      document.getElementById('btn-sound').addEventListener('click', () => {
-        sfx.muted = !sfx.muted;
-        localStorage.setItem('soluna_muted', String(sfx.muted));
-        updateSoundIcons();
-        if (!sfx.muted) sfx.playSun();
-      });
-
-      document.getElementById('btn-theme').addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('soluna_theme', isDark ? 'dark' : 'light');
-        updateThemeIcons();
-      });
-
-      // Difficulty selector pills
-      document.querySelectorAll('.diff-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.difficulty = btn.dataset.diff;
-          document.querySelectorAll('.diff-btn').forEach((b) => {
-            const active = b.dataset.diff === state.difficulty;
-            b.className = active
-              ? 'diff-btn py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-              : 'diff-btn py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-          });
-        });
-      });
-
-      // Play mode triggers
-      document.getElementById('btn-play-daily').addEventListener('click', startDailyGame);
-      document.getElementById('btn-play-infinite').addEventListener('click', () => startInfiniteGame(state.difficulty));
-      document.getElementById('btn-next-infinite-inline').addEventListener('click', () => {
-        startInfiniteGame(state.difficulty);
-      });
-
-      // In-game controls
-      document.getElementById('btn-exit-game').addEventListener('click', () => {
-        if (!state.isSolved && state.history.length > 0) {
-          openConfirmDialog('Return to Main Menu?', 'Your progress is saved automatically.', () => {
-            closeAllModals();
-            switchView('menu');
-          });
-        } else {
-          switchView('menu');
-        }
-      });
-
-      document.getElementById('btn-undo').addEventListener('click', handleUndo);
-      document.getElementById('btn-hint').addEventListener('click', handleHint);
-      document.getElementById('btn-reset').addEventListener('click', handleReset);
-
-      // Modal close buttons
-      document.querySelectorAll('.close-modal').forEach((btn) => {
-        btn.addEventListener('click', closeAllModals);
-      });
-
-      document.getElementById('btn-confirm-cancel').addEventListener('click', closeAllModals);
-      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
-        const cb = confirmCallback;
-        closeAllModals();
-        if (cb) cb();
-      });
-
-      // Victory modal buttons
-      document.getElementById('btn-share-result').addEventListener('click', copyShareResult);
-      document.getElementById('btn-victory-menu').addEventListener('click', () => {
-        closeAllModals();
-        switchView('menu');
-      });
-      document.getElementById('btn-victory-next').addEventListener('click', () => {
-        closeAllModals();
-        startInfiniteGame(state.difficulty);
-      });
-
-      // Re-position constraints on window resize
-      window.addEventListener('resize', () => {
-        if (state.view === 'game') renderConstraints();
-      });
-    });
-  </script>
-<!-- Wingora chrome: back-to-home + mobile polish (gameplay untouched) -->
-<style>
-  html,body{overflow-x:clip}
-  img,canvas,video{max-width:100%}
-  .wingora-back{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:#17122b;color:#ffb454;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;border:1px solid rgba(255,180,84,.55);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
-  .wingora-back:hover{background:#241a45;color:#ffc078}
-  .wingora-back:focus-visible{outline:3px solid #4fd8c4;outline-offset:2px}
-  @media (max-width:480px){.wingora-back{padding:10px 14px;font-size:14px}}
-
-  /* Responsive fix (2026-12-23 audit): the floating back button must never
-     cover game controls. Inside the Wingora player the player bar already
-     has Back/Restart, so hide it; standalone (wingora.tech) reserve a
-     bottom strip for it so every control stays reachable. */
-  html.wingora-embedded .wingora-back{display:none !important}
-  html.wingora-standalone body{padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px)) !important}
-
-  /* Header overflowed phones: theme button was clipped at 360-390px. */
-  @media (max-width:560px){
-    header{padding-left:10px;padding-right:10px}
-    header button{padding:7px}
-    #header-logo-btn span.uppercase{display:none}
-    #header-streak-pill{padding-left:7px;padding-right:7px}
-  }
-</style>
-<a class="wingora-back" href="../../" aria-label="Back to Wingora home">← Wingora</a>
+  <details>
+    <summary data-i18n="how">How to play</summary>
+    <ul id="howList"></ul>
+  </details>
+</div>
 <script>
-(function(){try{document.documentElement.classList.add(window.self!==window.top?'wingora-embedded':'wingora-standalone');}catch(e){document.documentElement.classList.add('wingora-standalone');}})();
+"use strict";
+/*LOGIC-START*/
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function makeRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function placementOk(g,idx,v,edges){
+  const r=Math.floor(idx/6),c=idx%6;
+  let rowCount=0,rowEmpty=0,colCount=0,colEmpty=0;
+  for(let k=0;k<6;k++){
+    let x=(k===c)?v:g[r*6+k]; if(x===-1)rowEmpty++; else if(x===v)rowCount++;
+    let y=(k===r)?v:g[k*6+c]; if(y===-1)colEmpty++; else if(y===v)colCount++;
+  }
+  if(rowCount>3||colCount>3)return false;
+  if(rowCount+rowEmpty<3||colCount+colEmpty<3)return false;
+  const get=(rr,cc)=>(rr===r&&cc===c)?v:g[rr*6+cc];
+  for(let s=0;s<4;s++){
+    if(get(r,s)===v&&get(r,s+1)===v&&get(r,s+2)===v)return false;
+    if(get(s,c)===v&&get(s+1,c)===v&&get(s+2,c)===v)return false;
+  }
+  if(edges)for(const e of edges){
+    if(e.a!==idx&&e.b!==idx)continue;
+    const o=(e.a===idx)?e.b:e.a;
+    if(g[o]!==-1){ if(e.same&&g[o]!==v)return false; if(!e.same&&g[o]===v)return false; }
+  }
+  return true;
+}
+function countSolutions(givens,edges,cap){
+  cap=cap||2; const g=givens.slice(); let count=0;
+  (function bt(){
+    if(count>=cap)return;
+    let idx=-1; for(let i=0;i<36;i++)if(g[i]===-1){idx=i;break}
+    if(idx===-1){count++;return}
+    for(let v=0;v<2;v++)if(placementOk(g,idx,v,edges)){g[idx]=v;bt();g[idx]=-1;if(count>=cap)return}
+  })();
+  return count;
+}
+function generateSolution(rng){
+  const g=Array(36).fill(-1);
+  const order=shuffled(Array.from({length:36},(_,i)=>i),rng);
+  (function bt(i){
+    if(i===36)return true;
+    const idx=order[i];
+    for(const v of shuffled([0,1],rng)){
+      if(placementOk(g,idx,v,null)){g[idx]=v;if(bt(i+1))return true;g[idx]=-1}
+    }
+    return false;
+  })(0);
+  return g;
+}
+function generatePuzzle(seed,targetGivens,edgeCount){
+  const rng=makeRng(seed);
+  const solution=generateSolution(rng);
+  const all=[];
+  for(let i=0;i<36;i++){const r=Math.floor(i/6),c=i%6;
+    if(c<5)all.push({a:i,b:i+1,same:solution[i]===solution[i+1]});
+    if(r<5)all.push({a:i,b:i+6,same:solution[i]===solution[i+6]});}
+  const edges=shuffled(all,rng).slice(0,edgeCount);
+  const givens=solution.slice();
+  let left=36;
+  for(const idx of shuffled(Array.from({length:36},(_,i)=>i),rng)){
+    if(left<=targetGivens)break;
+    const save=givens[idx]; givens[idx]=-1;
+    if(countSolutions(givens,edges,2)===1)left--; else givens[idx]=save;
+  }
+  return {solution:solution,givens:givens,edges:edges};
+}
+function findConflicts(board,edges){
+  const bad=new Set(),badEdges=new Set();
+  for(let r=0;r<6;r++)for(let v=0;v<2;v++){
+    const cells=[];for(let c=0;c<6;c++)if(board[r*6+c]===v)cells.push(r*6+c);
+    if(cells.length>3)cells.forEach(i=>bad.add(i));
+  }
+  for(let c=0;c<6;c++)for(let v=0;v<2;v++){
+    const cells=[];for(let r=0;r<6;r++)if(board[r*6+c]===v)cells.push(r*6+c);
+    if(cells.length>3)cells.forEach(i=>bad.add(i));
+  }
+  for(let r=0;r<6;r++)for(let s=0;s<4;s++){
+    const a=board[r*6+s];
+    if(a!==-1&&a===board[r*6+s+1]&&a===board[r*6+s+2]){bad.add(r*6+s);bad.add(r*6+s+1);bad.add(r*6+s+2)}
+  }
+  for(let c=0;c<6;c++)for(let s=0;s<4;s++){
+    const a=board[s*6+c];
+    if(a!==-1&&a===board[(s+1)*6+c]&&a===board[(s+2)*6+c]){bad.add(s*6+c);bad.add((s+1)*6+c);bad.add((s+2)*6+c)}
+  }
+  edges.forEach((e,i)=>{
+    if(board[e.a]!==-1&&board[e.b]!==-1){
+      if((e.same&&board[e.a]!==board[e.b])||(!e.same&&board[e.a]===board[e.b])){bad.add(e.a);bad.add(e.b);badEdges.add(i)}
+    }
+  });
+  return {cells:bad,edges:badEdges};
+}
+/*LOGIC-END*/
+const I18N={
+en:{tag:"Balance the sun and the moon in every row and column.",daily:"📅 Daily",practice:"🎲 Practice",difficulty:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",newPuzzle:"New puzzle",time:"Time",filled:"Filled",best:"Best",undo:"↩ Undo",hint:"💡 Hint",clear:"🧹 Clear",restart:"↻ Restart puzzle",winTitle:"Perfect balance!",playPractice:"Play a practice puzzle",how:"How to play",
+howItems:["Tap a cell to cycle: empty → ☀️ sun → 🌙 moon → empty.","Every row and column needs exactly 3 suns and 3 moons.","Never place 3 of the same kind side by side in a row or column.","A badge between two cells is a clue: = means both cells match, × means they differ.","Cells with a dot underneath are givens — they cannot change. Red cells break a rule.","Keyboard: arrow keys move, S = sun, M = moon, Backspace clears."],
+dailyMsg:d=>"Daily puzzle · "+d,practiceMsg:"Practice puzzle — good luck!",conflictMsg:"⚠️ Some cells break a rule (shown in red).",keepGoing:"Looking good — keep balancing!",winText:(t,h)=>"Solved in "+t+(h?" with "+h+" hint"+(h>1?"s":""):" with no hints")+". ☀️🌙",sun:"sun",moon:"moon",empty:"empty",given:"given",row:"Row",col:"column",hintMsg:"💡 One cell revealed for you.",nothingUndo:"Nothing to undo.",cleared:"Board cleared."},
+bn:{tag:"প্রতিটি সারি ও কলামে সূর্য আর চাঁদের ভারসাম্য রাখুন।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",difficulty:"কঠিনতা",easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",newPuzzle:"নতুন পাজল",time:"সময়",filled:"পূরণ",best:"সেরা",undo:"↩ ফেরত",hint:"💡 ইঙ্গিত",clear:"🧹 মুছুন",restart:"↻ আবার শুরু",winTitle:"নিখুঁত ভারসাম্য!",playPractice:"অনুশীলন পাজল খেলুন",how:"কীভাবে খেলবেন",
+howItems:["ঘরে ট্যাপ করলে বদলাবে: খালি → ☀️ সূর্য → 🌙 চাঁদ → খালি।","প্রতিটি সারি ও কলামে ঠিক ৩টি সূর্য ও ৩টি চাঁদ থাকতে হবে।","সারি বা কলামে পাশাপাশি একই ধরনের ৩টি বসানো যাবে না।","দুই ঘরের মাঝের ব্যাজ হলো সূত্র: = মানে দুটোই এক, × মানে দুটো আলাদা।","নিচে বিন্দু থাকা ঘরগুলো দেওয়া — বদলানো যাবে না। লাল ঘর মানে নিয়ম ভেঙেছে।","কীবোর্ড: তীর চিহ্নে নড়ুন, S = সূর্য, M = চাঁদ, Backspace = মুছুন।"],
+dailyMsg:d=>"দৈনিক পাজল · "+d,practiceMsg:"অনুশীলন পাজল — শুভকামনা!",conflictMsg:"⚠️ কিছু ঘর নিয়ম ভাঙছে (লাল রঙে দেখানো)।",keepGoing:"ভালো হচ্ছে — ভারসাম্য রাখুন!",winText:(t,h)=>t+" সময়ে সমাধান"+(h?", "+h+"টি ইঙ্গিত নিয়ে":", কোনো ইঙ্গিত ছাড়াই")+"। ☀️🌙",sun:"সূর্য",moon:"চাঁদ",empty:"খালি",given:"দেওয়া",row:"সারি",col:"কলাম",hintMsg:"💡 একটি ঘর দেখিয়ে দেওয়া হলো।",nothingUndo:"ফেরত নেওয়ার কিছু নেই।",cleared:"বোর্ড মোছা হয়েছে।"}
+};
+let lang="en";
+try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+let mode="daily",puzzle=null,board=[],history=[],hinted=new Set(),hintsUsed=0,seconds=0,timerId=null,won=false;
+const DIFF={easy:{givens:14,edges:12},medium:{givens:10,edges:10},hard:{givens:6,edges:8}};
+function startTimer(){stopTimer();timerId=setInterval(()=>{if(!won){seconds++;$("statTime").textContent=fmt(seconds)}},1000)}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function newGame(seed){
+  const d=mode==="daily"?DIFF.medium:DIFF[$("difficulty").value];
+  puzzle=generatePuzzle(seed,d.givens,d.edges);
+  board=puzzle.givens.slice();history=[];hinted=new Set();hintsUsed=0;seconds=0;won=false;
+  $("statTime").textContent="0:00";
+  $("winBox").classList.remove("show");
+  renderClues();render();
+  setMsg(mode==="daily"?I18N[lang].dailyMsg(todayStr()):I18N[lang].practiceMsg,false);
+  updateBest();startTimer();
+}
+function renderClues(){
+  const box=$("clues");box.innerHTML="";
+  puzzle.edges.forEach((e,i)=>{
+    const ra=Math.floor(e.a/6),ca=e.a%6,rb=Math.floor(e.b/6),cb=e.b%6;
+    const el=document.createElement("div");el.className="clue";el.dataset.i=i;
+    el.textContent=e.same?"=":"×";
+    el.style.left=((ca+cb)/2+0.5)/6*100+"%";
+    el.style.top=((ra+rb)/2+0.5)/6*100+"%";
+    box.appendChild(el);
+  });
+}
+function render(){
+  const t=I18N[lang],boardEl=$("board");boardEl.innerHTML="";
+  const conf=findConflicts(board,puzzle.edges);
+  board.forEach((v,i)=>{
+    const b=document.createElement("button");
+    b.className="cell"+(puzzle.givens[i]!==-1?" given":"")+(conf.cells.has(i)?" conflict":"")+(hinted.has(i)?" hinted":"");
+    b.textContent=v===1?"☀️":v===0?"🌙":"";
+    b.dataset.i=i;
+    b.setAttribute("role","gridcell");
+    b.setAttribute("aria-label",t.row+" "+(Math.floor(i/6)+1)+", "+t.col+" "+(i%6+1)+": "+(v===1?t.sun:v===0?t.moon:t.empty)+(puzzle.givens[i]!==-1?" ("+t.given+")":""));
+    b.addEventListener("click",()=>tap(i));
+    b.addEventListener("keydown",ev=>keyNav(ev,i));
+    boardEl.appendChild(b);
+  });
+  document.querySelectorAll(".clue").forEach(el=>el.classList.toggle("bad",conf.edges.has(+el.dataset.i)));
+  $("statFilled").textContent=board.filter(v=>v!==-1).length+"/36";
+  if(!won){
+    if(conf.cells.size)setMsg(t.conflictMsg,false);
+    else if(board.some((v,i)=>v!==-1&&puzzle.givens[i]===-1))setMsg(t.keepGoing,true);
+  }
+  checkWin(conf);
+}
+function setMsg(text,good){const m=$("msg");m.textContent=text;m.classList.toggle("good",!!good)}
+function tap(i){
+  if(won||puzzle.givens[i]!==-1)return;
+  history.push(board.slice());
+  board[i]=board[i]===-1?1:board[i]===1?0:-1;
+  hinted.delete(i);
+  render();focusCell(i);
+}
+function focusCell(i){const el=document.querySelector('.cell[data-i="'+i+'"]');if(el&&document.activeElement&&document.activeElement.classList.contains("cell"))el.focus()}
+function keyNav(ev,i){
+  const r=Math.floor(i/6),c=i%6;let n=null;
+  if(ev.key==="ArrowRight"&&c<5)n=i+1; else if(ev.key==="ArrowLeft"&&c>0)n=i-1;
+  else if(ev.key==="ArrowDown"&&r<5)n=i+6; else if(ev.key==="ArrowUp"&&r>0)n=i-6;
+  else if((ev.key==="s"||ev.key==="S")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=1;render();focusCell(i);ev.preventDefault();return}
+  else if((ev.key==="m"||ev.key==="M")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=0;render();focusCell(i);ev.preventDefault();return}
+  else if((ev.key==="Backspace"||ev.key==="Delete")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=-1;render();focusCell(i);ev.preventDefault();return}
+  if(n!==null){ev.preventDefault();const el=document.querySelector('.cell[data-i="'+n+'"]');if(el)el.focus()}
+}
+function checkWin(conf){
+  if(won)return;
+  if(board.every(v=>v!==-1)&&conf.cells.size===0){
+    won=true;stopTimer();
+    const key="soluna-best-"+mode,prev=+store.get(key)||0;
+    if(!prev||seconds<prev)store.set(key,String(seconds));
+    if(mode==="daily")store.set("soluna-daily-done",todayStr());
+    $("winText").textContent=I18N[lang].winText(fmt(seconds),hintsUsed);
+    $("winBox").classList.add("show");
+    setMsg(I18N[lang].winTitle,true);
+    updateBest();
+  }
+}
+function updateBest(){const v=+store.get("soluna-best-"+mode)||0;$("statBest").textContent=v?fmt(v):"—"}
+$("undoBtn").addEventListener("click",()=>{if(!history.length){setMsg(I18N[lang].nothingUndo,false);return}board=history.pop();won=false;$("winBox").classList.remove("show");render();if(!timerId)startTimer()});
+$("clearBtn").addEventListener("click",()=>{history.push(board.slice());board=puzzle.givens.slice();hinted.clear();won=false;$("winBox").classList.remove("show");seconds=0;$("statTime").textContent="0:00";render();setMsg(I18N[lang].cleared,false);startTimer()});
+$("hintBtn").addEventListener("click",()=>{
+  if(won)return;
+  const wrong=[];for(let i=0;i<36;i++)if(puzzle.givens[i]===-1&&board[i]!==puzzle.solution[i])wrong.push(i);
+  if(!wrong.length)return;
+  history.push(board.slice());
+  const i=wrong[Math.floor(Math.random()*wrong.length)];
+  board[i]=puzzle.solution[i];hinted.add(i);hintsUsed++;
+  render();setMsg(I18N[lang].hintMsg,true);
+});
+$("restartBtn").addEventListener("click",()=>{history.push(board.slice());board=puzzle.givens.slice();hinted.clear();hintsUsed=0;won=false;$("winBox").classList.remove("show");seconds=0;$("statTime").textContent="0:00";render();startTimer()});
+$("newPuzzle").addEventListener("click",()=>newGame((Math.random()*4294967296)>>>0));
+$("difficulty").addEventListener("change",()=>newGame((Math.random()*4294967296)>>>0));
+function setMode(m){
+  mode=m;
+  $("modeDaily").setAttribute("aria-pressed",m==="daily");
+  $("modePractice").setAttribute("aria-pressed",m==="practice");
+  $("diffRow").hidden=m!=="practice";
+  newGame(m==="daily"?hashSeed("soluna-"+todayStr()):(Math.random()*4294967296)>>>0);
+}
+$("modeDaily").addEventListener("click",()=>setMode("daily"));
+$("modePractice").addEventListener("click",()=>setMode("practice"));
+$("winNext").addEventListener("click",()=>setMode("practice"));
+function applyLang(){
+  document.documentElement.lang=lang;
+  $("langEn").setAttribute("aria-pressed",lang==="en");
+  $("langBn").setAttribute("aria-pressed",lang==="bn");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[lang][k])el.textContent=I18N[lang][k]});
+  $("howList").innerHTML=I18N[lang].howItems.map(s=>"<li>"+s+"</li>").join("");
+  if(puzzle)render();
+  if(won)$("winText").textContent=I18N[lang].winText(fmt(seconds),hintsUsed);
+}
+$("langEn").addEventListener("click",()=>{lang="en";store.set("wingora-lang","en");applyLang()});
+$("langBn").addEventListener("click",()=>{lang="bn";store.set("wingora-lang","bn");applyLang()});
+applyLang();
+setMode("daily");
 </script>
 </body>
 </html>
