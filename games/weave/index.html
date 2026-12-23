@@ -171,13 +171,16 @@ how:"How to play",streak:"Day streak",solved:"Solved",found:"Words found",time:"
 daily:"📅 Daily 6×6",easy:"Easy 5×5",medium:"Medium 6×6",hard:"Hard 7×7",
 undo:"↩ Undo",hint:"💡 Hint",reset:"Reset",newGame:"New puzzle",close:"Close",next:"Next puzzle →",admire:"Admire board",share:"📤 Share result",
 sideTitle:"How it works",
-sideBody:"<ul><li><b>Drag</b> through adjacent letters (up/down/left/right) to trace a word, then let go.</li><li>Find every hidden word — together they use <b>every letter tile exactly once</b>. Gray walls are blocked.</li><li>Tap a finished word to select it, then <b>Undo</b> to remove it. <b>Hint</b> reveals the next letter.</li><li>Keyboard: arrows trace, <b>Enter</b> starts/submits, <b>Backspace</b> steps back.</li></ul>",
+sideBody:"<ul><li>Trace <b>one word at a time</b>: <b>drag</b> through adjacent letters, or <b>tap them one by one</b>. The moment a hidden word is complete it locks in — then trace the next word.</li><li>Find every hidden word — together they use <b>every letter tile exactly once</b>. Gray walls are blocked.</li><li>Words can be found in any order. Tap a finished word to select it, then <b>Undo</b> to remove it. <b>Hint</b> traces the next letter for you.</li><li>Keyboard: arrows trace, <b>Enter</b> starts/submits, <b>Backspace</b> steps back.</li></ul>",
 bestTitle:"Best times",bestNone:"—",
 footer:"Weave · a Wingora daily puzzle · wingora.tech",
-start:n=>"Trace one of the "+n+" hidden words. Drag through the letters!",
-placeholder:"Drag through letters to trace a word…",
+start:n=>"Trace one word at a time — "+n+" hidden words. Drag, or tap letter by letter!",
+placeholder:"Trace one word — drag or tap letter by letter…",
 letters:n=>n+" letters",
 good:w=>"“"+w+"” — woven in! 🎉",
+nextWord:(w,done,total)=>"“"+w+"” locked in ✓ ("+done+"/"+total+") — now trace the next word!",
+keepTracing:w=>"“"+w+"” — keep tapping the next letters, or drag to finish the word.",
+notNext:"That letter isn't next to your path — tap a neighbouring letter, or Undo to start over.",
 bad:w=>"“"+w+"” isn't one of the hidden words. Try another path.",
 wrongLen:(lens)=>"Hidden words left are "+lens+" letters long — trace a full word.",
 already:"That word is already found.",
@@ -193,19 +196,22 @@ copied:"Result copied — paste it anywhere to share!",
 wTime:"Time",wHints:"Hints",wErrors:"Mistakes",wStreak:"Streak",
 cellLabel:(r,c,ch)=>"Row "+(r+1)+", column "+(c+1)+(ch?", letter "+ch:", wall"),
 howTitle:"How to play Weave",
-howBody:"<p>Hidden words are woven through the grid as winding paths. Find them all and <b>every letter tile is used exactly once</b> — only the gray walls remain.</p><ul><li><b>Drag</b> across neighbouring letters (no diagonals, no crossing walls) and release to submit. Dragging back over your path undoes steps.</li><li>The slots show each word's length: Easy 5×5 hides 3, 4, 6 and 7 letters; Medium 6×6 hides 5, 6, 8, 9; Hard 7×7 hides five words up to 11 letters.</li><li>A wrong path costs nothing. Tap a finished word + <b>Undo</b> to free its tiles if you painted yourself into a corner.</li><li><b>Hint</b> glows the next letter of a word. Keyboard tracing works too.</li><li>The Daily (Medium) is the same for everyone today; other sizes are endless.</li></ul><p>Tip: corners and dead-ends must belong to a word's start or end — plan around them first.</p>"},
+howBody:"<p>Hidden words are woven through the grid as winding paths. Find them all and <b>every letter tile is used exactly once</b> — only the gray walls remain.</p><ul><li>Trace <b>one word at a time</b>: <b>drag</b> across neighbouring letters (no diagonals, no crossing walls), or <b>tap the letters one by one</b>. As soon as the letters spell a hidden word it locks in with its colour and its slot gets a ✓ — then guess the next word. Dragging back over your path undoes steps; a wrong word bounces back and costs nothing.</li><li>The slots show each word's length: Easy 5×5 hides 3, 4, 6 and 7 letters; Medium 6×6 hides 5, 6, 8, 9; Hard 7×7 hides five words up to 11 letters.</li><li>A wrong path costs nothing. Tap a finished word + <b>Undo</b> to free its tiles if you painted yourself into a corner.</li><li><b>Hint</b> traces the next letter of a word for you — keep pressing to reveal the whole word. Keyboard tracing works too.</li><li>The Daily (Medium) is the same for everyone today; other sizes are endless.</li></ul><p>Tip: corners and dead-ends must belong to a word's start or end — plan around them first.</p>"},
 bn:{eyebrow:"উইংগোরা · প্রতিদিনের শব্দ-পাজল",tagline:"অক্ষরের গ্রিডে লুকানো শব্দগুলো এঁকেবেঁকে গেছে। প্রতিটি টেনে বের করুন — প্রতিটি টাইল ঠিক একবার, দেয়াল পথ আটকায়।",
 how:"কীভাবে খেলবেন",streak:"দিনের ধারা",solved:"সমাধান",found:"পাওয়া শব্দ",time:"সময়",
 daily:"📅 দৈনিক ৬×৬",easy:"সহজ ৫×৫",medium:"মাঝারি ৬×৬",hard:"কঠিন ৭×৭",
 undo:"↩ ফিরিয়ে নিন",hint:"💡 ইঙ্গিত",reset:"রিসেট",newGame:"নতুন পাজল",close:"বন্ধ করুন",next:"পরের পাজল →",admire:"বোর্ড দেখুন",share:"📤 ফল শেয়ার করুন",
 sideTitle:"কীভাবে কাজ করে",
-sideBody:"<ul><li>পাশাপাশি অক্ষরের ওপর <b>ড্র্যাগ</b> করে (ওপর/নিচ/বাঁ/ডান) শব্দ টানুন, তারপর ছাড়ুন।</li><li>সব লুকানো শব্দ খুঁজুন — সব মিলে <b>প্রতিটি অক্ষর-টাইল ঠিক একবার</b> ব্যবহৃত হয়। ধূসর দেয়াল বন্ধ।</li><li>শেষ করা শব্দে ট্যাপ করে বেছে নিন, তারপর <b>ফিরিয়ে নিন</b> দিয়ে সরান। <b>ইঙ্গিত</b> পরের অক্ষর দেখায়।</li><li>কীবোর্ড: তীর চিহ্নে টানুন, <b>Enter</b>-এ শুরু/জমা, <b>Backspace</b>-এ এক ধাপ পেছনে।</li></ul>",
+sideBody:"<ul><li><b>একটা করে শব্দ</b> টানুন: পাশাপাশি অক্ষরের ওপর <b>ড্র্যাগ</b> করুন, বা <b>একটা একটা করে ট্যাপ</b> করুন। লুকানো শব্দটা সম্পূর্ণ হলেই লক হয়ে যাবে — তারপর পরের শব্দটা টানুন।</li><li>সব লুকানো শব্দ খুঁজুন — সব মিলে <b>প্রতিটি অক্ষর-টাইল ঠিক একবার</b> ব্যবহৃত হয়। ধূসর দেয়াল বন্ধ।</li><li>যেকোনো ক্রমে শব্দ খুঁজতে পারেন। শেষ করা শব্দে ট্যাপ করে বেছে নিন, তারপর <b>ফিরিয়ে নিন</b> দিয়ে সরান। <b>ইঙ্গিত</b> পরের অক্ষরটা টেনে দেয়।</li><li>কীবোর্ড: তীর চিহ্নে টানুন, <b>Enter</b>-এ শুরু/জমা, <b>Backspace</b>-এ এক ধাপ পেছনে।</li></ul>",
 bestTitle:"সেরা সময়",bestNone:"—",
 footer:"উইভ · উইংগোরার প্রতিদিনের পাজল · wingora.tech",
-start:n=>n+"টি লুকানো শব্দের একটি টানুন। অক্ষরের ওপর ড্র্যাগ করুন!",
-placeholder:"অক্ষরের ওপর ড্র্যাগ করে শব্দ টানুন…",
+start:n=>"একটা করে শব্দ টানুন — "+n+"টি লুকানো শব্দ। ড্র্যাগ করুন, বা একটা একটা অক্ষরে ট্যাপ করুন!",
+placeholder:"একটা শব্দ টানুন — ড্র্যাগ করুন বা একটা একটা অক্ষরে ট্যাপ করুন…",
 letters:n=>n+"টি অক্ষর",
 good:w=>"“"+w+"” — বোনা হয়ে গেছে! 🎉",
+nextWord:(w,done,total)=>"“"+w+"” লক হয়ে গেছে ✓ ("+done+"/"+total+") — এবার পরের শব্দটা টানুন!",
+keepTracing:w=>"“"+w+"” — পরের অক্ষরগুলোতে ট্যাপ করতে থাকুন, বা ড্র্যাগ করে শব্দটা শেষ করুন।",
+notNext:"ওই অক্ষরটা আপনার পথের পাশে নেই — পাশের অক্ষরে ট্যাপ করুন, বা ফিরিয়ে নিন দিয়ে আবার শুরু করুন।",
 bad:w=>"“"+w+"” লুকানো শব্দগুলোর একটি নয়। অন্য পথে চেষ্টা করুন।",
 wrongLen:lens=>"বাকি শব্দগুলো "+lens+" অক্ষরের — পুরো শব্দ টানুন।",
 already:"এই শব্দটি আগেই পাওয়া গেছে।",
@@ -221,7 +227,7 @@ copied:"ফল কপি হয়েছে — যেকোনো জায়�
 wTime:"সময়",wHints:"ইঙ্গিত",wErrors:"ভুল",wStreak:"ধারা",
 cellLabel:(r,c,ch)=>"সারি "+(r+1)+", কলাম "+(c+1)+(ch?", অক্ষর "+ch:", দেয়াল"),
 howTitle:"উইভ কীভাবে খেলবেন",
-howBody:"<p>লুকানো শব্দগুলো গ্রিডে এঁকেবেঁকে যাওয়া পথে বোনা আছে। সবগুলো পেলে <b>প্রতিটি অক্ষর-টাইল ঠিক একবার</b> ব্যবহৃত হবে — শুধু ধূসর দেয়াল বাকি থাকবে।</p><ul><li>পাশাপাশি অক্ষরের ওপর <b>ড্র্যাগ</b> করুন (কোণাকুণি নয়, দেয়াল পেরোনো নয়) আর ছেড়ে জমা দিন। পথের ওপর ফিরে ড্র্যাগ করলে ধাপ ফিরে আসে।</li><li>ঘরগুলোতে প্রতিটি শব্দের দৈর্ঘ্য দেখা যায়: সহজ ৫×৫-এ ৩, ৪, ৬, ৭ অক্ষর; মাঝারি ৬×৬-এ ৫, ৬, ৮, ৯; কঠিন ৭×৭-এ সর্বোচ্চ ১১ অক্ষরের পাঁচটি শব্দ।</li><li>ভুল পথে কিছু হারাবেন না। আটকে গেলে শেষ করা শব্দে ট্যাপ করে <b>ফিরিয়ে নিন</b> দিয়ে টাইল ছাড়ুন।</li><li><b>ইঙ্গিত</b> একটি শব্দের পরের অক্ষর জ্বালিয়ে দেয়। কীবোর্ডেও টানা যায়।</li><li>দৈনিক (মাঝারি) আজ সবার জন্য একই; অন্য আকার শেষহীন।</li></ul><p>পরামর্শ: কোণ আর বন্ধ প্রান্ত কোনো শব্দের শুরু বা শেষ হতেই হবে — আগে সেগুলো নিয়ে ভাবুন।</p>"}
+howBody:"<p>লুকানো শব্দগুলো গ্রিডে এঁকেবেঁকে যাওয়া পথে বোনা আছে। সবগুলো পেলে <b>প্রতিটি অক্ষর-টাইল ঠিক একবার</b> ব্যবহৃত হবে — শুধু ধূসর দেয়াল বাকি থাকবে।</p><ul><li><b>একটা করে শব্দ</b> টানুন: পাশাপাশি অক্ষরের ওপর <b>ড্র্যাগ</b> করুন (কোণাকুণি নয়, দেয়াল পেরোনো নয়), বা <b>একটা একটা অক্ষরে ট্যাপ</b> করুন। অক্ষরগুলো লুকানো শব্দ হলেই রঙসহ লক হয়ে যাবে আর ঘরে ✓ আসবে — তারপর পরের শব্দটা অনুমান করুন। পথের ওপর ফিরে ড্র্যাগ করলে ধাপ ফিরে আসে; ভুল শব্দ ফিরে আসে, কিছু হারাবেন না।</li><li>ঘরগুলোতে প্রতিটি শব্দের দৈর্ঘ্য দেখা যায়: সহজ ৫×৫-এ ৩, ৪, ৬, ৭ অক্ষর; মাঝারি ৬×৬-এ ৫, ৬, ৮, ৯; কঠিন ৭×৭-এ সর্বোচ্চ ১১ অক্ষরের পাঁচটি শব্দ।</li><li>ভুল পথে কিছু হারাবেন না। আটকে গেলে শেষ করা শব্দে ট্যাপ করে <b>ফিরিয়ে নিন</b> দিয়ে টাইল ছাড়ুন।</li><li><b>ইঙ্গিত</b> একটি শব্দের পরের অক্ষরটা টেনে দেয় — চাপতে থাকলে পুরো শব্দটাই দেখা যাবে। কীবোর্ডেও টানা যায়।</li><li>দৈনিক (মাঝারি) আজ সবার জন্য একই; অন্য আকার শেষহীন।</li></ul><p>পরামর্শ: কোণ আর বন্ধ প্রান্ত কোনো শব্দের শুরু বা শেষ হতেই হবে — আগে সেগুলো নিয়ে ভাবুন।</p>"}
 };
 let lang="en";try{lang=localStorage.getItem("wingora-lang")||"en"}catch(e){}
 if(lang!=="bn")lang="en";const t=()=>T[lang];
@@ -325,6 +331,7 @@ const EMOJI=["🟩","🟧","🟥","🟪","🟦"];
 let mode="daily",puzzle=null,completed=[],currentPath=[],selectedSlot=null,hintCell=null;
 let won=false,hints=0,errors=0,elapsed=0,timerId=null,dragging=false;
 let dragPointerId=null,dragPoint=null,lastPointerClient=null; /* dragPoint: {x,y} in cell units */
+let dragStartClient=null,dragMaxDist=0,pendingRestartCell=null,justLocked=false,rejectTimer=null;
 let store={streak:0,solved:0,lastDaily:"",best:{},daily:null};
 try{const s=JSON.parse(localStorage.getItem("wingora-weave")||"null");if(s)store=Object.assign(store,s)}catch(e){}
 function save(){try{localStorage.setItem("wingora-weave",JSON.stringify(store))}catch(e){}}
@@ -337,7 +344,8 @@ function startTimer(){
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
 function newPuzzle(){
   won=false;completed=[];currentPath=[];selectedSlot=null;hintCell=null;hints=0;errors=0;elapsed=0;
-  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;
+  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;justLocked=false;pendingRestartCell=null;
+  if(rejectTimer){clearTimeout(rejectTimer);rejectTimer=null}
   if(mode==="daily")puzzle=generatePuzzle("medium",hashSeed("weave-"+todayKey()));
   else puzzle=generatePuzzle(mode,(Math.random()*1e9)>>>0);
   if(mode==="daily"&&dailyDoneToday()){
@@ -509,7 +517,7 @@ function isBlocked(r,c){
      backtracks (truncates) to that cell
    - other already-traced cells cannot be revisited */
 function stepInto(r,c){
-  if(won||isBlocked(r,c))return false;
+  if(won||justLocked||rejectTimer||isBlocked(r,c))return false;
   const len=currentPath.length;
   if(!len){hintCell=null;currentPath.push([r,c]);sfx.step(0);render();return true}
   const last=currentPath[len-1];
@@ -525,30 +533,35 @@ function stepInto(r,c){
   }
   if(dist===1){
     hintCell=null;currentPath.push([r,c]);
-    sfx.step(currentPath.length-1);render();return true;
+    sfx.step(currentPath.length-1);render();checkAutoLock();return true;
   }
-  if(Math.abs(dr)===1&&Math.abs(dc)===1){
-    for(const[ir,ic]of[[last[0],c],[r,last[1]]]){
-      if(!isBlocked(ir,ic)&&!currentPath.some(([pr,pc])=>pr===ir&&pc===ic)){
-        if(stepInto(ir,ic))return stepInto(r,c);
-      }
-    }
-  }
+  /* diagonals never add letters: only orthogonal steps count, exactly
+     like the original game, so a slanted drag cannot insert a wrong tile */
   return false;
 }
-function submitPath(){
-  if(!currentPath.length)return;
+/* One word at a time: the instant the traced letters spell a remaining
+   hidden word it locks in (colour + slot checkmark), then the player
+   traces the next word. Any order, any path that spells the word. */
+function lockWord(slotIdx,word){
+  completed.push({word,path:currentPath.slice(),slotIdx});
+  currentPath=[];selectedSlot=null;hintCell=null;justLocked=true;
+  render();sfx.word();
+  if(completed.length===puzzle.solutions.length)win();
+  else setMsg(t().nextWord(word,completed.length,puzzle.solutions.length),"good");
+}
+function checkAutoLock(){
+  if(currentPath.length<2)return false;
   const word=currentWord();
-  if(currentPath.length<2)return; /* single tap = anchor, keep tracing */
   const slotIdx=puzzle.solutions.findIndex((sol,i)=>
     sol.word===word&&!completed.some(cw=>cw.slotIdx===i));
-  if(slotIdx>=0){
-    completed.push({word,path:currentPath.slice(),slotIdx});
-    currentPath=[];selectedSlot=null;render();sfx.word();
-    if(completed.length===puzzle.solutions.length)win();
-    else setMsg(t().good(word),"good");
-    return;
-  }
+  if(slotIdx<0)return false;
+  lockWord(slotIdx,word);return true;
+}
+function submitPath(){
+  if(!currentPath.length||rejectTimer)return;
+  const word=currentWord();
+  if(currentPath.length<2)return; /* single tap = anchor, keep tracing */
+  if(checkAutoLock())return;
   if(completed.some(cw=>cw.word===word)){setMsg(t().already,"bad");currentPath=[];render();return}
   const remaining=[...new Set(puzzle.solutions
     .filter((sol,i)=>!completed.some(cw=>cw.slotIdx===i)).map(sol=>sol.word.length))].sort((a,b)=>a-b);
@@ -556,7 +569,9 @@ function submitPath(){
   const b=$("board");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
   if(remaining.includes(word.length)){errors++;setMsg(t().bad(word),"bad")}
   else setMsg(t().wrongLen(remaining.join(", ")),"bad");
-  currentPath=[];render();
+  /* bounce back: keep the wrong path visible a moment, then clear it */
+  rejectTimer=setTimeout(()=>{rejectTimer=null;currentPath=[];render()},520);
+  render();
 }
 function shareText(){
   const rows=[];
@@ -638,23 +653,35 @@ function cellAtPoint(p){
 }
 function cellFromEvent(e){return cellAtPoint(boardPointXY(e.clientX,e.clientY))}
 board.addEventListener("pointerdown",e=>{
-  if(won||dragging)return;
+  if(won||dragging||rejectTimer)return;
   if(e.button!==undefined&&e.button!==0)return; /* primary button / touch only */
   const[r,c]=cellFromEvent(e);
   const owner=ownerOf(r,c);
   if(owner){selectedSlot=selectedSlot===owner.slotIdx?null:owner.slotIdx;sfx.tap();render();return}
   if(puzzle.grid[r][c]==="#")return;
   e.preventDefault();
-  /* tap-tap: continuing an anchored path, or tapping its last cell to submit/clear */
+  justLocked=false;pendingRestartCell=null;
+  dragStartClient={x:e.clientX,y:e.clientY};dragMaxDist=0;
   if(currentPath.length){
     const last=currentPath[currentPath.length-1];
     if(last[0]===r&&last[1]===c){
+      /* tap the head to submit a drag-traced word, or clear a lone anchor */
       if(currentPath.length>=2)submitPath();
       else{currentPath=[];render();setMsg(t().clearedPath)}
       return;
     }
-    if(Math.abs(last[0]-r)+Math.abs(last[1]-c)!==1&&!currentPath.some(([pr,pc])=>pr===r&&pc===c))
-      currentPath=[];
+    const adjacent=Math.abs(last[0]-r)+Math.abs(last[1]-c)===1;
+    const inPath=currentPath.some(([pr,pc])=>pr===r&&pc===c);
+    if(!adjacent&&!inPath){
+      /* A tap here must not destroy the word being guessed letter by
+         letter; only a real drag starting here restarts tracing. */
+      pendingRestartCell=[r,c];
+      dragging=true;dragPointerId=e.pointerId;selectedSlot=null;
+      dragPoint=boardPointXY(e.clientX,e.clientY);
+      lastPointerClient={x:e.clientX,y:e.clientY};
+      try{board.setPointerCapture(e.pointerId)}catch(err){}
+      return;
+    }
   }
   dragging=true;dragPointerId=e.pointerId;selectedSlot=null;
   dragPoint=boardPointXY(e.clientX,e.clientY);
@@ -666,6 +693,14 @@ board.addEventListener("pointerdown",e=>{
 board.addEventListener("pointermove",e=>{
   if(!dragging||won||e.pointerId!==dragPointerId)return;
   e.preventDefault();
+  if(dragStartClient)dragMaxDist=Math.max(dragMaxDist,
+    Math.hypot(e.clientX-dragStartClient.x,e.clientY-dragStartClient.y));
+  if(justLocked){dragPoint=boardPointXY(e.clientX,e.clientY);renderPaths();return}
+  if(pendingRestartCell){
+    if(dragMaxDist<=14)return; /* still just a tap: keep the current word */
+    const[pr,pc]=pendingRestartCell;pendingRestartCell=null;
+    currentPath=[];stepInto(pr,pc);
+  }
   const events=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
   for(const ev of events){
     const from=lastPointerClient||{x:ev.clientX,y:ev.clientY};
@@ -685,8 +720,23 @@ board.addEventListener("pointermove",e=>{
 function endDrag(e,submit){
   if(!dragging)return;
   if(e&&e.pointerId!==undefined&&e.pointerId!==dragPointerId)return;
-  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;
-  if(submit&&currentPath.length>=2)submitPath();
+  if(e&&dragStartClient&&e.clientX!==undefined)dragMaxDist=Math.max(dragMaxDist,
+    Math.hypot(e.clientX-dragStartClient.x,e.clientY-dragStartClient.y));
+  dragging=false;dragPointerId=null;dragPoint=null;lastPointerClient=null;dragStartClient=null;
+  if(pendingRestartCell){
+    pendingRestartCell=null;
+    const b=$("board");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+    sfx.error();setMsg(t().notNext,"bad");render();return;
+  }
+  if(justLocked){justLocked=false;renderPaths();return}
+  if(!submit){renderPaths();return}
+  /* A tap adds one letter and keeps the word open for the next tap —
+     guessing letter by letter. Only a drag submits on release. */
+  if(dragMaxDist<12){
+    if(currentPath.length)setMsg(t().keepTracing(currentWord()));
+    render();return;
+  }
+  if(currentPath.length>=2)submitPath();
   else renderPaths();
 }
 board.addEventListener("pointerup",e=>endDrag(e,true));
@@ -704,7 +754,8 @@ board.addEventListener("keydown",e=>{
   }else if(e.key==="Enter"||e.key===" "){
     e.preventDefault();
     if(!currentPath.length)stepInto(r,c);
-    else submitPath();
+    else if(!checkAutoLock())submitPath();
+    justLocked=false;
     /* render() rebuilt the grid, so restore focus or arrows go nowhere */
     const f=currentPath.length?currentPath[currentPath.length-1]:[r,c];
     const el=board.querySelector('[data-r="'+f[0]+'"][data-c="'+f[1]+'"]');if(el)el.focus();
@@ -718,6 +769,7 @@ board.addEventListener("keydown",e=>{
 });
 function undoAction(){
   if(won)return;
+  if(rejectTimer){clearTimeout(rejectTimer);rejectTimer=null}
   if(currentPath.length){currentPath=[];sfx.tap();render();setMsg(t().clearedPath);return}
   if(!completed.length)return;
   const idx=selectedSlot!==null?completed.findIndex(cw=>cw.slotIdx===selectedSlot):completed.length-1;
@@ -727,17 +779,18 @@ function undoAction(){
 $("undoBtn").addEventListener("click",undoAction);
 $("resetBtn").addEventListener("click",()=>{
   if(won)return;
-  completed=[];currentPath=[];selectedSlot=null;hintCell=null;hints=0;errors=0;elapsed=0;
+  completed=[];currentPath=[];selectedSlot=null;hintCell=null;hints=0;errors=0;elapsed=0;justLocked=false;
+  if(rejectTimer){clearTimeout(rejectTimer);rejectTimer=null}
   render();setMsg(t().resetDone);startTimer();
 });
 $("hintBtn").addEventListener("click",()=>{
-  if(won)return;
+  if(won||rejectTimer)return;
+  justLocked=false;
   const occupied=new Set(completed.flatMap(cw=>cw.path.map(([r,c])=>r+","+c)));
   const free=puzzle.solutions.map((sol,i)=>({sol,i}))
     .filter(o=>!completed.some(cw=>cw.slotIdx===o.i)&&o.sol.path.every(([r,c])=>!occupied.has(r+","+c)));
   if(!free.length){
     if(completed.length===puzzle.solutions.length){setMsg(t().hintAll,"good");return}
-    /* an alternative placement blocks every solution path — free one word */
     const conflict=completed.findIndex(cw=>{
       const sol=puzzle.solutions[cw.slotIdx];
       return !(cw.path.length===sol.path.length&&cw.path.every(([r,c],i)=>sol.path[i][0]===r&&sol.path[i][1]===c));
@@ -746,17 +799,25 @@ $("hintBtn").addEventListener("click",()=>{
     return;
   }
   hints++;
-  /* prefer continuing the player's current path if it matches a solution prefix */
+  /* Progressive hint, like the original: trace the next letter of a word.
+     A wrong partial path is trimmed back to its longest valid prefix. */
   let target=free[0],prefix=0;
   if(currentPath.length){
-    const match=free.find(o=>currentPath.every(([r,c],i)=>o.sol.path[i]&&o.sol.path[i][0]===r&&o.sol.path[i][1]===c));
-    if(match){target=match;prefix=currentPath.length}
-    else currentPath=[];
+    for(const o of free){
+      let k=0;
+      while(k<currentPath.length&&k<o.sol.path.length&&
+        currentPath[k][0]===o.sol.path[k][0]&&currentPath[k][1]===o.sol.path[k][1])k++;
+      if(k>prefix){prefix=k;target=o}
+    }
+    currentPath=currentPath.slice(0,prefix);
   }
-  const nextCell=target.sol.path[Math.min(prefix,target.sol.path.length-1)];
-  hintCell=nextCell;render();sfx.tap();
-  const ch=puzzle.grid[nextCell[0]][nextCell[1]];
+  const nextLen=Math.min(prefix+1,target.sol.path.length);
+  currentPath=target.sol.path.slice(0,nextLen).map(p=>p.slice());
+  hintCell=currentPath[currentPath.length-1];
+  render();sfx.step(nextLen-1);
+  const ch=puzzle.grid[hintCell[0]][hintCell[1]];
   setMsg(prefix>0?t().hintMsg(ch,target.sol.word.length):t().hintStart(ch,target.sol.word.length));
+  checkAutoLock(); /* final hint letter locks the word in */
 });
 $("newBtn").addEventListener("click",()=>{if(mode==="daily")mode="medium";newPuzzle()});
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;newPuzzle()}));
