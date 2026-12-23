@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NexusClue — Wingora</title>
-<meta name="description" content="Reveal up to five clues and guess the hidden theme. Fewer clues, higher score. A daily Wingora puzzle.">
+<meta name="description" content="Five clues, one hidden theme. Guess early for more XP — wrong guesses unlock the next clue. A daily Wingora puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -13,44 +13,53 @@
 body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,122,138,.18),transparent 60%),radial-gradient(700px 420px at -10% 110%,rgba(154,123,255,.26),transparent 60%),var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 h1,h2{font-family:Sora,"Hind Siliguri",system-ui,sans-serif}
 a{color:inherit}.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 56px}
-.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-weight:700;background:rgba(33,26,69,.75)}
 .back:hover{border-color:var(--amber);color:var(--amber)}.spacer{flex:1}
-.pillbtn{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(33,26,69,.75);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.pillbtn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(33,26,69,.75);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .pillbtn:hover{border-color:var(--teal)}
 .hero{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
 .eyebrow{letter-spacing:.18em;text-transform:uppercase;color:var(--coral);font-weight:700;font-size:.78rem;margin:0 0 6px}
 h1{font-size:clamp(2rem,7vw,3.4rem);margin:0;line-height:1.02}h1 .accent{color:var(--coral)}
 .tagline{color:var(--muted);margin:10px 0 0;max-width:560px;font-size:1.05rem;line-height:1.55}
 .stats{display:flex;gap:10px;flex-wrap:wrap}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-width:92px;text-align:center}
-.stat b{display:block;font-family:Sora,system-ui,sans-serif;font-size:1.35rem;color:var(--amber)}
-.stat span{color:var(--muted);font-size:.82rem;font-weight:600}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;min-width:86px;text-align:center}
+.stat b{display:block;font-family:Sora,system-ui,sans-serif;font-size:1.3rem;color:var(--amber)}
+.stat span{color:var(--muted);font-size:.8rem;font-weight:600}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
 .card{background:linear-gradient(180deg,rgba(42,33,96,.65),rgba(33,26,69,.9));border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
-.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.mode{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mode{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
 .mode[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.daily-done{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(79,216,196,.14);border:1px solid var(--teal);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700}
+.daily-done.show{display:flex}
+.daily-done button{margin-left:auto;min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:var(--teal);color:#07332c;font:inherit;font-weight:800;cursor:pointer}
 .scorebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .scorebar .worth{font-weight:700;color:var(--muted)}
 .scorebar .worth b{color:var(--amber);font-family:Sora,system-ui,sans-serif;font-size:1.25rem}
+.diffbadge{border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:800;color:#1b1440}
 .dots{display:flex;gap:6px}
 .dots i{width:14px;height:14px;border-radius:50%;background:rgba(185,178,221,.25);border:1px solid var(--line)}
 .dots i.on{background:var(--coral);border-color:var(--coral)}
+.dots i.win{background:var(--teal);border-color:var(--teal)}
 .clues{display:grid;gap:10px}
-.clue{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(20,16,42,.55);min-height:60px}
+.clue{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(20,16,42,.55);min-height:60px}
 .clue .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:Sora,system-ui,sans-serif;font-weight:800;color:var(--muted)}
 .clue.open .n{background:var(--coral);border-color:var(--coral);color:#2b0a10}
-.clue p{margin:4px 0 0;line-height:1.55;font-size:1.02rem}
+.clue p{margin:0;line-height:1.4;font-size:1.12rem;font-family:Sora,"Hind Siliguri",sans-serif;font-weight:700}
 .clue.locked p{color:var(--muted);letter-spacing:.35em}
-.clue{animation:pop .35s}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.clue.fresh{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.hintbox{display:none;background:rgba(255,180,84,.13);border:1px solid var(--amber);border-radius:14px;padding:12px 16px;margin-top:14px;line-height:1.55}
+.hintbox.show{display:block}
 .guessrow{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .guessrow input{flex:1 1 220px;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:rgba(20,16,42,.7);color:var(--ink);font:inherit;font-size:1.05rem;padding:10px 16px;min-width:0}
 .guessrow input:focus{outline:none;border-color:var(--amber)}
 .guessrow input::placeholder{color:var(--muted)}
 .btn{min-height:52px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .btn:hover{border-color:var(--teal)}.btn.primary{background:var(--amber);border-color:var(--amber);color:#241505}
+.btn.share{background:var(--teal);border-color:var(--teal);color:#07332c}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .controls .btn{flex:1;min-height:48px}
@@ -63,18 +72,32 @@ h1{font-size:clamp(2rem,7vw,3.4rem);margin:0;line-height:1.02}h1 .accent{color:v
 .scoretable{display:grid;gap:6px;margin-top:12px}
 .scoretable div{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:7px 12px;color:var(--muted);font-weight:600}
 .scoretable b{color:var(--amber)}
+.archive{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px;max-height:264px;overflow:auto;padding-right:2px}
+.archive button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(20,16,42,.55);color:var(--muted);font:inherit;font-weight:700;cursor:pointer;position:relative}
+.archive button:hover{border-color:var(--teal);color:var(--ink)}
+.archive button.current{border-color:var(--amber);color:var(--amber)}
+.archive button.solved{color:var(--teal);border-color:rgba(79,216,196,.55)}
 .modal{position:fixed;inset:0;background:rgba(10,7,28,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
 .modal.open{display:flex}
 .modal-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:26px}
 .modal-box h2{margin:0 0 12px}.modal-box p,.modal-box li{color:var(--muted);line-height:1.65}
-.win{text-align:center}.win .big{font-size:3rem;line-height:1}
-.win .answer{font-family:Sora,system-ui,sans-serif;font-size:1.7rem;color:var(--teal);margin:8px 0}
+.win{text-align:center;animation:winpop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes winpop{from{opacity:0;transform:scale(.82) translateY(26px)}}
+.win .big{font-size:3rem;line-height:1;animation:bounce 1s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.win .answer{font-family:Sora,system-ui,sans-serif;font-size:1.6rem;color:var(--teal);margin:8px 0;line-height:1.3}
+.win .explain{background:rgba(20,16,42,.55);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-align:left}
+.winstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.winstats div{background:rgba(20,16,42,.55);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.winstats b{display:block;font-family:Sora,sans-serif;font-size:1.15rem;color:var(--amber)}
+.winstats span{color:var(--muted);font-size:.74rem;font-weight:700}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
-.confetti i{position:absolute;top:-14px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.confetti i{position:absolute;top:-16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
-@media(max-width:480px){.card{padding:16px 12px}.stat{min-width:78px;padding:8px 8px}.btn{padding:10px 14px}}
+@media(max-width:480px){.card{padding:16px 12px}.stat{min-width:72px;padding:8px}.btn{padding:10px 12px}.winstats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 </style>
 </head>
 <body>
@@ -82,6 +105,7 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
   <div class="topbar">
     <a class="back" href="../../" aria-label="Back to Wingora">← Wingora</a>
     <div class="spacer"></div>
+    <button class="pillbtn" id="soundBtn" type="button" aria-label="Sound on or off"></button>
     <button class="pillbtn" id="howBtn" type="button"></button>
     <button class="pillbtn" id="langBtn" type="button" aria-label="Switch language / ভাষা বদলান">EN | বাং</button>
   </div>
@@ -91,6 +115,7 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
       <div class="stat"><b id="statStreak">0</b><span id="lblStreak"></span></div>
       <div class="stat"><b id="statScore">0</b><span id="lblScore"></span></div>
       <div class="stat"><b id="statSolved">0</b><span id="lblSolved"></span></div>
+      <div class="stat"><b id="statTime">0:00</b><span id="lblTime"></span></div>
     </div>
   </header>
   <main class="layout">
@@ -99,12 +124,15 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
         <button class="mode" type="button" data-mode="daily"></button>
         <button class="mode" type="button" data-mode="endless"></button>
       </div>
+      <div class="daily-done" id="dailyDone"><span id="dailyDoneText"></span><button id="dailyShareBtn" type="button"></button></div>
       <div class="scorebar">
         <span class="worth" id="worth"></span>
+        <span class="diffbadge" id="diffBadge"></span>
         <div class="spacer"></div>
         <div class="dots" id="dots" aria-hidden="true"></div>
       </div>
       <div class="clues" id="clues"></div>
+      <div class="hintbox" id="hintBox"></div>
       <form class="guessrow" id="guessForm">
         <input id="guessInput" type="text" autocomplete="off" autocapitalize="words" aria-label="Your guess">
         <button class="btn primary" id="guessBtn" type="submit"></button>
@@ -112,14 +140,16 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
       <div class="history" id="history" aria-label="Wrong guesses"></div>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
       <div class="controls">
-        <button class="btn" id="revealBtn" type="button"></button>
-        <button class="btn" id="giveUpBtn" type="button"></button>
+        <button class="btn" id="hintBtn" type="button"></button>
+        <button class="btn" id="skipBtn" type="button"></button>
         <button class="btn" id="newBtn" type="button"></button>
       </div>
     </section>
     <aside class="card side">
       <h2 id="sideTitle"></h2><div id="sideBody"></div>
       <div class="scoretable" id="scoreTable"></div>
+      <h2 id="archiveTitle" style="margin-top:20px"></h2>
+      <div class="archive" id="archive"></div>
     </aside>
   </main>
   <footer id="footer"></footer>
@@ -130,216 +160,386 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
 </div>
 <div class="modal" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
   <div class="modal-box win"><div class="big" id="winEmoji" aria-hidden="true">🎯</div><h2 id="winTitle"></h2>
-  <div class="answer" id="winAnswer"></div><p id="winBody"></p>
-  <div class="controls"><button class="btn" id="winClose" type="button"></button><button class="btn primary" id="winNext" type="button"></button></div></div>
+  <div class="answer" id="winAnswer"></div><p id="winBody"></p><p class="explain" id="winExplain"></p>
+  <div class="winstats" id="winStats"></div>
+  <div class="controls"><button class="btn share" id="winShare" type="button"></button><button class="btn" id="winClose" type="button"></button><button class="btn primary" id="winNext" type="button"></button></div></div>
 </div>
 <script>
 "use strict";
-/* Theme bank: answer, accepted synonyms, 5 clues from vague to giveaway.
-   Clues are in English (the guessing language); all UI is EN/BN. */
-const THEMES=[
-{a:"The Ocean",s:["ocean","sea","the sea","oceans"],c:["It covers most of the planet's surface.","Sailors have crossed it for thousands of years.","It has tides pulled by the Moon.","Whales, sharks and coral reefs live in it.","Salt water as far as the eye can see — waves, beaches and deep blue."]},
-{a:"A Library",s:["library","libraries","book library"],c:["It is famous for being quiet.","You need a card to take things home from here.","Rows and rows of shelves fill the room.","Librarians help you find what you need.","Thousands of books, free to borrow."]},
-{a:"Winter",s:["winter","winter season"],c:["Days get shorter and nights get longer.","People wear their warmest clothes.","Hot tea tastes extra good now.","In many places, snow covers the ground.","The coldest season of the year."]},
-{a:"A Bicycle",s:["bicycle","bike","cycle"],c:["It has two wheels and no engine.","You power it with your own legs.","A bell warns people you are coming.","Chains, pedals and handlebars.","You ride it, balancing on two thin wheels."]},
-{a:"The Moon",s:["moon","the moon","luna"],c:["It changes shape in the sky every night.","It pulls the ocean tides.","Wolves are said to howl at it.","Astronauts first walked on it in 1969.","Earth's only natural satellite, glowing at night."]},
-{a:"A Bakery",s:["bakery","bake shop","bread shop"],c:["The smell here makes everyone hungry.","Work starts long before sunrise.","Flour is the main ingredient.","Fresh bread, cakes and pastries come out of its ovens.","A shop where bread and cakes are baked and sold."]},
-{a:"Rain",s:["rain","rainfall","raining"],c:["Farmers pray for it in dry months.","It makes puddles and muddy roads.","You hear it drumming on the roof.","Umbrellas and raincoats come out for it.","Water falling from clouds in drops."]},
-{a:"A Train",s:["train","railway train","locomotive"],c:["It runs on two parallel steel lines.","It can carry hundreds of people at once.","Stations are where you get on and off.","Its whistle warns crossings ahead.","Long carriages pulled along rails — choo choo."]},
-{a:"Honey",s:["honey"],c:["It never really spoils, even after centuries.","Bears in cartoons love stealing it.","It is made inside a hive.","Bees produce it from flower nectar.","Sweet, golden and sticky, spread on toast."]},
-{a:"A Volcano",s:["volcano","volcanoes"],c:["It can sleep quietly for centuries.","Then one day it wakes up violently.","Ash clouds can darken the sky for days.","Lava flows down its sides.","A mountain that erupts with molten rock."]},
-{a:"Music",s:["music","song","songs"],c:["Every culture on Earth has it.","It can make you dance or cry.","It is written with notes on five lines.","Guitars, drums and voices create it.","Melody and rhythm you listen to."]},
-{a:"A Garden",s:["garden","gardens"],c:["It needs water and sunlight every day.","Bees and butterflies visit it often.","People grow vegetables and flowers here.","A fence often surrounds it.","A patch of earth full of plants you tend."]},
-{a:"Time",s:["time"],c:["You cannot see it, but it changes everything.","Everyone gets the same amount each day.","It flies when you are having fun.","Clocks and calendars measure it.","Hours, minutes and seconds passing by."]},
-{a:"A Lighthouse",s:["lighthouse","light house"],c:["It stands where land meets water.","Its light rotates through the night.","It has saved countless ships.","Tall, striped and by the rocky shore.","A tower with a bright beam guiding ships safely."]},
-{a:"Coffee",s:["coffee"],c:["Many people cannot start the day without it.","It begins as a red cherry on a plant.","Beans are roasted, ground and brewed.","Too much of it keeps you awake.","A dark, bitter hot drink full of caffeine."]},
-{a:"A Desert",s:["desert","deserts"],c:["Rain almost never falls here.","Days are scorching, nights can freeze.","Camels are built for crossing it.","Sand dunes stretch to the horizon.","A dry land of sand and cactus."]},
-{a:"School",s:["school","schools"],c:["You spend most of your childhood here.","Bells divide the day into periods.","Homework follows you home from it.","Teachers, classrooms and classmates.","Where children go to learn every day."]},
-{a:"A Mirror",s:["mirror","mirrors"],c:["It shows you exactly what it sees.","Breaking one is said to bring bad luck.","It reverses left and right.","You check your hair in it every morning.","Glass that reflects your face back at you."]},
-{a:"Fire",s:["fire","flame","flames"],c:["Early humans learned to control it.","It needs fuel, heat and oxygen.","It cooks food and warms homes.","Firefighters battle it with water.","Orange flames that burn and glow."]},
-{a:"A Bridge",s:["bridge","bridges"],c:["It connects two places that were apart.","Rivers and valleys pass beneath it.","Engineers calculate its strength carefully.","Cars and people cross over it daily.","A structure spanning water or a gap."]},
-{a:"Sleep",s:["sleep","sleeping","dream","dreams"],c:["You spend about a third of life doing it.","Your brain stays busy while you do it.","Dreams happen during it.","An alarm clock ends it every morning.","Eyes closed, body resting through the night."]},
-{a:"A Castle",s:["castle","fort","fortress","palace"],c:["It was built to keep enemies out.","Thick stone walls and tall towers.","Kings and queens once lived inside.","A moat of water often surrounds it.","A medieval fortress with turrets and gates."]},
-{a:"The Sun",s:["sun","the sun"],c:["All life on Earth depends on it.","It rises in the east every morning.","Looking straight at it hurts your eyes.","It is a star, the closest one to us.","The glowing ball that lights our days."]},
-{a:"A Market",s:["market","bazaar","bazar"],c:["It is noisy, colourful and crowded.","Sellers call out their prices.","You can bargain here.","Vegetables, spices and clothes in every stall.","An open place where people buy and sell."]},
-{a:"Ice",s:["ice"],c:["It is water, but hard as stone.","It floats instead of sinking.","Skaters glide across it in winter.","It melts in your drink on a hot day.","Frozen water, cold and slippery."]},
-{a:"A Robot",s:["robot","robots"],c:["It follows instructions exactly.","It never gets tired or hungry.","Factories use thousands of them.","Metal arms, sensors and a computer brain.","A machine that moves and works like a person."]},
-{a:"The Jungle",s:["jungle","rainforest","forest"],c:["It rains here almost every day.","Monkeys swing through the canopy.","It is dense, green and full of sounds.","Tigers and elephants hide in it.","Thick tropical forest teeming with wildlife."]},
-{a:"A Wedding",s:["wedding","marriage","marriage ceremony"],c:["Two families come together for it.","There is music, food and dancing.","Rings are exchanged during it.","The bride and groom are the stars.","A celebration where two people marry."]},
-{a:"Electricity",s:["electricity","electric power","power"],c:["You cannot see it, but you feel its effects.","It travels through wires at great speed.","Lightning is its wild natural form.","It powers lights, fans and phones.","The energy that runs our modern world."]},
-{a:"A Kite",s:["kite","kites"],c:["It needs wind to come alive.","A string keeps it from flying away.","Children run to launch it.","It dances high above the rooftops.","Paper and sticks soaring in the sky on a string."]},
-{a:"The Internet",s:["internet","the internet","web","online"],c:["It connects billions of people.","It never sleeps, day or night.","Websites, videos and messages live on it.","You need a connection and a device to enter.","The global network behind every app and website."]},
-{a:"A Mountain",s:["mountain","mountains","peak"],c:["Climbing it tests your lungs and legs.","Its top may stay snowy all year.","Rivers are born on its slopes.","Everest is the most famous one.","A huge rocky peak rising into the clouds."]},
-{a:"Chocolate",s:["chocolate","chocolates"],c:["It begins as beans in a tropical pod.","It melts at body temperature.","Valentine's Day would be lost without it.","Dark, milk or white — everyone has a favourite.","Sweet brown treat made from cacao."]},
-{a:"A Hospital",s:["hospital","hospitals","clinic"],c:["It never closes, even at 3 a.m.","Ambulances rush towards it.","Doctors and nurses work in shifts here.","X-rays, surgery and recovery rooms.","Where sick and injured people are treated."]},
-{a:"The Wind",s:["wind","breeze"],c:["You feel it but never see it.","It can be a gentle breeze or a storm.","It carries seeds and clouds across the sky.","Sailboats and kites depend on it.","Moving air that rustles leaves and hair."]},
-{a:"A Treasure",s:["treasure","hidden treasure","gold treasure"],c:["Maps with an X mark its hiding place.","Pirates buried it on lonely islands.","Everyone dreams of finding it.","Gold coins and jewels in a chest.","Hidden riches waiting to be discovered."]}
-];
-const SCORES=[100,80,60,40,20];
+/* 60 curated puzzles: [category, difficulty 1-3, 5 clues (vague -> clear),
+   accepted aliases, hint 1 (theme style), explanation].
+   Clues/answers are in English (the guessing language); all UI is EN/BN. */
+const PUZZLES=[["Items in a School Bag", 1, ["Eraser", "Ruler", "Pencil", "Notebook", "Water Bottle"], ["school bag items", "things in a school bag", "school supplies"], "Carried on your back every school morning.", "All five are everyday items students carry in a school bag."], ["Things That Fly", 1, ["Kite", "Bee", "Butterfly", "Helicopter", "Airplane"], ["flying things", "things that can fly"], "Some have wings, some have strings or engines.", "A kite, bee, butterfly, helicopter and airplane all travel through the air."], ["Rivers of Bangladesh", 2, ["Karnaphuli", "Brahmaputra", "Meghna", "Jamuna", "Padma"], ["bangladeshi rivers", "rivers in bangladesh"], "Think of the great delta where they meet the sea.", "Karnaphuli, Brahmaputra, Meghna, Jamuna and Padma are major rivers of Bangladesh."], ["Words That Follow 'Sun'", 2, ["Glasses", "Flower", "Rise", "Set", "Shine"], ["words after sun", "sun words", "things after sun"], "Wordplay: put the same word in front of each clue.", "Sunglasses, sunflower, sunrise, sunset and sunshine all start with 'sun'."], ["Chess Pieces", 1, ["Bishop", "Pawn", "Rook", "Knight", "Queen"], ["pieces in chess", "chess men"], "A board of 64 squares is their battlefield.", "Bishop, pawn, rook, knight and queen are pieces in chess."], ["Colors of the Rainbow", 1, ["Violet", "Indigo", "Green", "Orange", "Yellow"], ["rainbow colors", "rainbow colours", "colors in a rainbow"], "You see them after rain when the sun returns.", "Violet, indigo, green, orange and yellow are colors of the rainbow."], ["String Instruments", 1, ["Ukulele", "Harp", "Cello", "Violin", "Guitar"], ["instruments with strings", "musical instruments with strings"], "Plucked or bowed, they sing through vibration.", "Ukulele, harp, cello, violin and guitar are all string instruments."], ["Items in a Kitchen Drawer", 1, ["Whisk", "Peeler", "Fork", "Spoon", "Knife"], ["kitchen drawer items", "kitchen utensils", "cutlery"], "Open the drawer beside the stove.", "A whisk, peeler, fork, spoon and knife are kitchen utensils kept in a drawer."], ["Ocean Animals", 1, ["Seahorse", "Starfish", "Jellyfish", "Octopus", "Whale"], ["sea animals", "animals in the ocean", "marine animals"], "Salt water is their home.", "Seahorse, starfish, jellyfish, octopus and whale all live in the ocean."], ["Words That Follow 'Rain'", 2, ["Forest", "Coat", "Fall", "Drop", "Bow"], ["words after rain", "rain words"], "Wordplay: one wet word goes before each clue.", "Rainforest, raincoat, rainfall, raindrop and rainbow all start with 'rain'."], ["Spices in a Curry", 3, ["Cardamom", "Cinnamon", "Cumin", "Coriander", "Turmeric"], ["curry spices", "spices", "cooking spices"], "They turn a plain pot into a feast.", "Cardamom, cinnamon, cumin, coriander and turmeric are spices used in curries."], ["Things With Wheels", 1, ["Wheelbarrow", "Shopping Cart", "Roller Skates", "Skateboard", "Bicycle"], ["wheeled things", "things on wheels"], "They all roll instead of walk.", "A wheelbarrow, shopping cart, roller skates, skateboard and bicycle all have wheels."], ["European Capital Cities", 3, ["Lisbon", "Madrid", "Rome", "Berlin", "Paris"], ["capitals of europe", "european capitals"], "Each one is the seat of a government in Europe.", "Lisbon, Madrid, Rome, Berlin and Paris are European capital cities."], ["Things That Melt", 1, ["Snowman", "Candle Wax", "Butter", "Chocolate", "Ice Cream"], ["melting things", "things that can melt"], "Heat is their enemy.", "A snowman, candle wax, butter, chocolate and ice cream all melt when warm."], ["Board Games", 1, ["Carrom", "Scrabble", "Ludo", "Monopoly", "Chess"], ["games on a board", "tabletop games"], "Family evenings around a table.", "Carrom, Scrabble, Ludo, Monopoly and Chess are board games."], ["Words That Precede 'Cake'", 2, ["Carrot", "Cheese", "Pan", "Cup", "Birthday"], ["words before cake", "cake words"], "Wordplay: each clue goes in front of the same sweet word.", "Carrot cake, cheesecake, pancake, cupcake and birthday cake all end with 'cake'."], ["Parts of a Bicycle", 1, ["Saddle", "Brake", "Chain", "Pedal", "Handlebar"], ["bicycle parts", "bike parts"], "Together they turn leg power into motion.", "Saddle, brake, chain, pedal and handlebar are parts of a bicycle."], ["Items in a First Aid Kit", 2, ["Tweezers", "Gauze", "Thermometer", "Antiseptic", "Bandage"], ["first aid items", "first aid supplies"], "You hope you never need them, but keep them close.", "Tweezers, gauze, a thermometer, antiseptic and bandages belong in a first aid kit."], ["Birds That Cannot Fly", 2, ["Cassowary", "Kiwi", "Emu", "Ostrich", "Penguin"], ["flightless birds", "birds that cant fly"], "They have wings, but the sky is not for them.", "Cassowary, kiwi, emu, ostrich and penguin are flightless birds."], ["Clothes for Winter", 1, ["Thermal Socks", "Beanie", "Scarf", "Gloves", "Puffer Jacket"], ["winter clothes", "winter clothing", "things you wear in winter"], "Layers against the cold.", "Thermal socks, a beanie, scarf, gloves and a puffer jacket are winter clothing."], ["Fruits That Grow on Vines", 2, ["Cantaloupe", "Passion Fruit", "Kiwi", "Watermelon", "Grapes"], ["vine fruits", "fruits on vines"], "They climb or sprawl instead of growing on trees.", "Cantaloupe, passion fruit, kiwi, watermelon and grapes grow on vines."], ["Words That Follow 'Book'", 2, ["Club", "Worm", "Store", "Mark", "Shelf"], ["words after book", "book words"], "Wordplay: one word about reading goes first.", "Book club, bookworm, bookstore, bookmark and bookshelf all start with 'book'."], ["Jobs With Uniforms", 1, ["Soldier", "Nurse", "Pilot", "Firefighter", "Police Officer"], ["uniformed jobs", "professions with uniforms", "jobs that wear uniforms"], "You can recognize their work by what they wear.", "Soldiers, nurses, pilots, firefighters and police officers wear uniforms."], ["Things Made of Glass", 1, ["Aquarium", "Light Bulb", "Mirror", "Bottle", "Window"], ["glass things", "glass objects"], "Fragile, transparent, and everywhere.", "An aquarium, light bulb, mirror, bottle and window are made of glass."], ["Festivals of Bangladesh", 2, ["Nabanna", "Durga Puja", "Eid-ul-Adha", "Eid-ul-Fitr", "Pohela Boishakh"], ["bangladeshi festivals", "festivals in bangladesh"], "Celebrations that fill the calendar and the streets.", "Nabanna, Durga Puja, Eid-ul-Adha, Eid-ul-Fitr and Pohela Boishakh are festivals celebrated in Bangladesh."], ["Things That Ring", 2, ["Church Bell", "Bicycle Bell", "Doorbell", "Alarm Clock", "Telephone"], ["ringing things", "things that make a ringing sound"], "Their sound demands your attention.", "A church bell, bicycle bell, doorbell, alarm clock and telephone all ring."], ["Vegetables That Grow Underground", 1, ["Ginger", "Beetroot", "Onion", "Potato", "Carrot"], ["underground vegetables", "root vegetables"], "Digging is required at harvest time.", "Ginger, beetroot, onion, potato and carrot grow underground."], ["Words That Precede 'House'", 2, ["Green", "Doll", "Bird", "Tree", "Light"], ["words before house", "house words"], "Wordplay: each clue stands in front of the same building.", "Greenhouse, dollhouse, birdhouse, treehouse and lighthouse all end with 'house'."], ["Animals With Stripes", 1, ["Skunk", "Clownfish", "Bumblebee", "Tiger", "Zebra"], ["striped animals", "animals with stripes"], "Nature painted lines on them.", "Skunks, clownfish, bumblebees, tigers and zebras have stripes."], ["Tools in a Toolbox", 1, ["Tape Measure", "Pliers", "Wrench", "Screwdriver", "Hammer"], ["toolbox tools", "hand tools", "tools"], "Every repair job starts by opening this box.", "A tape measure, pliers, wrench, screwdriver and hammer are hand tools."], ["Famous Painters", 3, ["Monet", "Frida Kahlo", "Picasso", "Van Gogh", "Leonardo da Vinci"], ["painters", "famous artists", "artists"], "Their canvases hang in the world's great museums.", "Monet, Frida Kahlo, Picasso, Van Gogh and Leonardo da Vinci are famous painters."], ["Words That Follow 'Fire'", 2, ["Place", "Wood", "Works", "Fly", "Fighter"], ["words after fire", "fire words"], "Wordplay: one hot word goes before each clue.", "Fireplace, firewood, fireworks, firefly and firefighter all start with 'fire'."], ["Things That Float", 1, ["Iceberg", "Cork", "Rubber Duck", "Life Jacket", "Boat"], ["floating things", "things that can float"], "Water cannot pull them under.", "An iceberg, cork, rubber duck, life jacket and boat all float."], ["Asian Capital Cities", 3, ["Thimphu", "Colombo", "Kathmandu", "Hanoi", "Dhaka"], ["capitals of asia", "asian capitals"], "Government seats across the largest continent.", "Thimphu, Colombo, Kathmandu, Hanoi and Dhaka are Asian capital cities."], ["Things With Buttons", 2, ["Calculator", "Elevator", "Remote Control", "Coat", "Shirt"], ["buttoned things", "things with buttons"], "You press them, or fasten them.", "A calculator, elevator, remote control, coat and shirt all have buttons."], ["Drinks Served Hot", 1, ["Cappuccino", "Herbal Tea", "Hot Chocolate", "Coffee", "Tea"], ["hot drinks", "warm drinks"], "Steam rises from the cup.", "Cappuccino, herbal tea, hot chocolate, coffee and tea are served hot."], ["Words That Precede 'Ball'", 2, ["Snow", "Volley", "Base", "Basket", "Foot"], ["words before ball", "ball words"], "Wordplay: each clue kicks off the same round word.", "Snowball, volleyball, baseball, basketball and football all end with 'ball'."], ["Insects With Wings", 1, ["Mosquito", "Grasshopper", "Ladybug", "Dragonfly", "Butterfly"], ["winged insects", "flying insects"], "Six legs and a pair of wings.", "Mosquitoes, grasshoppers, ladybugs, dragonflies and butterflies are winged insects."], ["Things Borrowed From a Library", 1, ["DVD", "Magazine", "Audiobook", "Comic Book", "Novel"], ["library items", "things from a library"], "Free to take home, but bring them back on time.", "DVDs, magazines, audiobooks, comic books and novels can be borrowed from a library."], ["Chemical Element Symbols", 3, ["Pb", "Hg", "Na", "Fe", "Au"], ["element symbols", "chemical symbols", "periodic table symbols"], "Letters that stand for substances on the periodic table.", "Pb, Hg, Na, Fe and Au are chemical symbols for lead, mercury, sodium, iron and gold."], ["Words That Follow 'Tea'", 2, ["Garden", "Party", "Bag", "Spoon", "Pot"], ["words after tea", "tea words"], "Wordplay: one brewed word goes first.", "Tea garden, tea party, tea bag, teaspoon and teapot all start with 'tea'."], ["Things That Are Recycled", 1, ["Glass Jar", "Cardboard", "Aluminum Can", "Newspaper", "Plastic Bottle"], ["recyclable things", "recycling items"], "Sorted into bins instead of thrown away.", "Glass jars, cardboard, aluminum cans, newspapers and plastic bottles are recycled."], ["Famous Rivers of the World", 2, ["Danube", "Yangtze", "Mississippi", "Amazon", "Nile"], ["world rivers", "great rivers", "rivers"], "They carve continents and feed civilizations.", "The Danube, Yangtze, Mississippi, Amazon and Nile are famous rivers."], ["Things With Pockets", 1, ["Apron", "Handbag", "Backpack", "Jacket", "Jeans"], ["pocketed things", "things with pockets"], "Small hiding places you carry with you.", "An apron, handbag, backpack, jacket and jeans all have pockets."], ["Words That Precede 'Light'", 2, ["Traffic", "Spot", "Flash", "Moon", "Sun"], ["words before light", "light words"], "Wordplay: each clue shines in front of the same word.", "Traffic light, spotlight, flashlight, moonlight and sunlight all end with 'light'."], ["Animals That Hibernate", 2, ["Groundhog", "Hedgehog", "Frog", "Bat", "Bear"], ["hibernating animals", "animals that sleep through winter"], "They sleep through the coldest months.", "Groundhogs, hedgehogs, frogs, bats and bears hibernate."], ["Items in a Handbag", 1, ["Phone Charger", "Tissues", "Wallet", "Keys", "Lipstick"], ["handbag items", "things in a purse", "purse items"], "Carried everywhere, searched for often.", "A phone charger, tissues, wallet, keys and lipstick are common handbag items."], ["Bangladeshi Foods", 1, ["Mishti Doi", "Fuchka", "Panta Bhat", "Hilsa Curry", "Biryani"], ["foods of bangladesh", "bangladeshi dishes", "food from bangladesh"], "Flavors that taste like home.", "Mishti doi, fuchka, panta bhat, hilsa curry and biryani are beloved Bangladeshi foods."], ["Words That Follow 'Water'", 2, ["Proof", "Color", "Bottle", "Melon", "Fall"], ["words after water", "water words"], "Wordplay: one flowing word goes before each clue.", "Waterproof, watercolor, water bottle, watermelon and waterfall all start with 'water'."], ["Things That Need Batteries", 1, ["Hearing Aid", "Toy Car", "Wall Clock", "Flashlight", "Remote Control"], ["battery powered things", "things with batteries"], "Dead cells make them useless.", "A hearing aid, toy car, wall clock, flashlight and remote control need batteries."], ["Famous Scientists", 3, ["Pasteur", "Darwin", "Curie", "Newton", "Einstein"], ["scientists", "great scientists"], "Their discoveries changed how we see the world.", "Pasteur, Darwin, Curie, Newton and Einstein are famous scientists."], ["Words That Precede 'Day'", 2, ["Week", "Mon", "Sun", "Holi", "Birth"], ["words before day", "day words"], "Wordplay: each clue starts a calendar word.", "Weekday, Monday, Sunday, holiday and birthday all end with 'day'."], ["Foods Made From Milk", 2, ["Ghee", "Yogurt", "Butter", "Cheese", "Ice Cream"], ["dairy products", "milk products", "dairy foods"], "One ingredient, many transformations.", "Ghee, yogurt, butter, cheese and ice cream are made from milk."], ["Animals With Horns", 1, ["Yak", "Antelope", "Buffalo", "Goat", "Rhinoceros"], ["horned animals", "animals with horns"], "Headgear they were born with.", "Yaks, antelopes, buffaloes, goats and rhinoceroses have horns."], ["Words That Follow 'Snow'", 2, ["Globe", "Board", "Ball", "Flake", "Man"], ["words after snow", "snow words"], "Wordplay: one cold word goes first.", "Snow globe, snowboard, snowball, snowflake and snowman all start with 'snow'."], ["Items in a Classroom", 1, ["Attendance Register", "Globe", "Chalk", "Desk", "Blackboard"], ["classroom items", "things in a classroom"], "Where lessons happen every day.", "An attendance register, globe, chalk, desk and blackboard are classroom items."], ["Words That Follow 'Black'", 3, ["Pepper", "Hole", "Smith", "Berry", "Board"], ["words after black", "black words"], "Wordplay: one dark word goes before each clue.", "Black pepper, black hole, blacksmith, blackberry and blackboard all start with 'black'."], ["Things That Expire", 3, ["Coupon", "Driving License", "Medicine", "Milk", "Passport"], ["expiring things", "things with expiry dates"], "A date printed on them ends their usefulness.", "Coupons, driving licenses, medicine, milk and passports all expire."], ["Famous Mountains", 3, ["Mont Blanc", "Mount Fuji", "Kilimanjaro", "K2", "Everest"], ["mountains", "famous peaks", "mountain peaks"], "Climbers dream of their summits.", "Mont Blanc, Mount Fuji, Kilimanjaro, K2 and Everest are famous mountains."], ["Words That Precede 'Fish'", 2, ["Sword", "Cat", "Gold", "Star", "Jelly"], ["words before fish", "fish words"], "Wordplay: each clue swims in front of the same word.", "Swordfish, catfish, goldfish, starfish and jellyfish all end with 'fish'."]];
+const SCORES=[500,400,300,200,100];
 const T={
-en:{eyebrow:"Wingora · Daily guessing game",tagline:"One hidden theme, up to five clues. Guess it early for a bigger score — or reveal another clue and play safe.",
-how:"How to play",streak:"Streak",score:"Total score",solved:"Solved",
+en:{eyebrow:"Wingora · Daily guessing game",tagline:"Five clues, one hidden theme. Guess early for big XP — every wrong guess unlocks the next clue.",
+how:"How to play",streak:"Streak",score:"Total XP",solved:"Solved",time:"Time",
 daily:"📅 Daily",endless:"Endless",
 guess:"Guess",placeholder:"Type the hidden theme… (in English)",
-reveal:"🔎 Reveal next clue",giveUp:"Give up",newGame:"New theme",close:"Close",next:"Next theme →",stay:"Stay here",
+hint:n=>"💡 Hint ("+n+" left)",skip:"Skip · next clue",newGame:"New theme",close:"Close",next:"Next theme →",stay:"Stay here",share:"📤 Share result",
 sideTitle:"How it works",
-sideBody:"<ul><li>Read the clue and guess the hidden theme.</li><li>Reveal up to <b>5 clues</b> — each new clue lowers the score.</li><li>Wrong guesses cost nothing but pride. Close answers and synonyms count.</li><li>The Daily theme is the same for everyone today; Endless keeps going.</li></ul>",
-scoreRows:["1 clue","2 clues","3 clues","4 clues","5 clues"],points:"pts",
+sideBody:"<ul><li>One clue is revealed. Guess the theme that links all five.</li><li>A <b>wrong guess unlocks the next clue</b> — and lowers the XP.</li><li>Two hints per round (−50 XP each): theme style, then the answer's shape.</li><li>Synonyms and small typos count. 60 puzzles in the archive below.</li></ul>",
+scoreRows:["1 clue","2 clues","3 clues","4 clues","5 clues"],points:"XP",
+archiveTitle:"Puzzle archive (60)",
+diff:["","Easy","Medium","Hard"],
 footer:"NexusClue · a Wingora daily puzzle · wingora.tech",
-worth:(n,s)=>"Worth <b>"+s+"</b> points · clue "+n+" of 5",
-start:"Read the first clue and take a guess — or reveal more.",
-wrong:g=>"“"+g+"” isn't it. Guess again or reveal another clue.",
+worth:(n,s)=>"Worth <b>+"+s+" XP</b> · clue "+n+" of 5",
+puzzleNo:n=>"Puzzle #"+n,
+start:"Read the first clue. What theme links all five?",
+wrong:(g,n)=>"“"+g+"” isn't it — clue "+n+" unlocked!",
+wrongLast:g=>"“"+g+"” isn't it. That was the last clue…",
+duplicate:"You already guessed that — no penalty.",
 empty:"Type a guess first.",
-revealed:n=>"Clue "+n+" revealed. The theme is getting clearer…",
-lastClue:"That was the last clue — now guess!",
+skipped:n=>"Skipped — clue "+n+" revealed.",
+hint1Label:"Hint 1 · Theme style: ",hint2Label:"Hint 2 · Answer shape: ",
+hint2:(masked,words)=>masked+" ("+words+" word"+(words>1?"s":"")+")",
+dailyDone:(xp,s)=>"✅ Daily done · +"+xp+" XP · 🔥 "+s+"-day streak. Come back tomorrow!",
+dailyDoneLose:s=>"✅ Daily played — the theme escaped today. New one tomorrow!",
 winTitle:"You cracked it! 🎯",
-winBody:(s,n)=>"Solved with "+n+" clue"+(n>1?"s":"")+" for "+s+" points.",
+winBody:(s,n)=>"Solved with "+n+" clue"+(n>1?"s":"")+" for +"+s+" XP.",
 loseTitle:"The theme was…",
-loseBody:"No points this time — the next theme is yours.",
-cellClue:n=>"Clue "+n,
+loseBody:"No XP this time — the next theme is yours.",
+copied:"Result copied — paste it anywhere to share!",
+wXP:"XP earned",wClues:"Clues used",wTime:"Time",wStreak:"Streak",
 howTitle:"How to play NexusClue",
-howBody:"<p>Behind the clues hides <b>one theme</b> — a place, a thing, an idea.</p><ul><li>You start with <b>one clue</b> worth <b>100 points</b>.</li><li>Each extra clue you reveal drops the value: 80, 60, 40, then 20 points.</li><li>Type your guess and press <b>Guess</b> (or Enter). Synonyms and close answers are accepted.</li><li>Wrong guesses are free — keep guessing, or reveal another clue.</li><li><b>Give up</b> shows the answer for 0 points and ends your streak.</li><li>The Daily theme is the same for everyone today; Endless mode never runs out.</li></ul><p>Tip: the first clue is deliberately vague. A brave early guess is where the big points live.</p>"},
-bn:{eyebrow:"উইংগোরা · প্রতিদিনের অনুমান-খেলা",tagline:"একটি লুকানো থিম, সর্বোচ্চ পাঁচটি সূত্র। আগে অনুমান করলে বেশি স্কোর — বা আরেকটি সূত্র খুলে নিরাপদে খেলুন।",
-how:"কীভাবে খেলবেন",streak:"ধারা",score:"মোট স্কোর",solved:"সমাধান",
+howBody:"<p>Behind five clues hides <b>one theme</b> — a category, or a wordplay link like “Words that follow 'Sun'”.</p><ul><li>You start with <b>one clue</b> worth <b>500 XP</b>.</li><li>Each <b>wrong guess</b> (or skip) unlocks the next clue and drops the value: 400, 300, 200, then 100 XP. A wrong guess on clue 5 ends the round.</li><li>Type your guess and press <b>Guess</b>. Synonyms, plurals and small typos are accepted.</li><li><b>Hints:</b> two per round, −50 XP each — first the theme style, then the answer's letter shape.</li><li>The Daily theme is the same for everyone today. Endless and the 60-puzzle archive never run out.</li></ul><p>Tip: clue 1 is deliberately vague. A brave early guess is where the big XP lives.</p>"},
+bn:{eyebrow:"উইংগোরা · প্রতিদিনের অনুমান-খেলা",tagline:"পাঁচটি সূত্র, একটি লুকানো থিম। আগে অনুমান করলে বেশি XP — প্রতিটি ভুল অনুমানে পরের সূত্র খুলে যায়।",
+how:"কীভাবে খেলবেন",streak:"ধারা",score:"মোট XP",solved:"সমাধান",time:"সময়",
 daily:"📅 দৈনিক",endless:"শেষহীন",
 guess:"অনুমান করুন",placeholder:"লুকানো থিম লিখুন… (ইংরেজিতে)",
-reveal:"🔎 পরের সূত্র খুলুন",giveUp:"হাল ছাড়ুন",newGame:"নতুন থিম",close:"বন্ধ করুন",next:"পরের থিম →",stay:"এখানেই থাকুন",
+hint:n=>"💡 ইঙ্গিত ("+n+"টি বাকি)",skip:"বাদ দিন · পরের সূত্র",newGame:"নতুন থিম",close:"বন্ধ করুন",next:"পরের থিম →",stay:"এখানেই থাকুন",share:"📤 ফল শেয়ার করুন",
 sideTitle:"কীভাবে কাজ করে",
-sideBody:"<ul><li>সূত্রটি পড়ুন আর লুকানো থিম অনুমান করুন।</li><li>সর্বোচ্চ <b>৫টি সূত্র</b> খুলতে পারবেন — প্রতিটি নতুন সূত্রে স্কোর কমে।</li><li>ভুল অনুমানে কিছু হারাবেন না। কাছাকাছি উত্তর ও সমার্থক শব্দ চলবে।</li><li>দৈনিক থিম আজ সবার জন্য একই; শেষহীন মোড চলতেই থাকে।</li></ul>",
-scoreRows:["১টি সূত্র","২টি সূত্র","৩টি সূত্র","৪টি সূত্র","৫টি সূত্র"],points:"পয়েন্ট",
+sideBody:"<ul><li>একটি সূত্র খোলা আছে। পাঁচটিকে যুক্ত করে এমন থিম অনুমান করুন।</li><li><b>ভুল অনুমানে পরের সূত্র খুলে যায়</b> — আর XP কমে।</li><li>প্রতি রাউন্ডে দুটি ইঙ্গিত (−৫০ XP করে): থিমের ধরন, তারপর উত্তরের আকার।</li><li>সমার্থক শব্দ ও ছোট বানান-ভুল চলবে। নিচের আর্কাইভে ৬০টি পাজল।</li></ul>",
+scoreRows:["১টি সূত্র","২টি সূত্র","৩টি সূত্র","৪টি সূত্র","৫টি সূত্র"],points:"XP",
+archiveTitle:"পাজল আর্কাইভ (৬০)",
+diff:["","সহজ","মাঝারি","কঠিন"],
 footer:"নেক্সাসক্লু · উইংগোরার প্রতিদিনের পাজল · wingora.tech",
-worth:(n,s)=>"মূল্য <b>"+s+"</b> পয়েন্ট · সূত্র "+n+" / ৫",
-start:"প্রথম সূত্রটি পড়ুন আর অনুমান করুন — বা আরও সূত্র খুলুন।",
-wrong:g=>"“"+g+"” নয়। আবার অনুমান করুন বা আরেকটি সূত্র খুলুন।",
+worth:(n,s)=>"মূল্য <b>+"+s+" XP</b> · সূত্র "+n+" / ৫",
+puzzleNo:n=>"পাজল #"+n,
+start:"প্রথম সূত্রটি পড়ুন। কোন থিম পাঁচটিকে যুক্ত করে?",
+wrong:(g,n)=>"“"+g+"” নয় — "+n+" নম্বর সূত্র খুলেছে!",
+wrongLast:g=>"“"+g+"” নয়। এটাই ছিল শেষ সূত্র…",
+duplicate:"এটি আগেই অনুমান করেছেন — কোনো শাস্তি নেই।",
 empty:"আগে একটি অনুমান লিখুন।",
-revealed:n=>n+" নম্বর সূত্র খোলা হয়েছে। থিমটা পরিষ্কার হচ্ছে…",
-lastClue:"এটাই শেষ সূত্র — এবার অনুমান করুন!",
+skipped:n=>"বাদ দেওয়া হয়েছে — "+n+" নম্বর সূত্র খুলেছে।",
+hint1Label:"ইঙ্গিত ১ · থিমের ধরন: ",hint2Label:"ইঙ্গিত ২ · উত্তরের আকার: ",
+hint2:(masked,words)=>masked+" ("+words+"টি শব্দ)",
+dailyDone:(xp,s)=>"✅ দৈনিক শেষ · +"+xp+" XP · 🔥 "+s+" দিনের ধারা। আগামীকাল আবার আসুন!",
+dailyDoneLose:s=>"✅ দৈনিক খেলা হয়েছে — আজ থিমটি ধরা দেয়নি। আগামীকাল নতুন!",
 winTitle:"ধরে ফেলেছেন! 🎯",
-winBody:(s,n)=>n+"টি সূত্রে সমাধান, পেয়েছেন "+s+" পয়েন্ট।",
+winBody:(s,n)=>n+"টি সূত্রে সমাধান, পেয়েছেন +"+s+" XP।",
 loseTitle:"থিমটি ছিল…",
-loseBody:"এবার পয়েন্ট নেই — পরের থিমটা আপনারই।",
-cellClue:n=>"সূত্র "+n,
+loseBody:"এবার XP নেই — পরের থিমটা আপনারই।",
+copied:"ফল কপি হয়েছে — যেকোনো জায়গায় পেস্ট করে শেয়ার করুন!",
+wXP:"অর্জিত XP",wClues:"ব্যবহৃত সূত্র",wTime:"সময়",wStreak:"ধারা",
 howTitle:"নেক্সাসক্লু কীভাবে খেলবেন",
-howBody:"<p>সূত্রগুলোর আড়ালে লুকিয়ে আছে <b>একটি থিম</b> — কোনো জায়গা, জিনিস বা ধারণা।</p><ul><li>শুরুতে <b>একটি সূত্র</b>, মূল্য <b>১০০ পয়েন্ট</b>।</li><li>প্রতিটি বাড়তি সূত্রে মূল্য কমে: ৮০, ৬০, ৪০, তারপর ২০ পয়েন্ট।</li><li>অনুমান লিখে <b>অনুমান করুন</b> চাপুন (বা Enter)। সমার্থক ও কাছাকাছি উত্তর চলবে।</li><li>ভুল অনুমান ফ্রি — অনুমান চালিয়ে যান, বা আরেকটি সূত্র খুলুন।</li><li><b>হাল ছাড়লে</b> উত্তর দেখা যাবে, ০ পয়েন্ট, আর ধারা শেষ হবে।</li><li>দৈনিক থিম আজ সবার জন্য একই; শেষহীন মোড কখনো ফুরায় না।</li></ul><p>পরামর্শ: প্রথম সূত্র ইচ্ছে করেই অস্পষ্ট। সাহসী আগাম অনুমানেই বড় পয়েন্ট।</p>"}
+howBody:"<p>পাঁচটি সূত্রের আড়ালে লুকিয়ে আছে <b>একটি থিম</b> — কোনো শ্রেণি, বা “Words that follow 'Sun'”-এর মতো শব্দ-খেলা।</p><ul><li>শুরুতে <b>একটি সূত্র</b>, মূল্য <b>৫০০ XP</b>।</li><li>প্রতিটি <b>ভুল অনুমানে</b> (বা বাদ দিলে) পরের সূত্র খোলে আর মূল্য কমে: ৪০০, ৩০০, ২০০, তারপর ১০০ XP। ৫ নম্বর সূত্রে ভুল হলে রাউন্ড শেষ।</li><li>অনুমান লিখে <b>অনুমান করুন</b> চাপুন। সমার্থক, বহুবচন ও ছোট বানান-ভুল চলবে।</li><li><b>ইঙ্গিত:</b> প্রতি রাউন্ডে দুটি, −৫০ XP করে — প্রথমে থিমের ধরন, তারপর উত্তরের অক্ষর-আকার।</li><li>দৈনিক থিম আজ সবার জন্য একই। শেষহীন মোড আর ৬০-পাজলের আর্কাইভ কখনো ফুরায় না।</li></ul><p>পরামর্শ: প্রথম সূত্র ইচ্ছে করেই অস্পষ্ট। সাহসী আগাম অনুমানেই বড় XP।</p>"}
 };
 let lang="en";try{lang=localStorage.getItem("wingora-lang")||"en"}catch(e){}
 if(lang!=="bn")lang="en";const t=()=>T[lang];
 const $=id=>document.getElementById(id);
-function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let soundOn=true;try{soundOn=localStorage.getItem("wingora-sound")!=="off"}catch(e){}
+let audioCtx=null;
+function tone(freq,dur,type,delay,vol){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t0=audioCtx.currentTime+(delay||0);
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(vol||0.08,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.02);
+  }catch(e){}
+}
+const sfx={
+  tap:()=>tone(660,0.07,"sine",0,0.05),
+  flip:()=>{tone(440,0.09,"triangle",0,0.07);tone(587,0.12,"triangle",0.06,0.07)},
+  error:()=>tone(165,0.22,"sawtooth",0,0.06),
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,0.32,"triangle",i*0.11,0.1))
+};
+function renderSoundBtn(){$("soundBtn").textContent=soundOn?"🔊":"🔇";$("soundBtn").setAttribute("aria-pressed",String(soundOn))}
+$("soundBtn").addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("wingora-sound",soundOn?"on":"off")}catch(e){}renderSoundBtn();if(soundOn)sfx.tap()});
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+/* ---- guess matching: synonyms, plurals, small typos ---- */
+const STOP=new Set(["the","a","an","of","in","on","that","with","things","thing","words","word","items","item"]);
 function normalize(s){
-  return s.toLowerCase().trim().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ")
-    .replace(/^(the|a|an)\s+/,"").trim();
+  return s.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9\s-]/g," ").replace(/-/g," ")
+    .replace(/\s+/g," ").trim();
 }
-function isCorrect(guess,theme){
+function tokens(s){return normalize(s).split(" ").filter(w=>w&&!STOP.has(w))}
+function levenshtein(a,b){
+  const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 99;
+  const dp=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
+  for(let j=0;j<=n;j++)dp[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return dp[m][n];
+}
+function tokenMatch(g,w){
+  if(g===w)return true;
+  if(g+"s"===w||w+"s"===g||g+"es"===w||w+"es"===g)return true;
+  if(w.length>=5&&levenshtein(g,w)<=1)return true;
+  if(g.length===w.length&&w.length>=5){ /* adjacent-letter transposition, e.g. peices */
+    const diff=[...g].map((ch,i)=>ch!==w[i]?i:-1).filter(i=>i>=0);
+    if(diff.length===2&&diff[1]===diff[0]+1&&g[diff[0]]===w[diff[1]]&&g[diff[1]]===w[diff[0]])return true;
+  }
+  return false;
+}
+function isCorrect(guess,puzzle){
   const g=normalize(guess);if(!g)return false;
-  const accepted=[theme.a].concat(theme.s).map(normalize);
-  if(accepted.includes(g))return true;
-  // forgiving: ignore a trailing plural s on either side
-  const singular=x=>x.endsWith("s")?x.slice(0,-1):x;
-  return accepted.some(a=>singular(a)===singular(g));
+  const phrases=[puzzle[0]].concat(puzzle[3]);
+  const gTokens=tokens(guess);
+  for(const phrase of phrases){
+    if(g===normalize(phrase))return true;
+    const pTokens=tokens(phrase);
+    if(!pTokens.length)continue;
+    /* every meaningful word of the theme must be present in the guess */
+    if(pTokens.every(w=>gTokens.some(gt=>tokenMatch(gt,w))))return true;
+  }
+  return false;
 }
-let mode="daily",theme=null,revealed=1,over=false,wrongGuesses=[],lastThemeIdx=-1;
-let store={streak:0,score:0,solved:0,lastDaily:""};
+/* ---- game state ---- */
+let mode="daily",puzzleIdx=0,puzzle=null,revealed=1,over=false,wonGame=false;
+let guesses=[],hintsUsed=0,xpEarned=0,elapsed=0,timerId=null,freshClue=-1;
+let store={streak:0,bestStreak:0,xp:0,played:0,wins:0,solvedIds:[],dist:[0,0,0,0,0],lastDaily:"",daily:null};
 try{const s=JSON.parse(localStorage.getItem("wingora-nexusclue")||"null");if(s)store=Object.assign(store,s)}catch(e){}
 function save(){try{localStorage.setItem("wingora-nexusclue",JSON.stringify(store))}catch(e){}}
-function newPuzzle(){
-  over=false;revealed=1;wrongGuesses=[];
-  let idx;
-  if(mode==="daily"){idx=Math.floor(mulberry32(hashSeed("nexusclue-"+todayKey()))()*THEMES.length)}
-  else{do{idx=Math.floor(Math.random()*THEMES.length)}while(idx===lastThemeIdx&&THEMES.length>1)}
-  lastThemeIdx=idx;theme=THEMES[idx];
-  $("guessInput").value="";
-  render();setMsg(t().start);
+function dailyDoneToday(){return store.daily&&store.daily.date===todayKey()}
+function dailyIndex(){
+  const d=new Date();
+  const days=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+  return ((days%PUZZLES.length)+PUZZLES.length)%PUZZLES.length;
+}
+function potentialXP(){return Math.max(50,SCORES[revealed-1]-hintsUsed*50)}
+function startTimer(){
+  stopTimer();const t0=Date.now()-elapsed*1000;
+  timerId=setInterval(()=>{elapsed=(Date.now()-t0)/1000;$("statTime").textContent=fmtTime(elapsed)},500);
+  $("statTime").textContent=fmtTime(elapsed);
+}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function loadPuzzle(idx){
+  puzzleIdx=idx;puzzle=PUZZLES[idx];
+  revealed=1;over=false;wonGame=false;guesses=[];hintsUsed=0;xpEarned=0;elapsed=0;freshClue=-1;
+  $("guessInput").value="";$("hintBox").className="hintbox";$("hintBox").innerHTML="";
+  if(mode==="daily"&&dailyDoneToday()&&store.daily.idx===idx){
+    over=true;wonGame=store.daily.won;revealed=store.daily.clues;hintsUsed=store.daily.hints;
+    xpEarned=store.daily.xp;elapsed=store.daily.time;guesses=store.daily.guesses||[];
+    render();stopTimer();$("statTime").textContent=fmtTime(elapsed);
+    setMsg(wonGame?t().dailyDone(xpEarned,store.streak):t().dailyDoneLose(store.streak),wonGame?"good":null);
+    return;
+  }
+  render();setMsg(t().start);startTimer();
   setTimeout(()=>{try{$("guessInput").focus({preventScroll:true})}catch(e){}},60);
 }
+function newPuzzle(){
+  if(mode==="daily"){loadPuzzle(dailyIndex());return}
+  const unsolved=PUZZLES.map((_,i)=>i).filter(i=>!store.solvedIds.includes(i)&&i!==puzzleIdx);
+  const pool=unsolved.length?unsolved:PUZZLES.map((_,i)=>i).filter(i=>i!==puzzleIdx);
+  loadPuzzle(pool[Math.floor(Math.random()*pool.length)]);
+}
 function render(){
-  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+  document.querySelectorAll(".mode").forEach(b=>{
+    b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+    if(b.dataset.mode==="daily")b.textContent=t().daily+(dailyDoneToday()?" ✓":"");
+  });
+  const dd=$("dailyDone");
+  if(mode==="daily"&&dailyDoneToday()&&over){
+    dd.classList.add("show");
+    $("dailyDoneText").textContent=store.daily.won?t().dailyDone(store.daily.xp,store.streak):t().dailyDoneLose(store.streak);
+    $("dailyShareBtn").textContent=t().share;
+  }else dd.classList.remove("show");
   const box=$("clues");box.innerHTML="";
-  theme.c.forEach((clue,i)=>{
+  puzzle[2].forEach((clue,i)=>{
     const open=i<revealed||over;
-    const d=document.createElement("div");d.className="clue "+(open?"open":"locked");
+    const d=document.createElement("div");
+    d.className="clue "+(open?"open":"locked")+(i===freshClue?" fresh":"");
     const n=document.createElement("span");n.className="n";n.textContent=i+1;
     const p=document.createElement("p");p.textContent=open?clue:"• • • • • •";
-    p.setAttribute("aria-label",open?clue:t().cellClue(i+1));
     d.appendChild(n);d.appendChild(p);box.appendChild(d);
   });
+  freshClue=-1;
   $("dots").innerHTML="";
-  for(let i=0;i<5;i++){const d=document.createElement("i");if(i<revealed)d.className="on";$("dots").appendChild(d)}
-  $("worth").innerHTML=t().worth(revealed,SCORES[revealed-1]);
+  for(let i=0;i<5;i++){
+    const d=document.createElement("i");
+    if(over&&wonGame&&i===revealed-1)d.className="win";
+    else if(i<revealed)d.className="on";
+    $("dots").appendChild(d);
+  }
+  $("worth").innerHTML=t().puzzleNo(puzzleIdx+1)+" · "+t().worth(revealed,over?xpEarned:potentialXP());
+  const badge=$("diffBadge");
+  badge.textContent=t().diff[puzzle[1]];
+  badge.style.background=["","#4fd8c4","#ffb454","#ff7a8a"][puzzle[1]];
   $("history").innerHTML="";
-  wrongGuesses.forEach(g=>{const s=document.createElement("span");s.textContent="✗ "+g;$("history").appendChild(s)});
-  $("statStreak").textContent=store.streak;$("statScore").textContent=store.score;$("statSolved").textContent=store.solved;
-  $("revealBtn").disabled=over||revealed>=5;
-  $("giveUpBtn").disabled=over;
+  guesses.forEach(g=>{
+    const s=document.createElement("span");s.textContent="✗ "+g;$("history").appendChild(s);
+  });
+  $("statStreak").textContent=store.streak;$("statScore").textContent=store.xp;
+  $("statSolved").textContent=store.wins;
+  $("hintBtn").textContent=t().hint(2-hintsUsed);
+  $("hintBtn").disabled=over||hintsUsed>=2;
+  $("skipBtn").disabled=over;
   $("guessBtn").disabled=over;$("guessInput").disabled=over;
+  renderArchive();
+}
+function renderArchive(){
+  const box=$("archive");box.innerHTML="";
+  PUZZLES.forEach((p,i)=>{
+    const b=document.createElement("button");b.type="button";
+    b.textContent=(store.solvedIds.includes(i)?"✓":"")+(i+1);
+    b.className=(i===puzzleIdx?"current":"")+(store.solvedIds.includes(i)?" solved":"");
+    b.title=t().puzzleNo(i+1)+" · "+t().diff[p[1]];
+    b.setAttribute("aria-label",b.title);
+    b.addEventListener("click",()=>{mode="endless";sfx.tap();loadPuzzle(i)});
+    box.appendChild(b);
+  });
 }
 function setMsg(text,kind){const m=$("msg");m.textContent=text;m.className="msg"+(kind?" "+kind:"")}
-function finish(wonGame){
-  over=true;
-  if(wonGame){
-    const pts=SCORES[revealed-1];
-    store.score+=pts;store.solved++;store.streak++;
-    if(mode==="daily")store.lastDaily=todayKey();
-    save();render();
-    $("winEmoji").textContent="🎯";$("winTitle").textContent=t().winTitle;
-    $("winAnswer").textContent=theme.a;
-    $("winBody").textContent=t().winBody(pts,revealed);
-    setMsg(t().winTitle,"good");confetti();
-  }else{
-    store.streak=0;save();render();
-    $("winEmoji").textContent="💡";$("winTitle").textContent=t().loseTitle;
-    $("winAnswer").textContent=theme.a;
-    $("winBody").textContent=t().loseBody;
-    setMsg(t().loseTitle+" "+theme.a);
+function shareText(){
+  let grid="";
+  for(let i=1;i<=5;i++){
+    if(wonGame&&i===revealed)grid+="🟩";
+    else if(i<revealed||(over&&!wonGame))grid+="🟥";
+    else grid+="⬜";
   }
-  setTimeout(()=>$("winModal").classList.add("open"),500);
+  const label=mode==="daily"?"Daily "+todayKey():"#"+(puzzleIdx+1);
+  return "NexusClue "+label+" "+(wonGame?"🎯":"💡")+"\n"+grid+
+    (wonGame?" +"+xpEarned+" XP":"")+(hintsUsed?" · 💡×"+hintsUsed:"")+
+    " · 🔥 "+store.streak+"\nwingora.tech";
+}
+async function shareResult(){
+  const text=shareText();
+  try{
+    if(navigator.share){await navigator.share({title:"NexusClue — Wingora",text});return}
+    throw new Error("no-share");
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    try{await navigator.clipboard.writeText(text);setMsg(t().copied,"good");sfx.tap()}
+    catch(e2){
+      const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+      ta.select();try{document.execCommand("copy");setMsg(t().copied,"good")}catch(e3){}
+      ta.remove();
+    }
+  }
+}
+function finish(won){
+  over=true;wonGame=won;stopTimer();
+  const firstDaily=mode==="daily"&&!dailyDoneToday();
+  const alreadySolved=store.solvedIds.includes(puzzleIdx);
+  if(won){
+    xpEarned=potentialXP();
+    if(!alreadySolved){
+      store.xp+=xpEarned;store.wins++;store.solvedIds.push(puzzleIdx);
+      store.dist[revealed-1]++;
+    }
+    store.streak++;store.bestStreak=Math.max(store.bestStreak,store.streak);
+  }else{
+    xpEarned=0;store.streak=0;
+  }
+  store.played++;
+  if(firstDaily){
+    store.lastDaily=todayKey();
+    store.daily={date:todayKey(),idx:puzzleIdx,won,clues:revealed,hints:hintsUsed,
+                 xp:xpEarned,time:Math.round(elapsed),guesses:guesses.slice()};
+  }
+  save();render();
+  $("winEmoji").textContent=won?"🎯":"💡";
+  $("winTitle").textContent=won?t().winTitle:t().loseTitle;
+  $("winAnswer").textContent=puzzle[0];
+  $("winBody").textContent=won?t().winBody(xpEarned,revealed):t().loseBody;
+  $("winExplain").textContent=puzzle[5];
+  $("winStats").innerHTML="";
+  [["+"+xpEarned,t().wXP],[revealed+"/5",t().wClues],[fmtTime(elapsed),t().wTime],["🔥 "+store.streak,t().wStreak]].forEach(([v,l])=>{
+    const d=document.createElement("div");const b=document.createElement("b");b.textContent=v;
+    const s=document.createElement("span");s.textContent=l;d.appendChild(b);d.appendChild(s);$("winStats").appendChild(d);
+  });
+  if(won){sfx.win();confetti();setMsg(t().winTitle,"good")}
+  else setMsg(t().loseTitle+" "+puzzle[0]);
+  setTimeout(()=>$("winModal").classList.add("open"),reducedMotion?60:650);
 }
 function confetti(){
+  if(reducedMotion)return;
   const cols=["#4fd8c4","#ffb454","#ff7a8a","#9a7bff","#6ec3ff"];
   const box=document.createElement("div");box.className="confetti";
-  for(let i=0;i<70;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";
-    p.style.background=cols[i%cols.length];p.style.animationDuration=(1.6+Math.random()*1.8)+"s";
-    p.style.animationDelay=(Math.random()*.5)+"s";box.appendChild(p)}
-  document.body.appendChild(box);setTimeout(()=>box.remove(),4200);
+  for(let i=0;i<110;i++){
+    const p=document.createElement("i"),w=6+Math.random()*8;
+    p.style.left=Math.random()*100+"%";p.style.width=w+"px";p.style.height=(w*1.5)+"px";
+    p.style.background=cols[i%cols.length];
+    if(i%4===0)p.style.borderRadius="50%";
+    p.style.animationDuration=(1.7+Math.random()*1.9)+"s";
+    p.style.animationDelay=(Math.random()*0.6)+"s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4600);
+}
+function advanceClue(wasSkip,guessText){
+  if(revealed>=5){finish(false);return}
+  revealed++;freshClue=revealed-1;render();sfx.flip();
+  setMsg(wasSkip?t().skipped(revealed):t().wrong(guessText,revealed),"bad");
 }
 $("guessForm").addEventListener("submit",e=>{
   e.preventDefault();if(over)return;
   const g=$("guessInput").value.trim();
   if(!g){setMsg(t().empty,"bad");return}
-  if(isCorrect(g,theme)){finish(true);return}
-  wrongGuesses.push(g);$("guessInput").value="";
-  const input=$("guessInput");input.classList.remove("shake");void input.offsetWidth;input.classList.add("shake");
-  render();setMsg(t().wrong(g),"bad");input.focus();
+  if(guesses.some(x=>normalize(x)===normalize(g))){
+    setMsg(t().duplicate,"bad");sfx.error();return;
+  }
+  if(isCorrect(g,puzzle)){finish(true);return}
+  guesses.push(g);$("guessInput").value="";
+  const input=$("guessInput");
+  input.classList.remove("shake");void input.offsetWidth;input.classList.add("shake");
+  sfx.error();
+  if(revealed>=5){render();setMsg(t().wrongLast(g),"bad");setTimeout(()=>finish(false),700);over=true;render();return}
+  advanceClue(false,g);
+  input.focus();
 });
-$("revealBtn").addEventListener("click",()=>{
-  if(over||revealed>=5)return;
-  revealed++;render();
-  setMsg(revealed>=5?t().lastClue:t().revealed(revealed));
+$("skipBtn").addEventListener("click",()=>{
+  if(over)return;
+  guesses.push("(skipped)");
+  if(revealed>=5){render();finish(false);return}
+  advanceClue(true);
 });
-$("giveUpBtn").addEventListener("click",()=>{if(!over)finish(false)});
+$("hintBtn").addEventListener("click",()=>{
+  if(over||hintsUsed>=2)return;
+  hintsUsed++;sfx.flip();
+  const box=$("hintBox");box.classList.add("show");
+  const line=document.createElement("div");
+  if(hintsUsed===1){
+    line.textContent=t().hint1Label+puzzle[4];
+  }else{
+    const words=puzzle[0].replace(/['’]/g,"").split(/\s+/);
+    const masked=words.map(w=>w[0].toUpperCase()+"•".repeat(Math.max(1,w.length-1))).join(" ");
+    line.textContent=t().hint2Label+t().hint2(masked,words.length);
+  }
+  box.appendChild(line);
+  render();
+});
 $("newBtn").addEventListener("click",()=>{if(mode==="daily")mode="endless";newPuzzle()});
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;newPuzzle()}));
 $("howBtn").addEventListener("click",()=>$("howModal").classList.add("open"));
 $("howClose").addEventListener("click",()=>$("howModal").classList.remove("open"));
 $("howModal").addEventListener("click",e=>{if(e.target.id==="howModal")e.target.classList.remove("open")});
 $("winClose").addEventListener("click",()=>$("winModal").classList.remove("open"));
+$("winShare").addEventListener("click",shareResult);
+$("dailyShareBtn").addEventListener("click",shareResult);
 $("winNext").addEventListener("click",()=>{$("winModal").classList.remove("open");if(mode==="daily")mode="endless";newPuzzle()});
 $("langBtn").addEventListener("click",()=>{
   lang=lang==="en"?"bn":"en";try{localStorage.setItem("wingora-lang",lang)}catch(e){}
-  applyLang();render();setMsg(over?"":t().start);
+  applyLang();render();
+  if(!over)setMsg(t().start);
 });
 function applyLang(){
   document.documentElement.lang=lang;const x=t();
   $("eyebrow").textContent=x.eyebrow;$("tagline").textContent=x.tagline;$("howBtn").textContent=x.how;
-  $("lblStreak").textContent=x.streak;$("lblScore").textContent=x.score;$("lblSolved").textContent=x.solved;
-  document.querySelector('[data-mode="daily"]').textContent=x.daily;
+  $("lblStreak").textContent=x.streak;$("lblScore").textContent=x.score;$("lblSolved").textContent=x.solved;$("lblTime").textContent=x.time;
+  document.querySelector('[data-mode="daily"]').textContent=x.daily+(dailyDoneToday()?" ✓":"");
   document.querySelector('[data-mode="endless"]').textContent=x.endless;
   $("guessBtn").textContent=x.guess;$("guessInput").placeholder=x.placeholder;
   $("guessInput").setAttribute("aria-label",x.guess);
-  $("revealBtn").textContent=x.reveal;$("giveUpBtn").textContent=x.giveUp;$("newBtn").textContent=x.newGame;
+  $("skipBtn").textContent=x.skip;$("newBtn").textContent=x.newGame;
   $("sideTitle").textContent=x.sideTitle;$("sideBody").innerHTML=x.sideBody;$("footer").textContent=x.footer;
+  $("archiveTitle").textContent=x.archiveTitle;
   $("scoreTable").innerHTML="";
   x.scoreRows.forEach((label,i)=>{
     const d=document.createElement("div");
@@ -348,7 +548,8 @@ function applyLang(){
     d.appendChild(a);d.appendChild(b);$("scoreTable").appendChild(d);
   });
   $("howTitle").textContent=x.howTitle;$("howBody").innerHTML=x.howBody;$("howClose").textContent=x.close;
-  $("winClose").textContent=x.stay;$("winNext").textContent=x.next;
+  $("winClose").textContent=x.stay;$("winNext").textContent=x.next;$("winShare").textContent=x.share;
+  renderSoundBtn();
 }
 applyLang();newPuzzle();
 </script>

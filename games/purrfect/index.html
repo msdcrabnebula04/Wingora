@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Purrfect — Wingora</title>
-<meta name="description" content="Place one cat in every row, column and coloured room — no two cats may touch. A daily Wingora puzzle.">
+<meta name="description" content="Place one cat in every row, column and coloured room — no two cats may touch. Every board has exactly one solution.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14102a;--panel:#211a45;--panel2:#2a2160;--ink:#f4f1ff;--muted:#b9b2dd;--amber:#ffb454;--teal:#4fd8c4;--coral:#ff7a8a;--violet:#9a7bff;--radius:20px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:radial-gradient(900px 500px at 80% -10%,#33256e 0%,var(--bg) 55%);color:var(--ink);font-family:"Sora","Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+body{background:radial-gradient(900px 500px at 80% -10%,#33256e 0%,var(--bg) 55%);color:var(--ink);font-family:"Sora","Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .back{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 14px;border:1px solid #3a2f73;border-radius:999px;background:rgba(33,26,69,.7);min-height:44px;display:inline-flex;align-items:center}
@@ -31,15 +31,22 @@ h1 .accent{color:var(--coral)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.primary{background:var(--amber);color:#241a05;border-color:var(--amber)}
 .btn[aria-pressed="true"]{background:var(--teal);color:#06231e;border-color:var(--teal)}
+.btn.toggle[aria-pressed="true"]{background:var(--violet);color:#fff;border-color:var(--violet)}
 .stats{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.92rem;margin-bottom:12px;flex-wrap:wrap}
 .stats b{color:var(--ink)}
-.board{display:grid;gap:5px;margin:0 auto;width:100%}
-.cell{aspect-ratio:1;border-radius:12px;border:2px solid rgba(20,16,42,.55);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;font-size:clamp(1.25rem,6.5vw,1.9rem);line-height:1;padding:0;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
+.board{display:grid;gap:5px;margin:0 auto;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;border-radius:12px;border:2px solid rgba(20,16,42,.55);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(1.15rem,6vw,1.8rem);line-height:1;padding:0;position:relative;transition:transform .1s,box-shadow .1s}
 .cell:active{transform:scale(.94)}
-.cell .x{font-size:clamp(1rem,5vw,1.4rem);font-weight:800;color:rgba(20,16,42,.65)}
+.cell .x{font-size:clamp(.95rem,4.5vw,1.3rem);font-weight:800;color:rgba(20,16,42,.65);pointer-events:none}
+.cell .cat{pointer-events:none;display:inline-block}
+.cell .roomLabel{position:absolute;top:2px;left:5px;font-size:.62rem;font-weight:800;color:rgba(20,16,42,.55);pointer-events:none}
 .cell.conflict{box-shadow:inset 0 0 0 3px var(--coral),0 0 0 2px var(--coral);animation:shake .3s}
+.cell.hintcell{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--amber);animation:pulse 1s infinite}
+.cell.winpop .cat{animation:catPop .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
-.cell:focus-visible,.btn:focus-visible,.lang button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 3px #fff,0 0 0 6px rgba(255,180,84,.5)}}
+@keyframes catPop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.cell:focus-visible,.btn:focus-visible,.lang button:focus-visible,.iconbtn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 /* subtle pattern per room so rooms differ by more than colour alone */
 .r0{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 6px,transparent 6px 12px)}
 .r1{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.10) 0 6px,transparent 6px 12px)}
@@ -48,6 +55,8 @@ h1 .accent{color:var(--coral)}
 .r4{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 5px,transparent 5px 11px)}
 .r5{background-image:radial-gradient(rgba(255,255,255,.22) 2px,transparent 2.5px);background-size:14px 14px}
 .r6{background-image:repeating-linear-gradient(135deg,rgba(20,16,42,.14) 0 6px,transparent 6px 12px)}
+.r7{background-image:repeating-linear-gradient(60deg,rgba(255,255,255,.12) 0 4px,transparent 4px 10px)}
+.r8{background-image:radial-gradient(rgba(20,16,42,.22) 3px,transparent 3.5px);background-size:16px 16px}
 .msg{min-height:1.6em;text-align:center;margin-top:14px;font-weight:600}
 .msg.win{color:var(--teal);font-size:1.15rem}
 .msg.bad{color:var(--coral)}
@@ -56,16 +65,52 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 details li{color:var(--muted);line-height:1.65}
 details ul{padding-left:20px;margin-top:6px}
 footer{text-align:center;color:var(--muted);margin-top:18px;font-size:.9rem}
-@media (prefers-reduced-motion:reduce){.cell{transition:none;animation:none}}
+
+.topright{display:flex;gap:6px;align-items:center}
+.iconbtn{min-height:44px;min-width:44px;padding:8px 12px;border-radius:999px;border:1px solid #3a2f73;background:var(--panel);color:var(--ink);font:inherit;font-size:1.05rem;cursor:pointer}
+.iconbtn:hover,.iconbtn:focus-visible{border-color:var(--violet)}
+.banner{display:none;margin-bottom:12px;padding:10px 14px;border-radius:14px;background:rgba(79,216,196,.13);border:1px solid rgba(79,216,196,.45);color:var(--ink);font-size:.92rem;text-align:center;line-height:1.5}
+.banner.show{display:block}
+.banner button{margin-left:8px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--teal);background:transparent;color:var(--teal);font:inherit;font-weight:700;cursor:pointer}
+.diffLabel{text-align:center;color:var(--muted);font-size:.9rem;margin:-4px 0 10px}
+.diffLabel b{color:var(--amber)}
+.winOverlay{position:fixed;inset:0;background:rgba(10,7,28,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.winOverlay.show{display:flex}
+.winCard{background:linear-gradient(160deg,#2a2160,#211a45);border:1px solid #453687;border-radius:24px;padding:26px 22px;max-width:400px;width:100%;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.55);animation:winPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes winPop{from{transform:scale(.8) translateY(24px);opacity:0}}
+.winCard .trophy{font-size:3rem;line-height:1;animation:trophyBounce .8s ease .15s both}
+@keyframes trophyBounce{0%{transform:translateY(14px) scale(.6);opacity:0}60%{transform:translateY(-6px) scale(1.12)}100%{transform:none;opacity:1}}
+.winCard h2{font-size:1.55rem;margin:8px 0 4px}
+.winCard .sub{color:var(--muted);margin-bottom:16px;line-height:1.5}
+.winStars{font-size:1.9rem;letter-spacing:6px;margin:2px 0 8px}
+.winStars .star{display:inline-block;color:#4a3f7d;animation:starPop .5s cubic-bezier(.2,1.6,.4,1) both}
+.winStars .star.on{color:var(--amber);text-shadow:0 0 14px rgba(255,180,84,.7)}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.winStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-bottom:18px}
+.winStat{background:rgba(255,255,255,.05);border:1px solid #3a2f73;border-radius:14px;padding:10px 6px;animation:statIn .45s ease both}
+@keyframes statIn{from{transform:translateY(12px);opacity:0}}
+.winStat .v{font-size:1.2rem;font-weight:800}
+.winStat .l{color:var(--muted);font-size:.75rem;margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+.winBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2160;border:1px solid var(--teal);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){
+ .cell,.btn{transition:none!important;animation:none!important}
+ .winCard,.winCard .trophy,.winStars .star,.winStat{animation:none!important}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <a class="back" href="../../" data-i18n="back">← Wingora</a>
-    <div class="lang" role="group" aria-label="Language">
-      <button id="langEn" aria-pressed="true">EN</button>
-      <button id="langBn" aria-pressed="false">বাংলা</button>
+    <div class="topright">
+      <button class="iconbtn" id="soundBtn" aria-label="Sound on/off" aria-pressed="false">🔊</button>
+      <div class="lang" role="group" aria-label="Language">
+        <button id="langEn" aria-pressed="true">EN</button>
+        <button id="langBn" aria-pressed="false">বাংলা</button>
+      </div>
     </div>
   </div>
   <header>
@@ -74,17 +119,21 @@ footer{text-align:center;color:var(--muted);margin-top:18px;font-size:.9rem}
   </header>
 
   <main class="panel">
+    <div class="banner" id="banner"></div>
     <div class="controls" role="group" aria-label="Mode">
       <button class="btn" id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily</button>
       <button class="btn" id="modePractice" aria-pressed="false" data-i18n="practice">🎲 Practice</button>
     </div>
     <div class="controls" id="sizeRow" hidden role="group" aria-label="Size">
-      <button class="btn sizeBtn" data-size="5">5×5</button>
-      <button class="btn sizeBtn" data-size="6" aria-pressed="true">6×6</button>
+      <button class="btn sizeBtn" data-size="6">6×6</button>
       <button class="btn sizeBtn" data-size="7">7×7</button>
+      <button class="btn sizeBtn" data-size="8" aria-pressed="true">8×8</button>
+      <button class="btn sizeBtn" data-size="9">9×9</button>
     </div>
+    <p class="diffLabel" id="diffLabel"></p>
     <div class="stats">
-      <span>🐱 <span data-i18n="cats">Cats placed</span>: <b id="cats">0/6</b></span>
+      <span>⏱ <span data-i18n="time">Time</span>: <b id="timer">0:00</b></span>
+      <span>🐱 <span data-i18n="cats">Cats placed</span>: <b id="cats">0/8</b></span>
       <span>🔥 <span data-i18n="streak">Streak</span>: <b id="streak">0</b></span>
     </div>
     <div class="board" id="board" role="grid" aria-label="Purrfect board"></div>
@@ -93,24 +142,46 @@ footer{text-align:center;color:var(--muted);margin-top:18px;font-size:.9rem}
       <button class="btn" id="undoBtn" data-i18n="undo">↩ Undo</button>
       <button class="btn" id="clearBtn" data-i18n="clear">Clear</button>
       <button class="btn" id="checkBtn" data-i18n="check">✓ Check</button>
+      <button class="btn" id="hintBtn" data-i18n="hint">💡 Hint</button>
       <button class="btn" id="restartBtn" data-i18n="restart">↻ Restart</button>
       <button class="btn primary" id="newBtn" data-i18n="newBoard">New board</button>
+    </div>
+    <div class="controls">
+      <button class="btn toggle" id="autoXBtn" aria-pressed="true" data-i18n="autoX">Auto-✕</button>
+      <button class="btn toggle" id="labelsBtn" aria-pressed="false" data-i18n="labels">Labels A–I</button>
     </div>
   </main>
 
   <details>
     <summary data-i18n="howTitle">How to play</summary>
     <ul>
-      <li data-i18n="how1">Tap a square once for ✕ (a note: “no cat here”), tap again to place a cat 🐱, tap a third time to clear it.</li>
+      <li data-i18n="how1">Tap a square once for ✕ (a note: “no cat here”), tap again to place a cat 🐱, tap a third time to clear it. Drag to paint ✕ marks.</li>
       <li data-i18n="how2">Place exactly one cat in every row, every column, and every coloured room.</li>
       <li data-i18n="how3">Cats are shy: no two cats may touch each other, not even diagonally.</li>
-      <li data-i18n="how4">Cats that break a rule glow red. Every board is generated around a real solution (the Daily 6×6 has exactly one), and today's Daily is the same for everyone.</li>
+      <li data-i18n="how4">Cats that break a rule glow red. Every board — Daily 8×8 and Practice 6×6 to 9×9 — has exactly one solution. Today's Daily is the same for everyone.</li>
+      <li data-i18n="how5">Auto-✕ marks the squares around a cat for you. 💡 Hint points at a cat that must move, a forced square, or one true cat spot.</li>
     </ul>
   </details>
   <footer data-i18n="footer">A Wingora puzzle · new Daily board every day</footer>
 </div>
 
+  <div class="winOverlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="winCard">
+      <div class="trophy">🏆</div>
+      <h2 id="winTitle"></h2>
+      <div class="winStars" id="winStars" style="display:none"></div>
+      <p class="sub" id="winSub"></p>
+      <div class="winStats" id="winStats"></div>
+      <div class="winBtns">
+        <button class="btn primary" id="winShareBtn"></button>
+        <button class="btn" id="winNextBtn"></button>
+        <button class="btn" id="winCloseBtn"></button>
+      </div>
+    </div>
+  </div>
+
 <script>
+
 "use strict";
 /* ---------- pure logic (also exported for node self-tests) ---------- */
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -121,7 +192,7 @@ const DIRS=[[-1,0],[1,0],[0,-1],[0,1]];
    neighbouring rows' cats more than one column apart (no touching). */
 function genSolution(n,rng){
   const cols=new Array(n).fill(-1),used=new Set();
-  function bt(row){
+  (function bt(row){
     if(row===n)return true;
     for(const c of shuffle(Array.from({length:n},(_,i)=>i),rng)){
       if(used.has(c))continue;
@@ -131,63 +202,138 @@ function genSolution(n,rng){
       used.delete(c);cols[row]=-1;
     }
     return false;
-  }
-  bt(0);return cols;
+  })(0);
+  return cols;
 }
-/* Grow one coloured room around each solution cat: repeatedly claim a
-   random unclaimed square that touches an existing room. Rooms stay
-   connected and each contains exactly one solution cat, so the planted
-   solution always satisfies row/column/room/no-touch. */
+/* Grow one coloured room around each solution cat. Each room gets a random
+   growth priority, so room sizes vary a lot (some cosy, some sprawling) —
+   that variety is what makes a unique solution reachable at all: with
+   equal-sized rooms almost every board has many solutions. Rooms stay
+   connected and each contains exactly one solution cat. */
 function genRegions(n,sol,rng){
   const reg=Array.from({length:n},()=>Array(n).fill(-1));
+  const sizes=new Array(n).fill(1);
+  const pri=Array.from({length:n},()=>Math.exp((rng()*2-1)*1.5));
   sol.forEach((c,row)=>{reg[row][c]=row});
   let left=n*n-n;
   while(left>0){
     const cand=[];
     for(let r=0;r<n;r++)for(let c=0;c<n;c++){
       if(reg[r][c]>=0)continue;
-      const neigh=[];
+      const neigh=new Set();
       for(const[dr,dc]of DIRS){
         const a=r+dr,b=c+dc;
-        if(a>=0&&a<n&&b>=0&&b<n&&reg[a][b]>=0&&!neigh.includes(reg[a][b]))neigh.push(reg[a][b]);
+        if(a>=0&&a<n&&b>=0&&b<n&&reg[a][b]>=0)neigh.add(reg[a][b]);
       }
-      if(neigh.length)cand.push([r,c,neigh]);
+      for(const g of neigh)cand.push([r,c,g,(1/sizes[g])*pri[g]*(0.5+rng())]);
     }
-    const[r,c,neigh]=cand[Math.floor(rng()*cand.length)];
-    reg[r][c]=neigh[Math.floor(rng()*neigh.length)];
-    left--;
+    let tot=cand.reduce((s,x)=>s+x[3],0),x=rng()*tot,pick=cand[0];
+    for(const cd of cand){x-=cd[3];if(x<=0){pick=cd;break}}
+    reg[pick[0]][pick[1]]=pick[2];sizes[pick[2]]++;left--;
   }
   return reg;
 }
+/* Bitmask solution counter (cap stops early). */
 function countSolutions(n,reg,cap){
-  cap=cap||2;let count=0;
-  const cols=new Array(n).fill(-1),usedC=new Set(),usedR=new Set();
-  (function bt(row){
+  cap=cap||2;let count=0;const cols=new Array(n).fill(-1);
+  (function bt(row,usedC,usedR){
     if(count>=cap)return;
     if(row===n){count++;return}
     for(let c=0;c<n;c++){
-      if(usedC.has(c)||usedR.has(reg[row][c]))continue;
+      if((usedC>>c)&1)continue;
+      const g=reg[row][c];if((usedR>>g)&1)continue;
       if(row>0&&Math.abs(cols[row-1]-c)<=1)continue;
-      cols[row]=c;usedC.add(c);usedR.add(reg[row][c]);
-      bt(row+1);
-      usedC.delete(c);usedR.delete(reg[row][c]);cols[row]=-1;
+      cols[row]=c;bt(row+1,usedC|(1<<c),usedR|(1<<g));
       if(count>=cap)return;
     }
-  })(0);
+  })(0,0,0);
   return count;
 }
-/* Prefer a unique solution; after the attempt cap keep the last board,
-   which is still guaranteed solvable by construction. */
+function regionConnected(n,reg,g,exclude){
+  let total=0,start=null;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    if(reg[r][c]===g&&!(exclude&&exclude[0]===r&&exclude[1]===c)){total++;start=[r,c]}
+  }
+  if(!total)return false;
+  const seen=new Set([start[0]+","+start[1]]),q=[start];
+  while(q.length){
+    const[r,c]=q.pop();
+    for(const[dr,dc]of DIRS){
+      const a=r+dr,b=c+dc;
+      if(a<0||a>=n||b<0||b>=n||reg[a][b]!==g)continue;
+      if(exclude&&exclude[0]===a&&exclude[1]===b)continue;
+      const k=a+","+b;
+      if(!seen.has(k)){seen.add(k);q.push([a,b])}
+    }
+  }
+  return seen.size===total;
+}
+/* Repair a board towards a unique solution: repeatedly try moving one
+   boundary cell into a neighbouring room (never a planted cat cell, never
+   disconnecting its old room) and keep the move that most reduces the
+   solution count. The planted solution stays valid throughout, so the
+   board is always solvable; we stop only at exactly one solution. */
+function repairToUnique(n,reg,sol,rng){
+  let cur=countSolutions(n,reg,40);
+  for(let iter=0;iter<80&&cur>1;iter++){
+    const moves=[];
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      if(sol[r]===c)continue;
+      const curG=reg[r][c],gs=new Set();
+      for(const[dr,dc]of DIRS){
+        const a=r+dr,b=c+dc;
+        if(a>=0&&a<n&&b>=0&&b<n&&reg[a][b]!==curG)gs.add(reg[a][b]);
+      }
+      for(const g of gs)if(regionConnected(n,reg,curG,[r,c]))moves.push([r,c,g]);
+    }
+    let best=null,bestCount=cur;
+    for(const[r,c,g]of shuffle(moves,rng)){
+      const old=reg[r][c];reg[r][c]=g;
+      const cnt=countSolutions(n,reg,40);
+      reg[r][c]=old;
+      if(cnt<bestCount){bestCount=cnt;best=[r,c,g];if(cnt===1)break}
+    }
+    if(!best)return false;
+    reg[best[0]][best[1]]=best[2];cur=bestCount;
+  }
+  return cur===1;
+}
+function roomSizes(n,reg){
+  const sizes=new Array(n).fill(0);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)sizes[reg[r][c]]++;
+  return sizes;
+}
+/* Quality score for a unique board: prefer varied room sizes but avoid a
+   1-cell room (cat given away) or a room covering half the board. */
+function qualityScore(n,reg){
+  const sizes=roomSizes(n,reg);
+  let score=0;
+  for(const s of sizes){
+    if(s===1)score-=14;
+    else if(s===2)score-=3;
+    if(s>n*2)score-=(s-n*2)*2;
+  }
+  score+=new Set(sizes).size*1.5;
+  return score;
+}
+/* Generate a board with EXACTLY ONE solution at every size (6-9).
+   Retries fresh rooms until repair reaches uniqueness; for sizes up to 8
+   it collects a few unique boards and keeps the best-scoring one. */
 function generatePuzzle(n,rng){
-  const cap=n===7?250:300;
-  let puzzle=null;
-  for(let t=0;t<cap;t++){
+  const wantUnique=n<=8?3:1;
+  let best=null,bestScore=-Infinity,found=0,attempts=0;
+  while(found<wantUnique){
+    attempts++;
     const solution=genSolution(n,rng);
     const regions=genRegions(n,solution,rng);
-    puzzle={size:n,regions,solution,unique:false};
-    if(countSolutions(n,regions,2)===1){puzzle.unique=true;return puzzle}
+    if(!repairToUnique(n,regions,solution,rng))continue;
+    if(countSolutions(n,regions,2)!==1)continue;
+    found++;
+    const score=qualityScore(n,regions);
+    if(score>bestScore){bestScore=score;best={size:n,regions,solution,unique:true,attempts}}
+    if(attempts>60&&best)break;
   }
-  return puzzle;
+  return best;
 }
 /* cats: list of [r,c]. Returns Set of "r,c" keys that break a rule. */
 function findConflicts(n,regions,cats){
@@ -201,98 +347,350 @@ function findConflicts(n,regions,cats){
   }
   return bad;
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={hashSeed,mulberry32,genSolution,genRegions,countSolutions,generatePuzzle,findConflicts};}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={hashSeed,mulberry32,genSolution,genRegions,countSolutions,
+    generatePuzzle,findConflicts,regionConnected,roomSizes,repairToUnique};
+}
+
 
 /* ---------- UI ---------- */
 if(typeof document!=="undefined"){
-const ROOM_COLORS=["#7c5cbf","#2a9d8f","#e9c46a","#e76f51","#4361c9","#90be6d","#f15bb5"];
+const ROOM_COLORS=["#7c5cbf","#2a9d8f","#e9c46a","#e76f51","#4361c9","#90be6d","#f15bb5","#4cc9f0","#f4a261"];
 const T={
- en:{back:"← Wingora",tagline:"One cat per row, column and coloured room.",daily:"📅 Daily",practice:"🎲 Practice",cats:"Cats placed",streak:"Streak",undo:"↩ Undo",clear:"Clear",check:"✓ Check",restart:"↻ Restart",newBoard:"New board",howTitle:"How to play",
-  how1:"Tap a square once for ✕ (a note: “no cat here”), tap again to place a cat 🐱, tap a third time to clear it.",
+ en:{back:"← Wingora",tagline:"One cat per row, column and coloured room.",daily:"📅 Daily",practice:"🎲 Practice",
+  cats:"Cats placed",streak:"Streak",time:"Time",
+  undo:"↩ Undo",clear:"Clear",check:"✓ Check",hint:"💡 Hint",restart:"↻ Restart",newBoard:"New board",
+  autoX:"Auto-✕",labels:"Labels A–I",howTitle:"How to play",
+  how1:"Tap a square once for ✕ (a note: “no cat here”), tap again to place a cat 🐱, tap a third time to clear it. Drag to paint ✕ marks.",
   how2:"Place exactly one cat in every row, every column, and every coloured room.",
   how3:"Cats are shy: no two cats may touch each other, not even diagonally.",
-  how4:"Cats that break a rule glow red. Every board is generated around a real solution (the Daily 6×6 has exactly one), and today's Daily is the same for everyone.",
+  how4:"Cats that break a rule glow red. Every board — Daily 8×8 and Practice 6×6 to 9×9 — has exactly one solution. Today's Daily is the same for everyone.",
+  how5:"Auto-✕ marks the squares around a cat for you. 💡 Hint points at a cat that must move, a forced square, or one true cat spot.",
   footer:"A Wingora puzzle · new Daily board every day",
   start:"Tap once for ✕, again for a cat 🐱.",conflict:"Some cats are breaking a rule — they glow red.",
-  needMore:n=>`No conflicts. ${n} more cat${n===1?"":"s"} to place.`,win:"🎉 Purrfect! Every cat is happy and alone.",
-  dailyDone:"Daily solved! Come back tomorrow 🌙"},
- bn:{back:"← Wingora",tagline:"প্রতিটি সারি, কলাম ও রঙিন ঘরে একটি করে বিড়াল।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",cats:"বসানো বিড়াল",streak:"ধারাবাহিকতা",undo:"↩ ফেরত নিন",clear:"মুছুন",check:"✓ যাচাই",restart:"↻ আবার শুরু",newBoard:"নতুন বোর্ড",howTitle:"কীভাবে খেলবেন",
-  how1:"একবার চাপ দিলে ✕ (নোট: “এখানে বিড়াল নয়”), আবার চাপ দিলে বিড়াল 🐱 বসবে, তৃতীয়বার চাপ দিলে মুছে যাবে।",
+  needMore:n=>`No conflicts. ${n} more cat${n===1?"":"s"} to place.`,
+  win:"🎉 Purrfect! Every cat is happy and alone.",winSub:t=>`Solved in ${t}.`,
+  dailyDone:"Daily solved! Come back tomorrow 🌙",
+  alreadyDone:(t,s)=>`✓ Today's Daily is already solved (${t}) · 🔥 streak ${s}. Replay anytime — it won't change your streak.`,
+  dailyLabel:num=>`Daily #${num} · <b>8×8</b>`,
+  practiceLabel:n=>`Practice · <b>${n}×${n}</b>`,
+  hintWrong:"The glowing cat is in the wrong spot — move it.",
+  hintForced:"The glowing square is forced — a cat must go there.",
+  hintCat:"A cat belongs on the glowing square.",
+  share:"Share result",copied:"Result copied! 📋",close:"View board",playPractice:"🎲 Practice",best:"Best"},
+ bn:{back:"← Wingora",tagline:"প্রতিটি সারি, কলাম ও রঙিন ঘরে একটি করে বিড়াল।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",
+  cats:"বসানো বিড়াল",streak:"ধারাবাহিকতা",time:"সময়",
+  undo:"↩ ফেরত নিন",clear:"মুছুন",check:"✓ যাচাই",hint:"💡 ইঙ্গিত",restart:"↻ আবার শুরু",newBoard:"নতুন বোর্ড",
+  autoX:"অটো-✕",labels:"লেবেল A–I",howTitle:"কীভাবে খেলবেন",
+  how1:"একবার চাপ দিলে ✕ (নোট: “এখানে বিড়াল নয়”), আবার চাপ দিলে বিড়াল 🐱 বসবে, তৃতীয়বার চাপ দিলে মুছে যাবে। টেনে ✕ আঁকতে পারেন।",
   how2:"প্রতিটি সারিতে, প্রতিটি কলামে এবং প্রতিটি রঙিন ঘরে ঠিক একটি করে বিড়াল বসান।",
   how3:"বিড়ালরা লাজুক: কোনো দুটি বিড়াল একে অপরকে ছুঁতে পারবে না, কোণাকুণিও নয়।",
-  how4:"নিয়ম ভাঙা বিড়াল লাল হয়ে জ্বলবে। প্রতিটি বোর্ড সত্যিকারের সমাধান ঘিরে তৈরি (দৈনিক ৬×৬-এর সমাধান ঠিক একটি), আর আজকের দৈনিক বোর্ড সবার জন্য একই।",
+  how4:"নিয়ম ভাঙা বিড়াল লাল হয়ে জ্বলবে। প্রতিটি বোর্ডের — দৈনিক ৮×৮ এবং অনুশীলন ৬×৬ থেকে ৯×৯ — সমাধান ঠিক একটি। আজকের দৈনিক বোর্ড সবার জন্য একই।",
+  how5:"অটো-✕ বিড়ালের চারপাশের ঘর নিজে থেকে চিহ্নিত করে। 💡 ইঙ্গিত ভুল বিড়াল, বাধ্যতামূলক ঘর, বা একটি সঠিক জায়গা দেখায়।",
   footer:"Wingora-র একটি ধাঁধা · প্রতিদিন নতুন দৈনিক বোর্ড",
   start:"একবার চাপে ✕, আবার চাপে বিড়াল 🐱।",conflict:"কিছু বিড়াল নিয়ম ভাঙছে — সেগুলো লাল হয়ে জ্বলছে।",
-  needMore:n=>`কোনো দ্বন্দ্ব নেই। আরও ${n}টি বিড়াল বসাতে হবে।`,win:"🎉 একদম পারফেক্ট! প্রতিটি বিড়াল খুশি ও একা।",
-  dailyDone:"দৈনিক সমাধান হয়ে গেছে! আগামীকাল আবার আসুন 🌙"}
+  needMore:n=>`কোনো দ্বন্দ্ব নেই। আরও ${n}টি বিড়াল বসাতে হবে।`,
+  win:"🎉 একদম পারফেক্ট! প্রতিটি বিড়াল খুশি ও একা।",winSub:t=>`${t} সময়ে সমাধান।`,
+  dailyDone:"দৈনিক সমাধান হয়ে গেছে! আগামীকাল আবার আসুন 🌙",
+  alreadyDone:(t,s)=>`✓ আজকের দৈনিক ইতিমধ্যে সমাধান হয়েছে (${t}) · 🔥 ধারাবাহিকতা ${s}। আবার খেলতে পারেন — ধারাবাহিকতা বদলাবে না।`,
+  dailyLabel:num=>`দৈনিক #${num} · <b>৮×৮</b>`,
+  practiceLabel:n=>`অনুশীলন · <b>${n}×${n}</b>`,
+  hintWrong:"জ্বলজ্বলে বিড়ালটি ভুল জায়গায় আছে — সরান।",
+  hintForced:"জ্বলজ্বলে ঘরটি বাধ্যতামূলক — ওখানে বিড়াল বসাতেই হবে।",
+  hintCat:"জ্বলজ্বলে ঘরে একটি বিড়াল বসবে।",
+  share:"ফলাফল শেয়ার করুন",copied:"ফলাফল কপি হয়েছে! 📋",close:"বোর্ড দেখুন",playPractice:"🎲 অনুশীলন",best:"সেরা"}
 };
 let lang="en";try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
-let mode="daily",size=6,puzzle=null,cells=[],history=[],won=false;
+let mode="daily",size=8,puzzle=null,cells=[],autoMarks=new Set(),history=[],won=false,
+    hintCell=null,lastShareText="",painting=false,paintValue=null;
+let autoX=true,showLabels=false;
+try{
+  autoX=localStorage.getItem("wingora-purrfect-autox")!=="0";
+  showLabels=localStorage.getItem("wingora-purrfect-labels")==="1";
+}catch(e){}
 const $=id=>document.getElementById(id);
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function getStreak(){try{const s=JSON.parse(localStorage.getItem("wingora-purrfect-streak")||"{}");return s.count||0}catch(e){return 0}}
-function recordDailyWin(){
-  try{
-    const key="wingora-purrfect-streak";const s=JSON.parse(localStorage.getItem(key)||"{}");
-    const today=todayStr();if(s.last===today)return;
-    const y=new Date();y.setDate(y.getDate()-1);
-    const yStr=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
-    localStorage.setItem(key,JSON.stringify({last:today,count:(s.last===yStr)?(s.count||0)+1:1}));
-  }catch(e){}
+
+const REDUCED=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+const Sound={
+ ctx:null,muted:false,
+ init(){try{this.muted=localStorage.getItem("wingora-muted")==="1"}catch(e){}this.syncBtn()},
+ syncBtn(){const b=document.getElementById("soundBtn");if(b){b.textContent=this.muted?"🔇":"🔊";b.setAttribute("aria-pressed",this.muted?"true":"false")}},
+ toggle(){this.muted=!this.muted;try{localStorage.setItem("wingora-muted",this.muted?"1":"0")}catch(e){}this.syncBtn();if(!this.muted)this.tap()},
+ ac(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+   if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume();return this.ctx},
+ tone(freq,dur,type,delay,vol){if(this.muted)return;const ctx=this.ac();if(!ctx)return;
+   const t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.015);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.15));
+   o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+(dur||0.15)+0.05)},
+ tap(){this.tone(520,0.07,"triangle",0,0.07)},
+ step(n){this.tone(440+Math.min(n||0,24)*22,0.09,"sine",0,0.09)},
+ merge(n){this.tone(392,0.12,"triangle",0,0.11);this.tone(587,0.16,"triangle",0.06,0.11);if(n)this.tone(784,0.2,"sine",0.12,0.1)},
+ error(){this.tone(160,0.16,"sawtooth",0,0.06);this.tone(130,0.2,"sawtooth",0.07,0.05)},
+ win(){[523,659,784,1047,1319].forEach((f,i)=>this.tone(f,0.34,"triangle",i*0.11,0.13))},
+};
+function launchConfetti(){
+ if(REDUCED)return;
+ let cv=document.getElementById("confettiCanvas");
+ if(!cv){cv=document.createElement("canvas");cv.id="confettiCanvas";document.body.appendChild(cv)}
+ cv.width=innerWidth;cv.height=innerHeight;
+ const ctx=cv.getContext("2d"),colors=["#ffb454","#4fd8c4","#ff7a8a","#9a7bff","#f4f1ff","#8ac926"];
+ const parts=Array.from({length:150},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.35,
+   w:6+Math.random()*7,h:8+Math.random()*9,vy:2.2+Math.random()*3.2,vx:-1.6+Math.random()*3.2,
+   rot:Math.random()*Math.PI,vr:-0.12+Math.random()*0.24,col:colors[Math.floor(Math.random()*colors.length)]}));
+ const t0=performance.now();
+ (function frame(now){const el=now-t0;ctx.clearRect(0,0,cv.width,cv.height);
+   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+     ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;
+     ctx.globalAlpha=Math.max(0,1-el/3400);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
+   if(el<3500)requestAnimationFrame(frame);else ctx.clearRect(0,0,cv.width,cv.height)})(t0);
+}
+let toastTimer=null;
+function showToast(text){let el=document.getElementById("toast");
+ if(!el){el=document.createElement("div");el.id="toast";el.className="toast";document.body.appendChild(el)}
+ el.textContent=text;el.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
+async function shareResult(text){
+ try{if(navigator.share){await navigator.share({text});return true}}catch(e){if(e&&e.name==="AbortError")return false}
+ try{await navigator.clipboard.writeText(text);showToast(T[lang].copied);return true}catch(e){}
+ try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+   showToast(T[lang].copied);return true}catch(e){showToast(text);return false}
+}
+/* Win card: opts {title, sub, stars(0-3|null), stats:[[label, value, countTo?, format?]], shareText, nextLabel, onNext} */
+function showWinCard(opts){
+ const ov=document.getElementById("winOverlay");if(!ov)return;
+ document.getElementById("winTitle").textContent=opts.title;
+ document.getElementById("winSub").textContent=opts.sub||"";
+ const starsEl=document.getElementById("winStars");
+ if(opts.stars){starsEl.style.display="block";starsEl.innerHTML="";
+   for(let i=0;i<3;i++){const s=document.createElement("span");
+     s.className="star"+(i<opts.stars?" on":"");s.textContent="★";
+     s.style.animationDelay=(0.25+i*0.22)+"s";starsEl.appendChild(s)}}
+ else starsEl.style.display="none";
+ const statsEl=document.getElementById("winStats");statsEl.innerHTML="";
+ opts.stats.forEach(([label,value,countTo,format],i)=>{
+   const d=document.createElement("div");d.className="winStat";d.style.animationDelay=(0.15+i*0.1)+"s";
+   const v=document.createElement("div");v.className="v";v.textContent=value;
+   const l=document.createElement("div");l.className="l";l.textContent=label;
+   d.appendChild(v);d.appendChild(l);statsEl.appendChild(d);
+   if(typeof countTo==="number"&&!REDUCED&&countTo>0){
+     const t0=performance.now(),dur=800;
+     (function tick(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3),cur=Math.round(countTo*e);
+       v.textContent=format==="time"?fmtTime(cur):String(cur);
+       if(p<1)requestAnimationFrame(tick);else v.textContent=value})(t0);
+   }});
+ const shareBtn=document.getElementById("winShareBtn");
+ shareBtn.textContent="📋 "+T[lang].share;
+ shareBtn.onclick=()=>shareResult(opts.shareText);
+ const nextBtn=document.getElementById("winNextBtn");
+ if(opts.nextLabel){nextBtn.style.display="";nextBtn.textContent=opts.nextLabel;
+   nextBtn.onclick=()=>{hideWinCard();if(opts.onNext)opts.onNext()}}
+ else nextBtn.style.display="none";
+ document.getElementById("winCloseBtn").textContent=T[lang].close;
+ ov.classList.add("show");
+ const cb=document.getElementById("winCloseBtn");if(cb)cb.focus();
+}
+function hideWinCard(){const ov=document.getElementById("winOverlay");if(ov)ov.classList.remove("show")}
+/* Timer */
+const GameTimer={startAt:null,acc:0,int:null,el:null,
+ reset(el){this.stop();this.acc=0;this.startAt=null;this.el=el||this.el;this.paint()},
+ begin(){if(this.startAt)return;this.startAt=Date.now();
+   this.int=setInterval(()=>this.paint(),500);this.paint()},
+ stop(){if(this.startAt){this.acc+= (Date.now()-this.startAt)/1000;this.startAt=null}
+   if(this.int)clearInterval(this.int);this.int=null;this.paint()},
+ seconds(){return this.acc+(this.startAt?(Date.now()-this.startAt)/1000:0)},
+ paint(){if(this.el)this.el.textContent=fmtTime(this.seconds())}};
+/* Stats + streak (migrates the old per-game streak key) */
+function loadStats(game){
+ const key="wingora-"+game+"-stats";let s={};
+ try{s=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+ if(s.streak===undefined){try{const old=JSON.parse(localStorage.getItem("wingora-"+game+"-streak")||"{}");
+   if(old.count){s.streak=old.count;s.lastDaily=old.last}}catch(e){}}
+ s.solved=s.solved||0;s.streak=s.streak||0;s.bestStreak=s.bestStreak||s.streak||0;
+ s.best=s.best||{};return s;
+}
+function saveStats(game,s){try{localStorage.setItem("wingora-"+game+"-stats",JSON.stringify(s))}catch(e){}}
+function dailyNumber(){const now=new Date();const base=new Date(2026,0,1);
+ return Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-base)/86400000)+1}
+/* Record a daily win once; returns {already, streak}. result stored for banner/share. */
+function recordDaily(game,result){
+ const s=loadStats(game),today=todayStr();
+ if(s.lastDaily===today){saveStats(game,s);return{already:true,streak:s.streak,stats:s}}
+ const y=new Date();y.setDate(y.getDate()-1);
+ const yStr=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+ s.streak=(s.lastDaily===yStr)?(s.streak||0)+1:1;
+ s.bestStreak=Math.max(s.bestStreak||0,s.streak);
+ s.lastDaily=today;s.dailyResult=Object.assign({date:today},result);
+ saveStats(game,s);return{already:false,streak:s.streak,stats:s};
+}
+function recordSolve(game,bestKey,seconds){
+ const s=loadStats(game);s.solved=(s.solved||0)+1;
+ if(bestKey&&seconds>=0&&(!s.best[bestKey]||seconds<s.best[bestKey]))s.best[bestKey]=Math.max(1,Math.round(seconds));
+ saveStats(game,s);return s;
+}
+
+function shareGrid(){
+  const rows=[];
+  for(let r=0;r<size;r++){
+    let row="";
+    for(let c=0;c<size;c++)row+=cells[r][c]===2?"🐱":"⬛";
+    rows.push(row);
+  }
+  return rows.join("\n");
+}
+function shareTextFor(timeSec,streak){
+  const head=mode==="daily"?`Purrfect Daily #${dailyNumber()} (8×8) 🐱`:`Purrfect (${size}×${size}) 🐱`;
+  return head+`\n⏱ ${fmtTime(timeSec)}`+(mode==="daily"?` · 🔥 Streak ${streak}`:"")+
+    "\n"+shareGrid()+"\nhttps://wingora.tech/games/purrfect/";
 }
 function newGame(){
-  const rng=mode==="daily"?mulberry32(hashSeed("wingora-purrfect-"+todayStr())):mulberry32((Math.random()*2**31)>>>0);
-  size=mode==="daily"?6:size;
+  hideWinCard();
+  const rng=mode==="daily"?mulberry32(hashSeed("wingora-purrfect-"+todayStr()))
+                          :mulberry32((Math.random()*2**31)>>>0);
+  size=mode==="daily"?8:size;
   puzzle=generatePuzzle(size,rng);
   cells=Array.from({length:size},()=>Array(size).fill(0));
-  history=[];won=false;
+  autoMarks=new Set();history=[];won=false;hintCell=null;
+  GameTimer.reset($("timer"));
+  updateBanner(loadStats("purrfect"));
   render(T[lang].start,"");
+}
+function updateBanner(stats){
+  const banner=$("banner");
+  $("modeDaily").textContent=T[lang].daily+(stats.lastDaily===todayStr()?" ✓":"");
+  if(mode==="daily"&&stats.lastDaily===todayStr()&&stats.dailyResult){
+    banner.innerHTML="";
+    const span=document.createElement("span");
+    span.textContent=T[lang].alreadyDone(fmtTime(stats.dailyResult.time||0),stats.streak||0);
+    const btn=document.createElement("button");btn.textContent="📋 "+T[lang].share;
+    btn.onclick=()=>shareResult(lastShareText||shareTextFor(stats.dailyResult.time||0,stats.streak||0));
+    banner.appendChild(span);banner.appendChild(btn);banner.classList.add("show");
+  }else banner.classList.remove("show");
+  $("diffLabel").innerHTML=mode==="daily"?T[lang].dailyLabel(dailyNumber()):T[lang].practiceLabel(size);
 }
 function catList(){
   const cats=[];
   for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(cells[r][c]===2)cats.push([r,c]);
   return cats;
 }
-function setCell(r,c,value){
-  if(won&&value!==cells[r][c])won=false;
-  history.push(cells.map(row=>row.slice()));
-  if(history.length>200)history.shift();
+function snapshot(){
+  history.push({cells:cells.map(row=>row.slice()),auto:new Set(autoMarks)});
+  if(history.length>300)history.shift();
+}
+/* Recompute auto-✕ marks from scratch: squares touching a cat, unless the
+   player put their own mark/cat there. */
+function recomputeAutoX(){
+  for(const key of autoMarks){
+    const[r,c]=key.split(",").map(Number);
+    if(cells[r][c]===1)cells[r][c]=0;
+  }
+  autoMarks=new Set();
+  if(!autoX)return;
+  for(const[r,c]of catList()){
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      if(!dr&&!dc)continue;
+      const a=r+dr,b=c+dc;
+      if(a<0||a>=size||b<0||b>=size)continue;
+      if(cells[a][b]===0){cells[a][b]=1;autoMarks.add(a+","+b)}
+    }
+  }
+}
+function setCell(r,c,value,skipHistory){
+  if(cells[r][c]===value)return;
+  if(!skipHistory)snapshot();
+  autoMarks.delete(r+","+c);
   cells[r][c]=value;
+  hintCell=null;
+  GameTimer.begin();
+  if(value===2)Sound.merge(0);else if(value===1)Sound.tap();
+  recomputeAutoX();
   evaluate(false);
 }
 function evaluate(fromCheck){
   const cats=catList();
   const bad=findConflicts(size,puzzle.regions,cats);
   if(cats.length===size&&bad.size===0){
-    if(!won&&mode==="daily")recordDailyWin();
-    won=true;
-    render(T[lang].win+(mode==="daily"?" "+T[lang].dailyDone:""),"win");
+    if(!won)onWin();
+    else render(T[lang].win+(mode==="daily"?" "+T[lang].dailyDone:""),"win");
     return;
   }
-  won=false;
-  if(bad.size)render(T[lang].conflict,"bad");
-  else if(fromCheck)render(T[lang].needMore(size-cats.length),"");
+  if(won){won=false;GameTimer.begin()}
+  if(bad.size){if(fromCheck)Sound.error();render(T[lang].conflict,"bad")}
   else render(cats.length?T[lang].needMore(size-cats.length):T[lang].start,"");
+}
+function onWin(){
+  won=true;GameTimer.stop();
+  const secs=Math.round(GameTimer.seconds());
+  let streak=loadStats("purrfect").streak||0,already=false;
+  const statsAfter=recordSolve("purrfect","size"+size,secs);
+  if(mode==="daily"){
+    const rec=recordDaily("purrfect",{time:secs,size});
+    streak=rec.streak;already=rec.already;
+  }
+  lastShareText=shareTextFor(secs,streak);
+  Sound.win();launchConfetti();
+  render(T[lang].win+(mode==="daily"?" "+T[lang].dailyDone:""),"win");
+  updateBanner(loadStats("purrfect"));
+  const best=statsAfter.best["size"+size];
+  setTimeout(()=>showWinCard({
+    title:T[lang].win,
+    sub:T[lang].winSub(fmtTime(secs))+(already?" "+T[lang].dailyDone:""),
+    stats:[[T[lang].time,fmtTime(secs),secs,"time"],
+           [T[lang].best,best?fmtTime(best):"—",best||0,"time"],
+           [T[lang].streak,"🔥 "+streak,streak]],
+    shareText:lastShareText,
+    nextLabel:mode==="daily"?T[lang].playPractice:T[lang].newBoard,
+    onNext:()=>{if(mode==="daily")mode="practice";newGame()},
+  }),REDUCED?60:800);
 }
 function render(msg,cls){
   const board=$("board");
   board.style.gridTemplateColumns=`repeat(${size},1fr)`;
-  board.style.maxWidth=(size*88)+"px";
+  board.style.maxWidth=(size*80)+"px";
   board.innerHTML="";
   const bad=findConflicts(size,puzzle.regions,catList());
   for(let r=0;r<size;r++)for(let c=0;c<size;c++){
     const room=puzzle.regions[r][c];
     const b=document.createElement("button");
-    b.className="cell r"+room+(bad.has(r+","+c)?" conflict":"");
+    b.className="cell r"+room+(bad.has(r+","+c)?" conflict":"")+
+      (hintCell&&hintCell[0]===r&&hintCell[1]===c?" hintcell":"")+
+      (won&&cells[r][c]===2?" winpop":"");
     b.style.backgroundColor=ROOM_COLORS[room%ROOM_COLORS.length];
+    b.dataset.r=r;b.dataset.c=c;
     const v=cells[r][c];
-    if(v===2)b.textContent="🐱";
-    else if(v===1){const s=document.createElement("span");s.className="x";s.textContent="✕";b.appendChild(s)}
+    if(showLabels){
+      const lab=document.createElement("span");lab.className="roomLabel";
+      lab.textContent=String.fromCharCode(65+room);b.appendChild(lab);
+    }
+    if(v===2){
+      const s=document.createElement("span");s.className="cat";s.textContent="🐱";
+      if(won&&!REDUCED)s.style.animationDelay=(r*0.09)+"s";
+      b.appendChild(s);
+    }else if(v===1){
+      const s=document.createElement("span");s.className="x";s.textContent="✕";b.appendChild(s);
+    }
     b.setAttribute("role","gridcell");
-    b.setAttribute("aria-label",`row ${r+1} column ${c+1}, room ${room+1}`+(v===2?", cat":v===1?", marked no cat":""));
+    b.setAttribute("aria-label",`row ${r+1} column ${c+1}, room ${String.fromCharCode(65+room)}`+(v===2?", cat":v===1?", marked no cat":""));
     b.setAttribute("aria-pressed",v===2?"true":"false");
-    b.addEventListener("click",()=>setCell(r,c,(cells[r][c]+1)%3));
-    b.addEventListener("contextmenu",e=>{e.preventDefault();setCell(r,c,cells[r][c]===1?0:1)});
+    b.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      if(e.button===2)return;
+      painting=true;
+      const cur=cells[r][c];
+      if(cur===0){paintValue=1;setCell(r,c,1)}
+      else if(cur===1&&!autoMarks.has(r+","+c)){paintValue=null;setCell(r,c,2)}
+      else if(cur===2){paintValue=null;setCell(r,c,0)}
+      else{paintValue=null;setCell(r,c,2)}
+    });
+    b.addEventListener("pointerenter",()=>{
+      if(painting&&paintValue===1&&cells[r][c]===0)setCell(r,c,1,true);
+    });
+    b.addEventListener("click",e=>{if(e.detail===0)setCell(r,c,(cells[r][c]+1)%3)}); /* keyboard */
+    b.addEventListener("contextmenu",e=>{e.preventDefault();setCell(r,c,cells[r][c]===1&&!autoMarks.has(r+","+c)?0:1)});
     b.addEventListener("keydown",e=>{
       const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
       if(d){e.preventDefault();const a=r+d[0],bb=c+d[1];
@@ -303,42 +701,101 @@ function render(msg,cls){
     board.appendChild(b);
   }
   $("cats").textContent=catList().length+"/"+size;
-  $("streak").textContent=getStreak();
+  $("streak").textContent=loadStats("purrfect").streak||0;
   $("undoBtn").disabled=!history.length;
+  $("autoXBtn").setAttribute("aria-pressed",autoX);
+  $("labelsBtn").setAttribute("aria-pressed",showLabels);
   const m=$("msg");m.textContent=msg;m.className="msg "+cls;
   $("modeDaily").setAttribute("aria-pressed",mode==="daily");
   $("modePractice").setAttribute("aria-pressed",mode==="practice");
   $("sizeRow").hidden=mode!=="practice";
   document.querySelectorAll(".sizeBtn").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.size===size));
 }
+window.addEventListener("pointerup",()=>{painting=false;paintValue=null});
+window.addEventListener("pointercancel",()=>{painting=false;paintValue=null});
 function applyLang(){
   document.documentElement.lang=lang;
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(typeof T[lang][k]==="string")el.textContent=T[lang][k]});
   $("langEn").setAttribute("aria-pressed",lang==="en");
   $("langBn").setAttribute("aria-pressed",lang==="bn");
   try{localStorage.setItem("wingora-lang",lang)}catch(e){}
+  updateBanner(loadStats("purrfect"));
   evaluate(false);
 }
 $("langEn").addEventListener("click",()=>{lang="en";applyLang()});
 $("langBn").addEventListener("click",()=>{lang="bn";applyLang()});
+$("soundBtn").addEventListener("click",()=>Sound.toggle());
+$("winCloseBtn").addEventListener("click",hideWinCard);
+$("winOverlay").addEventListener("click",e=>{if(e.target.id==="winOverlay")hideWinCard()});
 $("modeDaily").addEventListener("click",()=>{mode="daily";newGame()});
 $("modePractice").addEventListener("click",()=>{mode="practice";newGame()});
 document.querySelectorAll(".sizeBtn").forEach(b=>b.addEventListener("click",()=>{size=+b.dataset.size;newGame()}));
+$("autoXBtn").addEventListener("click",()=>{
+  autoX=!autoX;
+  try{localStorage.setItem("wingora-purrfect-autox",autoX?"1":"0")}catch(e){}
+  snapshot();recomputeAutoX();evaluate(false);
+});
+$("labelsBtn").addEventListener("click",()=>{
+  showLabels=!showLabels;
+  try{localStorage.setItem("wingora-purrfect-labels",showLabels?"1":"0")}catch(e){}
+  evaluate(false);
+});
 $("undoBtn").addEventListener("click",()=>{
   const prev=history.pop();if(!prev)return;
-  cells=prev;evaluate(false);
+  cells=prev.cells;autoMarks=prev.auto;hintCell=null;Sound.tap();evaluate(false);
 });
 $("clearBtn").addEventListener("click",()=>{
-  history.push(cells.map(row=>row.slice()));
-  cells=Array.from({length:size},()=>Array(size).fill(0));won=false;render(T[lang].start,"");
+  snapshot();
+  cells=Array.from({length:size},()=>Array(size).fill(0));
+  autoMarks=new Set();won=false;hintCell=null;GameTimer.reset($("timer"));
+  render(T[lang].start,"");
 });
 $("restartBtn").addEventListener("click",()=>{
-  cells=Array.from({length:size},()=>Array(size).fill(0));history=[];won=false;render(T[lang].start,"");
+  cells=Array.from({length:size},()=>Array(size).fill(0));
+  autoMarks=new Set();history=[];won=false;hintCell=null;GameTimer.reset($("timer"));
+  render(T[lang].start,"");
 });
 $("checkBtn").addEventListener("click",()=>evaluate(true));
+$("hintBtn").addEventListener("click",()=>{
+  if(won)return;
+  const sol=puzzle.solution;
+  /* 1) a cat that is not on the unique solution */
+  for(const[r,c]of catList()){
+    if(sol[r]!==c){hintCell=[r,c];Sound.error();render(T[lang].hintWrong,"bad");return}
+  }
+  /* 2) a forced square: only candidate left in its row/column/room,
+        given placed cats and ✕ marks */
+  const cats=catList();
+  const catRows=new Set(cats.map(([r])=>r)),catCols=new Set(cats.map(([,c])=>c));
+  const catRooms=new Set(cats.map(([r,c])=>puzzle.regions[r][c]));
+  const cand=[];
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++){
+    if(cells[r][c]!==0)continue;
+    if(catRows.has(r)||catCols.has(c)||catRooms.has(puzzle.regions[r][c]))continue;
+    if(cats.some(([a,b])=>Math.abs(a-r)<=1&&Math.abs(b-c)<=1))continue;
+    cand.push([r,c]);
+  }
+  const groups=[];
+  for(let i=0;i<size;i++){
+    groups.push(cand.filter(([r])=>r===i));
+    groups.push(cand.filter(([,c])=>c===i));
+    groups.push(cand.filter(([r,c])=>puzzle.regions[r][c]===i));
+  }
+  for(const g of groups){
+    if(g.length===1&&sol[g[0][0]]===g[0][1]){
+      hintCell=g[0];Sound.tap();render(T[lang].hintForced,"");return;
+    }
+  }
+  /* 3) reveal one true cat spot not yet placed */
+  for(let r=0;r<size;r++){
+    if(cells[r][sol[r]]!==2){hintCell=[r,sol[r]];Sound.tap();render(T[lang].hintCat,"");return}
+  }
+});
 $("newBtn").addEventListener("click",()=>{if(mode==="daily")mode="practice";newGame()});
+Sound.init();
 newGame();applyLang();
 }
+
 </script>
 </body>
 </html>

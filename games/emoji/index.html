@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emoji Math — Wingora</title>
-<meta name="description" content="Emoji Math: crack the emoji equations against the clock. A Wingora game.">
+<title>Emoji Equation — Wingora</title>
+<meta name="description" content="Emoji Equation: crack the emoji equations against the clock. A Wingora game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -12,13 +12,15 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#4a2a3a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#4a2a3a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px;overflow-x:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .wrap{max-width:640px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #3a2f7d}
+.topright{display:flex;gap:8px;align-items:center}
+.iconbtn{min-width:48px;min-height:44px;border-radius:999px;background:var(--panel);border:1px solid #3a2f7d;font-size:19px}
 .lang{display:flex;background:var(--panel);border:1px solid #3a2f7d;border-radius:999px;padding:3px}
 .lang button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700}
 .lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
@@ -27,103 +29,151 @@ button{cursor:pointer}
 h1{font-size:clamp(32px,8vw,50px);font-weight:800}
 h1 .a{color:var(--amber)}h1 .b{color:var(--coral)}
 .tag{color:var(--muted);margin-top:4px;font-size:15px}
+.streakpill{display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:6px 14px;border-radius:999px;background:#3a2a12;border:1px solid var(--amber);color:var(--amber);font-weight:800;font-size:14px}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2f7d;border-radius:var(--r);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.tabs button,.btn{min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:700;padding:8px 10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tabs button,.btn{min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:700;padding:8px 6px}
 .tabs button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.dailybanner{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:10px 12px;border-radius:14px;background:#173f4a;border:1px solid var(--teal);font-weight:700;font-size:14px;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .stat{background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
 .stat b{display:block;font-size:18px;white-space:nowrap;overflow:hidden}
 .stat span{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.stat.timerdanger b{color:var(--coral)}
+.progress{height:8px;background:#1a1440;border:1px solid #352a75;border-radius:999px;overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--teal));border-radius:999px;transition:width .4s ease}
 .timerbar{height:10px;background:#1a1440;border:1px solid #352a75;border-radius:999px;overflow:hidden;margin-bottom:14px}
 .timerbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .25s linear}
 .timerbar.low i{background:var(--coral)}
+.levelrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.difftag{padding:5px 14px;border-radius:999px;font-weight:800;font-size:13px;color:#1a1440}
+.difftag.easy{background:var(--teal)}.difftag.medium{background:var(--amber)}
+.difftag.hard{background:var(--coral)}.difftag.expert{background:var(--violet);color:#fff}
+.bestline{color:var(--muted);font-weight:700;font-size:14px}
+.playarea{position:relative}
+.pauseoverlay{position:absolute;inset:-6px;z-index:5;background:rgba(20,16,42,.94);border-radius:16px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.pauseoverlay.show{display:flex}
+.pauseoverlay .big{font-size:44px}
 .equations{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .eq{background:#191238;border:1px solid #352a75;border-radius:14px;padding:12px 10px;text-align:center;font-size:clamp(21px,6vw,30px);font-weight:700;letter-spacing:2px;word-break:break-word}
-.eq.final{border-color:var(--amber);background:#2a1f4d;box-shadow:inset 0 0 0 1px var(--amber)}
-.eq .q{color:var(--amber)}
+.eq.check{border-style:dashed;border-color:#5a48c4}
+.guesslabel{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}
 .guesses{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 10px}
-.guess{display:flex;align-items:center;gap:6px;background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:6px 8px}
-.guess .e{font-size:24px}
-.guess input{width:48px;height:44px;text-align:center;font-size:19px;font-weight:800;background:#241b52;border:2px solid #45379a;border-radius:10px;color:var(--ink)}
+.guess{display:flex;align-items:center;gap:6px;background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:6px 8px;font-size:24px}
+.guess input{width:56px;height:48px;text-align:center;font-size:20px;font-weight:800;background:#241b52;border:2px solid #45379a;border-radius:10px;color:var(--ink)}
 .guess input.right{border-color:var(--teal);background:#123f3a}
 .guess input.wrong{border-color:var(--coral)}
-.guesslabel{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}
-.answerrow{display:flex;gap:8px;margin:10px 0}
-.answerrow input{flex:1;min-width:0;min-height:56px;text-align:center;font-size:26px;font-weight:800;background:#191238;border:2px solid #45379a;border-radius:14px;color:var(--ink)}
+.guess input:disabled{opacity:.75}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:#06302a;padding:8px 22px}
+.btn.share{background:var(--amber);border-color:var(--amber);color:#2a1a00}
 .btn:active,.pad button:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;cursor:default}
+.checkrow{display:flex;gap:8px;margin:10px 0}
+.checkrow .btn.primary{flex:1;min-height:56px;font-size:18px}
 .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
 .pad button{min-height:52px;border-radius:14px;border:1px solid #45379a;background:#1a1440;font-size:20px;font-weight:800}
-.pad button.wide{grid-column:span 2;font-size:16px}
-.msg{min-height:28px;text-align:center;color:var(--muted);font-weight:700;margin:12px 2px 2px}
+.msg{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-weight:700;margin:12px 2px 2px;line-height:1.45}
 .msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.controls2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 details{margin-top:14px;background:var(--panel);border:1px solid #3a2f7d;border-radius:var(--r);padding:6px 16px}
 summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15px}
 .win{display:none;text-align:center;margin-top:14px;background:linear-gradient(180deg,#173f4a,#1c2a5e);border:1px solid var(--teal);border-radius:var(--r);padding:20px 16px}
-.win.show{display:block;animation:pop .35s ease}
-@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
-.win .big{font-size:44px}
-.win h2{font-size:26px;margin:6px 0}
-.win p{color:var(--muted);margin-bottom:14px;line-height:1.6}
+.win.show{display:block;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.9) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.win .big{font-size:48px;animation:bounce 1s ease}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}70%{transform:translateY(3px)}}
+.win h2{font-size:27px;margin:6px 0}
+.win p{color:var(--muted);margin-bottom:12px;line-height:1.6}
+.winstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
+.winstats .stat{background:rgba(20,16,42,.55)}
+.win.show .winstats .stat{animation:rise .5s ease both}
+.win.show .winstats .stat:nth-child(2){animation-delay:.08s}
+.win.show .winstats .stat:nth-child(3){animation-delay:.16s}
+.win.show .winstats .stat:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
 .win .btn{margin:4px}
 .shake{animation:shake .35s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-@media (max-width:420px){.card{padding:12px}.stats{grid-template-columns:repeat(4,1fr);gap:6px}.stat b{font-size:15px}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (max-width:420px){.card{padding:12px}.stats{gap:6px}.stat b{font-size:15px}.winstats{grid-template-columns:repeat(2,1fr)}.tabs button{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <div class="wrap">
   <div class="top">
     <a class="back" href="../../">← Wingora</a>
-    <div class="lang" role="group" aria-label="Language / ভাষা">
-      <button id="langEn" aria-pressed="true">EN</button>
-      <button id="langBn" aria-pressed="false">বাংলা</button>
+    <div class="topright">
+      <button class="iconbtn" id="soundBtn" aria-pressed="false" aria-label="Sound on/off">🔊</button>
+      <div class="lang" role="group" aria-label="Language / ভাষা">
+        <button id="langEn" aria-pressed="true">EN</button>
+        <button id="langBn" aria-pressed="false">বাংলা</button>
+      </div>
     </div>
   </div>
   <header class="hero">
     <div class="glyphs" aria-hidden="true">🍎➕🍌</div>
-    <h1><span class="a">Emoji</span> <span class="b">Math</span></h1>
-    <p class="tag" data-i18n="tag">Every emoji hides a digit. Crack the equations before time runs out!</p>
+    <h1><span class="a">Emoji</span> <span class="b">Equation</span></h1>
+    <p class="tag" data-i18n="tag">Every emoji hides a number. Crack the equations before time runs out!</p>
+    <div><span class="streakpill" id="streakPill">🔥 0</span></div>
   </header>
-  <main class="card">
+  <main class="card" id="card">
     <div class="tabs" role="group" aria-label="Mode">
-      <button id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily challenge</button>
+      <button id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily</button>
+      <button id="modeCampaign" aria-pressed="false" data-i18n="campaign">🏆 16 Levels</button>
       <button id="modeEndless" aria-pressed="false" data-i18n="endless">♾️ Endless</button>
     </div>
+    <div class="dailybanner" id="dailyBanner" hidden></div>
     <div class="stats">
       <div class="stat"><b id="statScore">0</b><span data-i18n="score">Score</span></div>
-      <div class="stat"><b id="statLives">❤️❤️❤️</b><span data-i18n="lives">Lives</span></div>
-      <div class="stat"><b id="statLevel">1</b><span id="statLevelLabel" data-i18n="puzzle">Puzzle</span></div>
-      <div class="stat"><b id="statTime">60</b><span data-i18n="seconds">Seconds</span></div>
+      <div class="stat"><b id="statLevel">1/8</b><span data-i18n="level">Level</span></div>
+      <div class="stat"><b id="statStreak">0 🔥</b><span data-i18n="streak">Streak</span></div>
+      <div class="stat" id="statTimeBox"><b id="statTime">0:50</b><span data-i18n="time">Time</span></div>
     </div>
+    <div class="progress" aria-hidden="true"><i id="progressFill" style="width:0%"></i></div>
     <div class="timerbar" id="timerBar" aria-hidden="true"><i id="timerFill" style="width:100%"></i></div>
-
-    <div class="equations" id="equations" aria-label="Equations"></div>
-
-    <p class="guesslabel" data-i18n="guessLabel">Optional: guess each emoji's digit (+10 per correct guess)</p>
-    <div class="guesses" id="guesses"></div>
-    <div style="text-align:center"><button class="btn" id="checkGuesses" data-i18n="checkGuesses">Check my guesses</button></div>
-
-    <div class="answerrow">
-      <input id="answer" type="text" inputmode="numeric" pattern="[0-9-]*" autocomplete="off" aria-label="Your answer">
-      <button class="btn primary" id="submitBtn" data-i18n="submit">Answer ✓</button>
+    <div class="levelrow">
+      <span class="difftag easy" id="diffTag">Easy</span>
+      <span class="bestline" id="bestLine"></span>
     </div>
-    <div class="pad" id="pad" aria-label="Number pad"></div>
-
+    <div class="playarea">
+      <div class="pauseoverlay" id="pauseOverlay">
+        <div class="big" aria-hidden="true">⏸️</div>
+        <h2 data-i18n="paused">Paused</h2>
+        <button class="btn primary" id="resumeBtn" data-i18n="resume">▶ Resume</button>
+      </div>
+      <div class="equations" id="equations" aria-label="Equations"></div>
+      <p class="guesslabel" data-i18n="guessLabel">What number is each emoji?</p>
+      <div class="guesses" id="guesses"></div>
+      <div class="checkrow">
+        <button class="btn primary" id="checkBtn" data-i18n="check">Check ✓</button>
+      </div>
+      <div class="pad" id="pad" aria-label="Number pad"></div>
+    </div>
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="controls">
-      <button class="btn" id="restartBtn" data-i18n="restart">↻ Restart run</button>
-      <button class="btn" id="skipBtn" data-i18n="skip">⏭ Skip (−1 ❤️)</button>
+      <button class="btn" id="hintBtn" data-i18n="hint">💡 Hint</button>
+      <button class="btn" id="resetBtn" data-i18n="reset">↺ Clear</button>
+      <button class="btn" id="pauseBtn" data-i18n="pause">⏸ Pause</button>
     </div>
-
+    <div class="controls2">
+      <button class="btn" id="restartBtn" data-i18n="restart">↻ Restart run</button>
+      <button class="btn" id="skipBtn" data-i18n="skip">⏭ Skip level</button>
+    </div>
     <section class="win" id="winBox" aria-live="polite">
       <div class="big" id="winEmoji" aria-hidden="true">🏆</div>
       <h2 id="winTitle"></h2>
       <p id="winText"></p>
+      <div class="winstats">
+        <div class="stat"><b id="winScore" data-count="0">0</b><span data-i18n="score">Score</span></div>
+        <div class="stat"><b id="winCorrect">0/16</b><span data-i18n="correctLabel">Solved</span></div>
+        <div class="stat"><b id="winStreak" data-count="0">0 🔥</b><span data-i18n="bestStreak">Best streak</span></div>
+        <div class="stat"><b id="winBest" data-count="0">0</b><span data-i18n="best">Best</span></div>
+      </div>
+      <button class="btn share" id="shareBtn" data-i18n="share">📤 Share result</button>
       <button class="btn primary" id="winNext"></button>
       <button class="btn" id="winAgain" data-i18n="playAgain">Play again</button>
     </section>
@@ -136,293 +186,544 @@ details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15
 <script>
 "use strict";
 /*LOGIC-START*/
+/* Emoji Equation logic. Campaign shape kept from the original game:
+   3 Easy + 4 Medium + 5 Hard + 4 Expert = 16 levels, timers 50/40/35/30s,
+   base points 100/120/150/200. On top of that: many more equation shapes
+   (sum-and-difference, scaled pairs, subtraction, multiplication), every
+   puzzle brute-force proven to have exactly one solution in its value
+   range, and no two neighbouring levels reuse an emoji theme. */
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function makeRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
-const EMOJI_SETS=[
+const EMOJI_POOLS=[
 ["🍎","🍌","🍇","🍓","🍊","🍍","🥝","🍑"],
 ["🐱","🐶","🦊","🐼","🐸","🦉","🐙","🦋"],
+["🍕","🍔","🍟","🍩","🍦","🍰","🍿","🍫"],
 ["🚀","⭐","🌙","🪐","☄️","🌍","👽","🛸"],
 ["⚽","🏀","🎾","🏈","🎱","🏓","🏸","🥊"],
-["🍕","🍔","🍟","🍩","🍦","🍰","🍿","🍫"],
 ["🌸","🌻","🌷","🌵","🍄","🌴","🍀","🌈"],
-["🎸","🎺","🥁","🎻","🎹","🪕","🎤","🎧"]
+["🎸","🎺","🥁","🎹","🎻","🎤","🎧","🎷"],
+["🦄","🐉","🦅","🐺","🐢","🦁","🐨","🦩"],
+["👑","💎","🔮","🎯","🏆","🥇","🗝️","🧭"],
+["🔥","💧","❄️","⚡","🌊","🌪️","🍃","🪨"],
+["🧠","💡","📚","🔬","🧪","🔭","💻","📱"],
+["🚗","🚲","✈️","🚁","⛵","🚂","🛵","🎈"]
 ];
-/* Tokens: {v:i} = variable i, or one of "+","-","×","(",")" */
+const DIFFS={
+  easy:  {vars:2,lo:3,hi:8, time:50,base:100},
+  medium:{vars:3,lo:3,hi:9, time:40,base:120},
+  hard:  {vars:3,lo:4,hi:12,time:35,base:150},
+  expert:{vars:3,lo:5,hi:15,time:30,base:200}
+};
+const CAMPAIGN=["easy","easy","easy","medium","medium","medium","medium",
+  "hard","hard","hard","hard","hard","expert","expert","expert","expert"];
+const DAILY_RUN=["easy","easy","medium","medium","hard","hard","expert","expert"];
 function evalTokens(tokens,values){
   let pos=0;
-  function parseExpr(){let x=parseTerm();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++];const y=parseTerm();x=op==="+"?x+y:x-y}return x}
-  function parseTerm(){let x=parseFactor();while(tokens[pos]==="×"){pos++;x=x*parseFactor()}return x}
-  function parseFactor(){
-    const t=tokens[pos++];
-    if(t==="("){const x=parseExpr();pos++;return x} /* skip ")" */
-    return values[t.v];
-  }
-  return parseExpr();
+  function expr(){let x=term();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++];const y=term();x=op==="+"?x+y:x-y}return x}
+  function term(){let x=factor();while(tokens[pos]==="×"){pos++;x=x*factor()}return x}
+  function factor(){const t=tokens[pos++];if(t==="("){const x=expr();pos++;return x}return values[t.v]}
+  return expr();
 }
-function countAssignments(equations,n,cap){
-  cap=cap||2;let count=0;const used=new Array(10).fill(false),assign=new Array(n).fill(0);
+function countSolutions(equations,n,lo,hi,cap){
+  cap=cap||2;let count=0;const assign=new Array(n).fill(lo);
   (function bt(i){
     if(count>=cap)return;
     if(i===n){if(equations.every(e=>evalTokens(e.tokens,assign)===e.value))count++;return}
-    for(let d=1;d<=9;d++)if(!used[d]){used[d]=true;assign[i]=d;bt(i+1);used[d]=false;if(count>=cap)return}
+    for(let v=lo;v<=hi;v++){assign[i]=v;bt(i+1);if(count>=cap)return}
   })(0);
   return count;
 }
-/* Generate a puzzle whose emoji digits are PROVEN unique: distinct digits 1-9,
-   equations checked by brute force over every distinct-digit assignment. */
-function generatePuzzle(rng,level){
-  const n=level<3?3:4;
-  const set=EMOJI_SETS[Math.floor(rng()*EMOJI_SETS.length)];
-  const emojis=shuffled(set,rng).slice(0,n);
-  const values=shuffled([1,2,3,4,5,6,7,8,9],rng).slice(0,n);
-  const maxCoeff=level<2?1:2;
-  for(let attempt=0;attempt<300;attempt++){
-    const equations=[];
-    for(let row=0;row<n;row++){
-      let tokens=[];
-      if(level>=4&&row===0){
-        const a=Math.floor(rng()*n);let b=Math.floor(rng()*n);if(b===a)b=(b+1)%n;
-        tokens=[{v:a},"×",{v:b}];
-        if(n>3&&rng()<0.7){let c=Math.floor(rng()*n);tokens.push("+",{v:c})}
-      }else{
-        const coeffs=new Array(n).fill(0);
-        coeffs[row]=1+Math.floor(rng()*maxCoeff);
-        for(let i=0;i<n;i++)if(i!==row&&rng()<0.65)coeffs[i]=Math.floor(rng()*(maxCoeff+1));
-        if(coeffs.reduce((s,c)=>s+c,0)<2)coeffs[(row+1)%n]+=1;
-        if(coeffs.reduce((s,c)=>s+c,0)>5)continue;
-        if(coeffs.filter(c=>c>0).length<2)continue;
-        coeffs.forEach((c,i)=>{for(let k=0;k<c;k++){if(tokens.length)tokens.push("+");tokens.push({v:i})}});
-      }
-      equations.push({tokens:tokens,value:evalTokens(tokens,values)});
+function rep(v,k){const t=[];for(let i=0;i<k;i++){if(t.length)t.push("+");t.push({v:v})}return t}
+function joinT(){const out=[];for(const part of arguments){if(typeof part==="string")out.push(part);else out.push.apply(out,part)}return out}
+/* Equation shapes. Each returns {eqs:[tokens...], anchor, kind} where the
+   last equation (3+ vars) is a mixed "check" equation, and the rest form a
+   stepwise chain a player can actually follow. p = permuted var roles. */
+function buildShapes(rng,diff,values,p){
+  const A=p[0],B=p[1],C=p.length>2?p[2]:null;
+  const a=2+Math.floor(rng()*2);            /* 2..3 */
+  const b=2+Math.floor(rng()*2);
+  const shapes=[];
+  if(C===null){
+    shapes.push({kind:"chain",anchor:A,eqs:[rep(A,a),[{v:A},"+",{v:B}],rep(B,b)]});
+    shapes.push({kind:"chain",anchor:B,eqs:[rep(B,b),[{v:A},"+",{v:B}],rep(A,a)]});
+    if(values[A]>values[B])shapes.push({kind:"sumdiff",anchor:A,eqs:[[{v:A},"+",{v:B}],[{v:A},"-",{v:B}],rep(A,a)]});
+    if(values[B]>values[A])shapes.push({kind:"sumdiff",anchor:B,eqs:[[{v:A},"+",{v:B}],[{v:B},"-",{v:A}],rep(B,b)]});
+    shapes.push({kind:"scaled",anchor:B,eqs:[joinT(rep(A,a),"+",[{v:B}]),[{v:A},"+",{v:B}],rep(B,b)]});
+    shapes.push({kind:"sub",anchor:A,eqs:[rep(A,a),joinT(rep(A,a),"-",[{v:B}]),[{v:A},"+",{v:B}]]});
+  }else{
+    const check=[[{v:A},"+",{v:C}],[{v:A},"+",{v:B},"+",{v:C}],joinT(rep(C,b),"+",[{v:A}])][Math.floor(rng()*3)];
+    shapes.push({kind:"chain",anchor:A,eqs:[rep(A,a),[{v:A},"+",{v:B}],[{v:B},"+",{v:C}],check]});
+    shapes.push({kind:"chain",anchor:C,eqs:[rep(C,b),[{v:B},"+",{v:C}],[{v:A},"+",{v:B}],check]});
+    if(values[A]>values[B])shapes.push({kind:"sumdiff",anchor:A,eqs:[[{v:A},"+",{v:B}],[{v:A},"-",{v:B}],[{v:B},"+",{v:C}],check]});
+    shapes.push({kind:"scaled",anchor:B,eqs:[joinT(rep(A,a),"+",[{v:B}]),[{v:A},"+",{v:B}],[{v:B},"+",{v:C}],check]});
+    shapes.push({kind:"sub",anchor:A,eqs:[rep(A,a),joinT(rep(A,a),"-",[{v:B}]),[{v:B},"+",{v:C}],check]});
+    shapes.push({kind:"sub",anchor:C,eqs:[rep(C,b),joinT(rep(C,b),"-",[{v:B}]),[{v:A},"+",{v:B}],check]});
+    if(diff==="hard"||diff==="expert"){
+      shapes.push({kind:"mult",anchor:A,eqs:[rep(A,a),[{v:A},"×",{v:B}],[{v:B},"+",{v:C}],
+        [{v:A},"+",{v:B},"+",{v:C}]]});
+      shapes.push({kind:"mult",anchor:C,eqs:[rep(C,b),[{v:C},"×",{v:B}],[{v:A},"+",{v:B}],
+        [{v:A},"+",{v:B},"+",{v:C}]]});
     }
-    if(equations.length<n)continue;
-    if(equations.some(e=>e.value<=0||e.value>120))continue;
-    if(countAssignments(equations,n,2)!==1)continue;
-    /* final question */
-    const templates=n===3
-      ?[[{v:0},"×",{v:1},"+",{v:2}],[{v:0},"×",{v:1},"-",{v:2}],[{v:0},"+",{v:1},"×",{v:2}],["(",{v:0},"+",{v:1},")","×",{v:2}],[{v:2},"×",{v:0},"+",{v:1}]]
-      :[[{v:0},"×",{v:1},"+",{v:2}],[{v:0},"×",{v:1},"-",{v:2}],[{v:0},"+",{v:1},"×",{v:2}],["(",{v:0},"+",{v:1},")","×",{v:2}],[{v:0},"×",{v:1},"+",{v:2},"×",{v:3}],[{v:3},"×",{v:0},"+",{v:1},"-",{v:2}]];
-    const order=shuffled(templates.map((_,i)=>i),rng);
-    for(const ti of order){
-      /* permute variable roles so the same template feels different */
-      const perm=shuffled([0,1,2,3].slice(0,n),rng);
-      const tokens=templates[ti].map(t=>(t&&typeof t==="object")?{v:perm[t.v]}:t);
-      const answer=evalTokens(tokens,values);
-      if(answer>0&&answer<250)return{emojis:emojis,values:values,equations:equations,finalTokens:tokens,answer:answer,level:level};
+    if(diff==="expert"){
+      const big=[{v:A},"×",{v:B},"-",{v:C}];
+      if(evalTokens(big,values)>0)
+        shapes.push({kind:"mult",anchor:A,eqs:[rep(A,a),[{v:A},"×",{v:B}],[{v:B},"+",{v:C}],big]});
+      shapes.push({kind:"scaled",anchor:C,eqs:[joinT(rep(C,3),"+",[{v:B}]),[{v:B},"+",{v:C}],[{v:A},"+",{v:B}],
+        [{v:A},"+",{v:B},"+",{v:C}]]});
     }
   }
-  /* Deterministic fallback (still unique): A+A+B, B+C+C, A+C+C style */
-  const eqs=[[{v:0},"+",{v:0},"+",{v:1}],[{v:1},"+",{v:2},"+",{v:2}],[{v:0},"+",{v:2},"+",{v:2}]];
-  if(n===4)eqs.push([{v:3},"+",{v:3},"+",{v:0}]);
-  const equations=eqs.map(t=>({tokens:t,value:evalTokens(t,values)}));
-  const finalTokens=[{v:0},"×",{v:1},"+",{v:2}];
-  return{emojis:emojis,values:values,equations:equations,finalTokens:finalTokens,answer:evalTokens(finalTokens,values),level:level};
+  return shapes;
+}
+function generatePuzzle(rng,diff,avoidPool){
+  const cfg=DIFFS[diff];
+  for(let attempt=0;attempt<200;attempt++){
+    let poolIdx=Math.floor(rng()*EMOJI_POOLS.length);
+    if(poolIdx===avoidPool)poolIdx=(poolIdx+1+Math.floor(rng()*(EMOJI_POOLS.length-1)))%EMOJI_POOLS.length;
+    const emojis=shuffled(EMOJI_POOLS[poolIdx],rng).slice(0,cfg.vars);
+    const range=[];for(let v=cfg.lo;v<=cfg.hi;v++)range.push(v);
+    let values=shuffled(range,rng).slice(0,cfg.vars);
+    /* occasional equal-values twist (only kept if uniqueness still holds) */
+    if(cfg.vars>=3&&rng()<0.2)values[2]=values[1];
+    const p=shuffled(values.map((_,i)=>i),rng);
+    const shapes=shuffled(buildShapes(rng,diff,values,p),rng);
+    for(const shape of shapes){
+      const equations=shape.eqs.map(tokens=>({tokens:tokens,value:evalTokens(tokens,values)}));
+      if(equations.some(e=>e.value<=0||e.value>220))continue;
+      if(countSolutions(equations,cfg.vars,cfg.lo,cfg.hi,2)!==1)continue;
+      return {difficulty:diff,emojis:emojis,values:values,equations:equations,
+              anchor:shape.anchor,kind:shape.kind,pool:poolIdx,
+              time:cfg.time,base:cfg.base,lo:cfg.lo,hi:cfg.hi};
+    }
+  }
+  /* deterministic fallback: plain chain, always unique */
+  const emojis=EMOJI_POOLS[0].slice(0,cfg.vars);
+  const values=emojis.map((_,i)=>cfg.lo+i);
+  const eqs=cfg.vars===2?[rep(0,2),[{v:0},"+",{v:1}],rep(1,2)]
+    :[rep(0,2),[{v:0},"+",{v:1}],[{v:1},"+",{v:2}],[{v:0},"+",{v:2}]];
+  return {difficulty:diff,emojis:emojis,values:values,
+    equations:eqs.map(t=>({tokens:t,value:evalTokens(t,values)})),
+    anchor:0,kind:"chain",pool:0,time:cfg.time,base:cfg.base,lo:cfg.lo,hi:cfg.hi};
 }
 function tokensToText(tokens,emojis){
   return tokens.map(t=>(t&&typeof t==="object")?emojis[t.v]:t).join(" ");
 }
-function timeForLevel(level){return Math.max(30,75-level*5)}
+/* Scoring: base by difficulty, hint steps cost 20% each (max 40%),
+   time bonus = half the seconds left, streak bonus grows then caps. */
+function pointsFor(diff,timeLeft,hintsUsed,streak){
+  const base=DIFFS[diff].base;
+  const afterHints=Math.floor(base*(1-0.2*Math.min(2,hintsUsed)));
+  const timeBonus=Math.floor(Math.max(0,timeLeft)/2);
+  const streakBonus=Math.min(50,Math.max(0,streak-1)*10);
+  return afterHints+timeBonus+streakBonus;
+}
+function endlessDiff(level){ /* 1-based; difficulty rises every 4 levels */
+  if(level<=2)return "easy";
+  if(level<=5)return "medium";
+  if(level<=9)return "hard";
+  return "expert";
+}
 /*LOGIC-END*/
-
+</script>
+<script>
+"use strict";
 const I18N={
-en:{tag:"Every emoji hides a digit. Crack the equations before time runs out!",daily:"📅 Daily challenge",endless:"♾️ Endless",score:"Score",lives:"Lives",puzzle:"Puzzle",level:"Level",seconds:"Seconds",guessLabel:"Optional: guess each emoji's digit (+10 per correct guess)",checkGuesses:"Check my guesses",submit:"Answer ✓",restart:"↻ Restart run",skip:"⏭ Skip (−1 ❤️)",playAgain:"Play again",how:"How to play",
-howItems:["Each emoji stands for a different digit from 1 to 9.","Use the equations to work out every emoji's value.","Then solve the final equation (highlighted) and enter the answer.","Faster answers earn more points. A wrong answer or a timeout costs one heart ❤️ — you have 3.","Daily challenge: 5 puzzles, getting harder. Endless: levels keep rising until your hearts run out.","Tip: × is worked out before + and −, unless brackets say otherwise."],
-correct:p=>"🎉 Correct! +"+p+" points",wrong:l=>"❌ Not quite — "+l+" heart"+(l===1?"":"s")+" left. Try again!",timeout:a=>"⏰ Time's up! The answer was "+a+".",skipped:a=>"Skipped. The answer was "+a+".",guessResult:(c,n)=>"You got "+c+" of "+n+" emoji values right.",enterAnswer:"Type an answer first!",dailyDone:"Daily challenge complete!",gameOver:"Out of hearts!",winDaily:(s,b)=>"Final score: "+s+(b?" · Best daily: "+b:"")+". Come back tomorrow for a new set! 🌅",winEndless:(s,l,b)=>"Score: "+s+" · Reached level "+l+(b?" · Best: "+b:"")+".",nextPuzzle:"Next puzzle →",tryEndless:"Try endless mode ♾️",reveal:(em,vals)=>em.map((e,i)=>e+" = "+vals[i]).join("   "),streak:s=>"🔥 Streak ×"+s},
-bn:{tag:"প্রতিটি ইমোজির আড়ালে একটি অঙ্ক লুকিয়ে আছে। সময় শেষ হওয়ার আগেই সমীকরণগুলো ভাঙুন!",daily:"📅 দৈনিক চ্যালেঞ্জ",endless:"♾️ অন্তহীন",score:"স্কোর",lives:"প্রাণ",puzzle:"পাজল",level:"লেভেল",seconds:"সেকেন্ড",guessLabel:"ঐচ্ছিক: প্রতিটি ইমোজির অঙ্ক অনুমান করুন (সঠিক হলে +১০)",checkGuesses:"আমার অনুমান যাচাই করুন",submit:"উত্তর ✓",restart:"↻ আবার শুরু",skip:"⏭ বাদ দিন (−১ ❤️)",playAgain:"আবার খেলুন",how:"কীভাবে খেলবেন",
-howItems:["প্রতিটি ইমোজি ১ থেকে ৯-এর মধ্যে আলাদা একটি অঙ্ক বোঝায়।","সমীকরণগুলো ব্যবহার করে প্রতিটি ইমোজির মান বের করুন।","তারপর শেষ সমীকরণটি (হাইলাইট করা) সমাধান করে উত্তর লিখুন।","দ্রুত উত্তর দিলে বেশি পয়েন্ট। ভুল উত্তর বা সময় শেষ হলে একটি হৃদয় ❤️ কমবে — মোট ৩টি আছে।","দৈনিক চ্যালেঞ্জ: ৫টি পাজল, ক্রমশ কঠিন। অন্তহীন: হৃদয় শেষ না হওয়া পর্যন্ত লেভেল বাড়তেই থাকবে।","টিপস: বন্ধনী না থাকলে + ও − এর আগে × হিসাব হয়।"],
-correct:p=>"🎉 সঠিক! +"+p+" পয়েন্ট",wrong:l=>"❌ ঠিক হয়নি — "+l+"টি হৃদয় বাকি। আবার চেষ্টা করুন!",timeout:a=>"⏰ সময় শেষ! উত্তর ছিল "+a+"।",skipped:a=>"বাদ দেওয়া হয়েছে। উত্তর ছিল "+a+"।",guessResult:(c,n)=>n+"টি ইমোজির মধ্যে "+c+"টির মান ঠিক হয়েছে।",enterAnswer:"আগে একটি উত্তর লিখুন!",dailyDone:"দৈনিক চ্যালেঞ্জ শেষ!",gameOver:"হৃদয় শেষ!",winDaily:(s,b)=>"চূড়ান্ত স্কোর: "+s+(b?" · সেরা দৈনিক: "+b:"")+"। আগামীকাল নতুন সেটের জন্য ফিরে আসুন! 🌅",winEndless:(s,l,b)=>"স্কোর: "+s+" · পৌঁছেছেন লেভেল "+l+(b?" · সেরা: "+b:"")+"।",nextPuzzle:"পরের পাজল →",tryEndless:"অন্তহীন মোড খেলুন ♾️",reveal:(em,vals)=>em.map((e,i)=>e+" = "+vals[i]).join("   "),streak:s=>"🔥 ধারাবাহিক ×"+s}
+en:{tag:"Every emoji hides a number. Crack the equations before time runs out!",daily:"📅 Daily",campaign:"🏆 16 Levels",endless:"♾️ Endless",score:"Score",level:"Level",streak:"Streak",time:"Time",paused:"Paused",resume:"▶ Resume",guessLabel:"What number is each emoji?",check:"Check ✓",hint:"💡 Hint",reset:"↺ Clear",pause:"⏸ Pause",restart:"↻ Restart run",skip:"⏭ Skip level",playAgain:"Play again",share:"📤 Share result",copied:"✅ Copied! Paste it anywhere.",how:"How to play",correctLabel:"Solved",bestStreak:"Best streak",best:"Best",
+easy:"Easy",medium:"Medium",hard:"Hard",expert:"Expert",
+howItems:["Each emoji stands for one whole number. Work it out from the equations, then type every emoji's number and press Check.","🏆 16 Levels: 3 Easy (50s) → 4 Medium (40s) → 5 Hard (35s) → 4 Expert (30s), just like the original game.","📅 Daily: 8 seeded puzzles, 2 of each difficulty — same set for everyone today. ♾️ Endless: levels keep rising.","Points: 100/120/150/200 by difficulty, plus half your leftover seconds, plus a streak bonus for solving in a row.","💡 Hint comes in two steps (method first, then one value) and costs 20% of the level's base points each. A wrong check costs 10 points.","⏸ Pause hides the equations. Clearing your answers never resets the timer or your hints.","The dashed last equation is a check equation — use it to confirm your numbers."],
+dailyBanner:d=>"📅 Daily set · "+d+" — 8 puzzles, same for everyone today.",
+dailyDone:(s,st)=>"✅ Daily done! Score "+s+" · streak "+st+" 🔥 Come back tomorrow.",
+bestLine:(b)=>b?"Best: "+b:"",
+correct:(p,st)=>"🎉 Correct! +"+p+" points"+(st>1?" · streak ×"+st+" 🔥":""),
+wrong:(n)=>"❌ Not quite — "+n+" of them "+(n===1?"is":"are")+" right. −10 points, try again!",
+fillAll:"Fill in every emoji's number first!",
+timeout:(r)=>"⏰ Time's up! "+r,
+skipped:(r)=>"Skipped. "+r,
+reveal:(em,vals)=>em.map((e,i)=>e+" = "+vals[i]).join("   "),
+hintMethod:{chain:e=>"💡 Start with the repeated emoji: divide that equation to get one "+e+", then work along the chain.",
+sumdiff:()=>"💡 Add the first two equations together — one emoji cancels out, giving you double the other.",
+scaled:()=>"💡 Subtract the second equation from the first — the single emoji cancels, leaving copies of one emoji.",
+sub:e=>"💡 The first equation gives you "+e+" directly. Put it into the subtraction next.",
+mult:e=>"💡 The first equation gives you "+e+". Divide the multiplication equation by it to get the next emoji."},
+hintValue:(e,v)=>"💡 "+e+" = "+v+". Now finish the chain!",
+hintDone:"No more hints for this level.",
+winDaily:"Daily complete! 🌅",winCampaign:"You beat all 16 levels! 🏆",winEndless:"Endless run over!",
+winText:(s,c,n,b,nh)=>"Score "+s+" · solved "+c+"/"+n+(nh?" · new best! 🏆":b?" · best "+b:"")+".",
+nextCampaign:"🏆 Play 16 Levels",nextEndless:"♾️ Try Endless",
+streakPill:s=>"🔥 "+s+"-day streak",
+shareHead:(mode,n)=>mode==="daily"?"Emoji Equation Daily #"+n+" 🍎🍌":mode==="campaign"?"Emoji Equation — 16 Levels 🍎🍌":"Emoji Equation Endless 🍎🍌"},
+bn:{tag:"প্রতিটি ইমোজির আড়ালে একটি সংখ্যা লুকিয়ে আছে। সময় শেষ হওয়ার আগেই সমীকরণগুলো ভাঙুন!",daily:"📅 দৈনিক",campaign:"🏆 ১৬ লেভেল",endless:"♾️ অন্তহীন",score:"স্কোর",level:"লেভেল",streak:"ধারাবাহিক",time:"সময়",paused:"বিরতি",resume:"▶ আবার শুরু",guessLabel:"প্রতিটি ইমোজির সংখ্যা কত?",check:"যাচাই ✓",hint:"💡 ইঙ্গিত",reset:"↺ মুছুন",pause:"⏸ বিরতি",restart:"↻ আবার শুরু",skip:"⏭ লেভেল বাদ দিন",playAgain:"আবার খেলুন",share:"📤 ফলাফল শেয়ার করুন",copied:"✅ কপি হয়েছে! যেকোনো জায়গায় পেস্ট করুন।",how:"কীভাবে খেলবেন",correctLabel:"সমাধান",bestStreak:"সেরা ধারাবাহিক",best:"সেরা",
+easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",expert:"বিশেষজ্ঞ",
+howItems:["প্রতিটি ইমোজি একটি পূর্ণ সংখ্যা বোঝায়। সমীকরণ থেকে বের করে প্রতিটি ইমোজির সংখ্যা লিখে যাচাই চাপুন।","🏆 ১৬ লেভেল: ৩ সহজ (৫০ সে.) → ৪ মাঝারি (৪০ সে.) → ৫ কঠিন (৩৫ সে.) → ৪ বিশেষজ্ঞ (৩০ সে.) — মূল গেমের মতোই।","📅 দৈনিক: ৮টি পাজল, প্রতিটি কঠিনতার ২টি করে — আজ সবার জন্য একই সেট। ♾️ অন্তহীন: লেভেল বাড়তেই থাকবে।","পয়েন্ট: কঠিনতা অনুযায়ী ১০০/১২০/১৫০/২০০, সঙ্গে বাকি সেকেন্ডের অর্ধেক, আর পরপর সমাধানে ধারাবাহিক বোনাস।","💡 ইঙ্গিত দুই ধাপে আসে (আগে পদ্ধতি, তারপর একটি মান) এবং প্রতিবার লেভেলের মূল পয়েন্টের ২০% কমে। ভুল যাচাইয়ে ১০ পয়েন্ট কমে।","⏸ বিরতি দিলে সমীকরণ লুকিয়ে যায়। উত্তর মুছলে টাইমার বা ইঙ্গিতের হিসাব নতুন করে শুরু হয় না।","ড্যাশ দেওয়া শেষ সমীকরণটি যাচাইয়ের জন্য — আপনার সংখ্যাগুলো মিলিয়ে নিতে ব্যবহার করুন।"],
+dailyBanner:d=>"📅 দৈনিক সেট · "+d+" — ৮টি পাজল, আজ সবার জন্য একই।",
+dailyDone:(s,st)=>"✅ দৈনিক শেষ! স্কোর "+s+" · ধারাবাহিক "+st+" 🔥 আগামীকাল আবার আসুন।",
+bestLine:(b)=>b?"সেরা: "+b:"",
+correct:(p,st)=>"🎉 সঠিক! +"+p+" পয়েন্ট"+(st>1?" · ধারাবাহিক ×"+st+" 🔥":""),
+wrong:(n)=>"❌ ঠিক হয়নি — "+n+"টি ঠিক হয়েছে। −১০ পয়েন্ট, আবার চেষ্টা করুন!",
+fillAll:"আগে প্রতিটি ইমোজির সংখ্যা লিখুন!",
+timeout:(r)=>"⏰ সময় শেষ! "+r,
+skipped:(r)=>"বাদ দেওয়া হয়েছে। "+r,
+reveal:(em,vals)=>em.map((e,i)=>e+" = "+vals[i]).join("   "),
+hintMethod:{chain:e=>"💡 বারবার আসা ইমোজি দিয়ে শুরু করুন: ওই সমীকরণকে ভাগ করলেই একটি "+e+" পাবেন, তারপর ধারাবাহিকভাবে এগোন।",
+sumdiff:()=>"💡 প্রথম দুটি সমীকরণ যোগ করুন — একটি ইমোজি বাদ পড়ে অন্যটির দ্বিগুণ পাবেন।",
+scaled:()=>"💡 প্রথম সমীকরণ থেকে দ্বিতীয়টি বিয়োগ করুন — একক ইমোজি বাদ পড়ে একই ইমোজির কয়েকটি থাকবে।",
+sub:e=>"💡 প্রথম সমীকরণ থেকেই "+e+" পেয়ে যাবেন। তারপর বিয়োগের সমীকরণে বসান।",
+mult:e=>"💡 প্রথম সমীকরণ থেকে "+e+" পাবেন। গুণের সমীকরণকে তা দিয়ে ভাগ করলেই পরের ইমোজি পাবেন।"},
+hintValue:(e,v)=>"💡 "+e+" = "+v+"। এবার বাকিগুলো বের করুন!",
+hintDone:"এই লেভেলে আর ইঙ্গিত নেই।",
+winDaily:"দৈনিক শেষ! 🌅",winCampaign:"১৬টি লেভেলই জিতেছেন! 🏆",winEndless:"অন্তহীন রান শেষ!",
+winText:(s,c,n,b,nh)=>"স্কোর "+s+" · সমাধান "+c+"/"+n+(nh?" · নতুন সেরা! 🏆":b?" · সেরা "+b:"")+"।",
+nextCampaign:"🏆 ১৬ লেভেল খেলুন",nextEndless:"♾️ অন্তহীন খেলুন",
+streakPill:s=>"🔥 "+s+" দিনের ধারাবাহিক",
+shareHead:(mode,n)=>mode==="daily"?"Emoji Equation Daily #"+n+" 🍎🍌":mode==="campaign"?"Emoji Equation — 16 Levels 🍎🍌":"Emoji Equation Endless 🍎🍌"}
 };
 let lang="en";
 try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-
-let mode="daily",rng=null,puzzle=null,score=0,lives=3,level=1,puzzleIndex=0,streak=0,timeLeft=60,timeTotal=60,timerId=null,locked=false,guessedRight=new Set();
-const DAILY_COUNT=5;
-
-function startRun(){
-  score=0;lives=3;level=1;puzzleIndex=0;streak=0;locked=false;
-  rng=mode==="daily"?makeRng(hashSeed("emoji-math-"+todayStr())):makeRng((Math.random()*4294967296)>>>0);
-  $("winBox").classList.remove("show");
-  nextPuzzle();
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function dateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayStr(){return dateStr(new Date())}
+function puzzleNumber(){const epoch=new Date(2025,0,1),now=new Date();now.setHours(0,0,0,0);return Math.round((now-epoch)/86400000)+1}
+let muted=store.get("wingora-muted")==="1",audioCtx=null;
+function tone(freq,dur,type,delay,vol){
+  if(muted)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const t0=audioCtx.currentTime+(delay||0);
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.12,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.02);
+  }catch(e){}
 }
-function nextPuzzle(){
-  const lvl=mode==="daily"?puzzleIndex+1:level;
-  puzzle=generatePuzzle(rng,lvl);
-  guessedRight=new Set();locked=false;
-  timeTotal=mode==="daily"?60:timeForLevel(level);
-  timeLeft=timeTotal;
-  $("answer").value="";
+const sfx={
+  tap:()=>tone(620,0.07,"sine",0,0.07),
+  error:()=>{tone(190,0.18,"sawtooth",0,0.06);tone(150,0.2,"sawtooth",0.07,0.06)},
+  hint:()=>{tone(880,0.12,"sine",0,0.09);tone(1174,0.16,"sine",0.09,0.09)},
+  good:()=>{tone(784,0.14,"triangle",0,0.11);tone(1046,0.2,"triangle",0.09,0.11)},
+  win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,0.3,"triangle",i*0.11,0.12))
+};
+function syncSoundBtn(){$("soundBtn").textContent=muted?"🔇":"🔊";$("soundBtn").setAttribute("aria-pressed",muted)}
+$("soundBtn").addEventListener("click",()=>{muted=!muted;store.set("wingora-muted",muted?"1":"0");syncSoundBtn();if(!muted)sfx.tap()});
+function confetti(){
+  if(reduced)return;
+  const cv=$("confetti"),ctx=cv.getContext("2d");
+  cv.width=innerWidth;cv.height=innerHeight;
+  const colors=["#ffb454","#4fd8c4","#ff7a8a","#9a7bff","#f4f1ff"];
+  const parts=Array.from({length:130},()=>({
+    x:innerWidth*(0.25+Math.random()*0.5),y:innerHeight*0.55,
+    vx:(Math.random()-0.5)*11,vy:-(6+Math.random()*9),
+    s:5+Math.random()*7,c:colors[Math.floor(Math.random()*colors.length)],
+    r:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,a:1
+  }));
+  (function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    for(const p of parts){
+      if(p.a<=0)continue;alive=true;
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.32;p.vx*=0.985;p.r+=p.vr;p.a-=0.008;
+      ctx.save();ctx.globalAlpha=Math.max(0,p.a);ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore();
+    }
+    if(alive)requestAnimationFrame(frame);else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function countUp(el,target,suffix){
+  suffix=suffix||"";
+  if(reduced||target<=0){el.textContent=target+suffix;return}
+  const t0=performance.now();
+  (function step(t){
+    const k=Math.min(1,(t-t0)/700);
+    el.textContent=Math.round(target*(1-Math.pow(1-k,3)))+suffix;
+    if(k<1)requestAnimationFrame(step);
+  })(t0);
+}
+function loadDailyStats(){
+  let s={streak:0,maxStreak:0,lastDaily:null};
+  try{s=Object.assign(s,JSON.parse(store.get("wingora-emoji-stats")||"{}"))}catch(e){}
+  if(s.lastDaily&&s.lastDaily!==todayStr()){
+    const y=new Date();y.setDate(y.getDate()-1);
+    if(s.lastDaily!==dateStr(y))s.streak=0;
+  }
+  return s;
+}
+let dailyStats=loadDailyStats();
+function renderStreakPill(){$("streakPill").textContent=I18N[lang].streakPill(dailyStats.streak)}
+/* --- run state --- */
+let mode="daily",rng=null,puzzle=null,levelIdx=0,score=0,streak=0,bestStreak=0,solved=0,played=0;
+let timeLeft=0,timeTotal=0,timerId=null,paused=false,locked=false,hintsUsed=0,lastPool=-1,runOver=false,results=[];
+function runLength(){return mode==="daily"?DAILY_RUN.length:mode==="campaign"?CAMPAIGN.length:Infinity}
+function diffForLevel(i){
+  if(mode==="daily")return DAILY_RUN[i];
+  if(mode==="campaign")return CAMPAIGN[i];
+  return endlessDiff(i+1);
+}
+function bestKey(){return "wingora-emoji-best-"+mode}
+function loadBest(){
+  let v=+store.get(bestKey())||0;
+  if(!v&&mode!=="daily")v=+store.get("emoji-best-"+(mode==="campaign"?"daily":"endless"))||0;
+  return v;
+}
+function startRun(){
+  score=0;streak=0;bestStreak=0;solved=0;played=0;levelIdx=0;lastPool=-1;runOver=false;results=[];
+  rng=mode==="daily"?makeRng(hashSeed("emoji-equation-"+todayStr()))
+                    :makeRng((Math.random()*4294967296)>>>0);
+  $("winBox").classList.remove("show");
+  renderDailyBanner();
+  nextLevel();
+}
+function renderDailyBanner(){
+  const b=$("dailyBanner");
+  if(mode!=="daily"){b.hidden=true;return}
+  b.hidden=false;
+  const done=store.get("wingora-emoji-daily-done")===todayStr()||store.get("emoji-daily-done")===todayStr();
+  b.textContent=done?I18N[lang].dailyDone(+store.get("wingora-emoji-daily-score")||score,dailyStats.streak)
+                    :I18N[lang].dailyBanner(todayStr());
+}
+function nextLevel(){
+  puzzle=generatePuzzle(rng,diffForLevel(levelIdx),lastPool);
+  lastPool=puzzle.pool;
+  hintsUsed=0;locked=false;paused=false;
+  timeTotal=puzzle.time;timeLeft=timeTotal;
+  $("pauseOverlay").classList.remove("show");
+  $("pauseBtn").textContent=I18N[lang].pause;
   renderPuzzle();updateStats();setMsg("","");
   startTimer();
 }
 function renderPuzzle(){
   const box=$("equations");box.innerHTML="";
-  puzzle.equations.forEach(eq=>{
-    const d=document.createElement("div");d.className="eq";
+  puzzle.equations.forEach((eq,i)=>{
+    const d=document.createElement("div");
+    d.className="eq"+(i===puzzle.equations.length-1&&puzzle.emojis.length>=3?" check":"");
     d.textContent=tokensToText(eq.tokens,puzzle.emojis)+" = "+eq.value;
     box.appendChild(d);
   });
-  const f=document.createElement("div");f.className="eq final";
-  f.innerHTML="";
-  f.appendChild(document.createTextNode(tokensToText(puzzle.finalTokens,puzzle.emojis)+" = "));
-  const q=document.createElement("span");q.className="q";q.textContent="?";f.appendChild(q);
-  box.appendChild(f);
   const g=$("guesses");g.innerHTML="";
   puzzle.emojis.forEach((e,i)=>{
     const wrap=document.createElement("label");wrap.className="guess";
-    const s=document.createElement("span");s.className="e";s.textContent=e;
+    const s=document.createElement("span");s.textContent=e;
     const inp=document.createElement("input");
-    inp.type="text";inp.inputMode="numeric";inp.maxLength=1;inp.dataset.i=i;
+    inp.type="text";inp.inputMode="numeric";inp.pattern="[0-9]*";inp.maxLength=2;inp.dataset.i=i;
     inp.setAttribute("aria-label",e+" = ?");
+    inp.addEventListener("focus",()=>{activeInput=inp});
+    inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")check()});
     wrap.appendChild(s);wrap.appendChild(document.createTextNode("="));wrap.appendChild(inp);
     g.appendChild(wrap);
   });
+  activeInput=g.querySelector("input");
+  const tag=$("diffTag");
+  tag.textContent=I18N[lang][puzzle.difficulty];
+  tag.className="difftag "+puzzle.difficulty;
+  $("bestLine").textContent=I18N[lang].bestLine(loadBest());
 }
+let activeInput=null;
 function updateStats(){
   $("statScore").textContent=score;
-  $("statLives").textContent="❤️".repeat(Math.max(0,lives))+"🖤".repeat(Math.max(0,3-lives));
-  $("statLevel").textContent=mode==="daily"?(puzzleIndex+1)+"/"+DAILY_COUNT:level;
-  $("statLevelLabel").textContent=mode==="daily"?I18N[lang].puzzle:I18N[lang].level;
-  $("statTime").textContent=Math.ceil(timeLeft);
+  $("statLevel").textContent=mode==="endless"?String(levelIdx+1):(levelIdx+1)+"/"+runLength();
+  $("statStreak").textContent=streak+" 🔥";
+  $("statTime").textContent=fmt(Math.max(0,Math.ceil(timeLeft)));
   $("timerFill").style.width=Math.max(0,timeLeft/timeTotal*100)+"%";
   $("timerBar").classList.toggle("low",timeLeft<=10);
+  $("statTimeBox").classList.toggle("timerdanger",timeLeft<=10);
+  const total=runLength();
+  $("progressFill").style.width=(isFinite(total)?(levelIdx/total*100):Math.min(100,levelIdx*5))+"%";
 }
 function setMsg(text,cls){const m=$("msg");m.textContent=text;m.className="msg "+(cls||"")}
 function startTimer(){
   stopTimer();
   timerId=setInterval(()=>{
-    if(locked)return;
+    if(paused||locked||runOver)return;
     timeLeft-=0.25;
     if(timeLeft<=0){timeLeft=0;updateStats();onTimeout();return}
     updateStats();
   },250);
 }
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
-
+function inputs(){return [...document.querySelectorAll("#guesses input")]}
+function revealText(){return I18N[lang].reveal(puzzle.emojis,puzzle.values)}
 function advance(){
-  if(lives<=0)return endRun();
-  if(mode==="daily"){
-    puzzleIndex++;
-    if(puzzleIndex>=DAILY_COUNT)return endRun();
-  }else level++;
-  nextPuzzle();
+  played++;
+  if(levelIdx+1>=runLength()){endRun();return}
+  levelIdx++;nextLevel();
 }
 function onTimeout(){
-  if(locked)return;locked=true;stopTimer();
-  lives--;streak=0;updateStats();
-  setMsg(I18N[lang].timeout(puzzle.answer)+"  "+I18N[lang].reveal(puzzle.emojis,puzzle.values),"bad");
-  setTimeout(advance,2200);
+  if(locked)return;locked=true;stopTimer();streak=0;results.push("⏰");
+  inputs().forEach(inp=>{inp.disabled=true;inp.classList.add("wrong")});
+  setMsg(I18N[lang].timeout(revealText()),"bad");sfx.error();updateStats();
+  setTimeout(advance,2300);
 }
-function submit(){
-  if(locked||!puzzle)return;
-  const raw=$("answer").value.trim();
-  if(raw===""||isNaN(+raw)){setMsg(I18N[lang].enterAnswer,"bad");return}
-  if(+raw===puzzle.answer){
-    locked=true;stopTimer();streak++;
-    const pts=100+Math.ceil(timeLeft)*2+(mode==="daily"?puzzleIndex:level)*20+(streak>1?(streak-1)*25:0);
+function check(){
+  if(locked||paused||runOver||!puzzle)return;
+  const ins=inputs();
+  if(ins.some(inp=>inp.value.trim()==="")){setMsg(I18N[lang].fillAll,"bad");sfx.error();return}
+  let right=0;
+  ins.forEach((inp,i)=>{
+    const ok=parseInt(inp.value,10)===puzzle.values[i];
+    inp.classList.toggle("right",ok);inp.classList.toggle("wrong",!ok);
+    if(ok)right++;
+  });
+  if(right===puzzle.values.length){
+    locked=true;stopTimer();streak++;bestStreak=Math.max(bestStreak,streak);solved++;
+    results.push("✅");
+    const pts=pointsFor(puzzle.difficulty,timeLeft,hintsUsed,streak);
     score+=pts;updateStats();
-    setMsg(I18N[lang].correct(pts)+(streak>1?"  "+I18N[lang].streak(streak):"")+"  "+I18N[lang].reveal(puzzle.emojis,puzzle.values),"good");
-    setTimeout(advance,1800);
+    setMsg(I18N[lang].correct(pts,streak)+"  "+revealText(),"good");
+    sfx.good();
+    setTimeout(advance,1600);
   }else{
-    lives--;streak=0;updateStats();
-    const card=document.querySelector(".card");
-    card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
-    $("answer").value="";
-    if(lives<=0){locked=true;stopTimer();setMsg(I18N[lang].wrong(0),"bad");setTimeout(endRun,1400)}
-    else setMsg(I18N[lang].wrong(lives),"bad");
+    streak=0;score=Math.max(0,score-10);updateStats();
+    const card=$("card");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+    setMsg(I18N[lang].wrong(right),"bad");sfx.error();
   }
 }
 function endRun(){
-  stopTimer();locked=true;
-  const t=I18N[lang];
-  let best=0;
+  runOver=true;locked=true;stopTimer();updateStats();
+  $("progressFill").style.width="100%";
+  const prevBest=loadBest(),isBest=score>prevBest;
+  if(isBest)store.set(bestKey(),String(score));
   if(mode==="daily"){
-    best=+store.get("emoji-best-daily")||0;
-    if(score>best){best=score;store.set("emoji-best-daily",String(score))}
+    store.set("wingora-emoji-daily-done",todayStr());
     store.set("emoji-daily-done",todayStr());
-    $("winEmoji").textContent=lives>0?"🏆":"💪";
-    $("winTitle").textContent=lives>0?t.dailyDone:t.gameOver;
-    $("winText").textContent=t.winDaily(score,best);
-    $("winNext").textContent=t.tryEndless;
-  }else{
-    best=+store.get("emoji-best-endless")||0;
-    if(score>best){best=score;store.set("emoji-best-endless",String(score))}
-    $("winEmoji").textContent="🏁";
-    $("winTitle").textContent=t.gameOver;
-    $("winText").textContent=t.winEndless(score,level,best);
-    $("winNext").textContent=t.playAgain;
+    store.set("wingora-emoji-daily-score",String(score));
+    if(dailyStats.lastDaily!==todayStr()){
+      dailyStats.streak++;dailyStats.lastDaily=todayStr();
+      if(dailyStats.streak>dailyStats.maxStreak)dailyStats.maxStreak=dailyStats.streak;
+      store.set("wingora-emoji-stats",JSON.stringify(dailyStats));
+    }
+    renderStreakPill();renderDailyBanner();
   }
+  const t=I18N[lang];
+  $("winEmoji").textContent=solved===played&&played>0?"🏆":solved>=played/2?"🎉":"💪";
+  $("winTitle").textContent=mode==="daily"?t.winDaily:mode==="campaign"?t.winCampaign:t.winEndless;
+  $("winText").textContent=t.winText(score,solved,played,Math.max(prevBest,score),isBest);
+  countUp($("winScore"),score);
+  $("winCorrect").textContent=solved+"/"+played;
+  countUp($("winStreak"),bestStreak," 🔥");
+  countUp($("winBest"),Math.max(prevBest,score));
+  $("winNext").textContent=mode==="daily"?t.nextCampaign:t.nextEndless;
   $("winBox").classList.add("show");
-  $("winBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+  sfx.win();confetti();
+  $("winBox").scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
 }
-$("submitBtn").addEventListener("click",submit);
-$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
-$("checkGuesses").addEventListener("click",()=>{
-  if(!puzzle)return;
-  let correct=0;
-  document.querySelectorAll("#guesses input").forEach(inp=>{
-    const i=+inp.dataset.i,v=parseInt(inp.value,10);
-    inp.classList.remove("right","wrong");
-    if(v===puzzle.values[i]){
-      inp.classList.add("right");correct++;
-      if(!guessedRight.has(i)){guessedRight.add(i);score+=10}
-    }else if(inp.value.trim()!=="")inp.classList.add("wrong");
-  });
-  updateStats();
-  setMsg(I18N[lang].guessResult(correct,puzzle.emojis.length),correct===puzzle.emojis.length?"good":"");
+$("checkBtn").addEventListener("click",check);
+$("hintBtn").addEventListener("click",()=>{
+  if(locked||paused||runOver)return;
+  const t=I18N[lang];
+  if(hintsUsed===0){
+    hintsUsed=1;sfx.hint();
+    setMsg(t.hintMethod[puzzle.kind](puzzle.emojis[puzzle.anchor]),"");
+  }else if(hintsUsed===1){
+    hintsUsed=2;sfx.hint();
+    const inp=inputs()[puzzle.anchor];
+    if(inp){inp.value=puzzle.values[puzzle.anchor];inp.classList.add("right")}
+    setMsg(t.hintValue(puzzle.emojis[puzzle.anchor],puzzle.values[puzzle.anchor]),"");
+  }else setMsg(t.hintDone,"");
 });
+$("resetBtn").addEventListener("click",()=>{
+  if(locked||paused)return;
+  inputs().forEach(inp=>{inp.value="";inp.classList.remove("right","wrong")});
+  sfx.tap();setMsg("","");
+});
+function setPaused(p){
+  if(runOver||locked)return;
+  paused=p;
+  $("pauseOverlay").classList.toggle("show",paused);
+  $("pauseBtn").textContent=paused?I18N[lang].resume:I18N[lang].pause;
+  inputs().forEach(inp=>inp.disabled=paused);
+  sfx.tap();
+}
+$("pauseBtn").addEventListener("click",()=>setPaused(!paused));
+$("resumeBtn").addEventListener("click",()=>setPaused(false));
 $("skipBtn").addEventListener("click",()=>{
-  if(locked)return;locked=true;stopTimer();lives--;streak=0;updateStats();
-  setMsg(I18N[lang].skipped(puzzle.answer)+"  "+I18N[lang].reveal(puzzle.emojis,puzzle.values),"bad");
-  setTimeout(advance,2000);
+  if(locked||paused||runOver)return;
+  locked=true;stopTimer();streak=0;results.push("⏭️");
+  setMsg(I18N[lang].skipped(revealText()),"bad");sfx.tap();updateStats();
+  setTimeout(advance,1800);
 });
 $("restartBtn").addEventListener("click",startRun);
 $("winAgain").addEventListener("click",startRun);
-$("winNext").addEventListener("click",()=>{if(mode==="daily")setMode("endless");else startRun()});
+$("winNext").addEventListener("click",()=>setMode(mode==="daily"?"campaign":"endless"));
+function shareText(){
+  const t=I18N[lang];
+  return t.shareHead(mode,puzzleNumber())+"\n🏆 "+score+" · ✅ "+solved+"/"+played+
+    " · 🔥 "+bestStreak+(mode==="daily"?" · 📅 streak "+dailyStats.streak:"")+
+    "\n"+results.join("")+"\nwingora.tech/games/emoji/";
+}
+$("shareBtn").addEventListener("click",async()=>{
+  const text=shareText();
+  if(navigator.share){try{await navigator.share({text:text});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove();
+  }
+  setMsg(I18N[lang].copied,"good");
+});
 function setMode(m){
   mode=m;
   $("modeDaily").setAttribute("aria-pressed",m==="daily");
+  $("modeCampaign").setAttribute("aria-pressed",m==="campaign");
   $("modeEndless").setAttribute("aria-pressed",m==="endless");
   startRun();
 }
 $("modeDaily").addEventListener("click",()=>setMode("daily"));
+$("modeCampaign").addEventListener("click",()=>setMode("campaign"));
 $("modeEndless").addEventListener("click",()=>setMode("endless"));
-
-/* number pad */
+document.addEventListener("keydown",ev=>{
+  if(ev.key===" "&&!runOver&&document.activeElement&&document.activeElement.tagName!=="INPUT"){
+    ev.preventDefault();setPaused(!paused);
+  }
+});
 (function buildPad(){
   const pad=$("pad");
   ["1","2","3","4","5","6","7","8","9","0"].forEach(d=>{
     const b=document.createElement("button");b.textContent=d;b.setAttribute("aria-label",d);
-    b.addEventListener("click",()=>{if($("answer").value.length<6)$("answer").value+=d});
+    b.addEventListener("click",()=>{
+      if(!activeInput||locked||paused)return;
+      if(activeInput.value.length<2)activeInput.value+=d;
+      sfx.tap();
+      if(activeInput.value.length>=2){
+        const ins=inputs(),next=ins[ins.indexOf(activeInput)+1];
+        if(next){activeInput=next;next.focus()}
+      }
+    });
     pad.appendChild(b);
   });
-  const del=document.createElement("button");del.textContent="⌫";del.className="wide";del.setAttribute("aria-label","Delete");
-  del.addEventListener("click",()=>{$("answer").value=$("answer").value.slice(0,-1)});
-  pad.appendChild(del);
-  const clr=document.createElement("button");clr.textContent="C";clr.className="wide";clr.setAttribute("aria-label","Clear");
-  clr.addEventListener("click",()=>{$("answer").value=""});
-  pad.appendChild(clr);
-  /* pad grid is 5 wide: 10 digits = 2 rows, then ⌫(2)+C(2) leaves 1 — add enter */
-  const ent=document.createElement("button");ent.textContent="⏎";ent.setAttribute("aria-label","Submit");
-  ent.addEventListener("click",submit);
-  pad.appendChild(ent);
+  const back=document.createElement("button");back.textContent="⌫";back.setAttribute("aria-label","Backspace");
+  back.addEventListener("click",()=>{if(activeInput&&!locked&&!paused){activeInput.value=activeInput.value.slice(0,-1);sfx.tap()}});
+  pad.appendChild(back);
+  const next=document.createElement("button");next.textContent="→";next.setAttribute("aria-label","Next emoji");
+  next.addEventListener("click",()=>{
+    const ins=inputs();if(!ins.length)return;
+    const i=activeInput?ins.indexOf(activeInput):-1;
+    activeInput=ins[(i+1)%ins.length];activeInput.focus();sfx.tap();
+  });
+  pad.appendChild(next);
 })();
-
 function applyLang(){
   document.documentElement.lang=lang;
   $("langEn").setAttribute("aria-pressed",lang==="en");
   $("langBn").setAttribute("aria-pressed",lang==="bn");
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[lang][k])el.textContent=I18N[lang][k]});
   $("howList").innerHTML=I18N[lang].howItems.map(s=>"<li>"+s+"</li>").join("");
-  if(puzzle)updateStats();
+  renderStreakPill();
+  if(puzzle){
+    const tag=$("diffTag");tag.textContent=I18N[lang][puzzle.difficulty];
+    $("bestLine").textContent=I18N[lang].bestLine(loadBest());
+    renderDailyBanner();updateStats();
+  }
 }
 $("langEn").addEventListener("click",()=>{lang="en";store.set("wingora-lang","en");applyLang()});
 $("langBn").addEventListener("click",()=>{lang="bn";store.set("wingora-lang","bn");applyLang()});
+syncSoundBtn();
 applyLang();
 setMode("daily");
+window.__wingora={get puzzle(){return puzzle},get score(){return score},get mode(){return mode},
+  get levelIdx(){return levelIdx},get runOver(){return runOver},get solved(){return solved}};
 </script>
 </body>
 </html>

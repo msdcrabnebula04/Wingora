@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tessera — Wingora</title>
-<meta name="description" content="Divide the grid into rectangles. Each number is the area of its region. A daily Wingora puzzle.">
+<meta name="description" content="Divide the grid into rectangles. Number, shape and wildcard clues — every puzzle has exactly one solution. A daily Wingora puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -13,59 +13,75 @@
 body{background:radial-gradient(900px 500px at 85% -10%,rgba(154,123,255,.28),transparent 60%),radial-gradient(700px 420px at -10% 110%,rgba(79,216,196,.16),transparent 60%),var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 h1,h2{font-family:Sora,"Hind Siliguri",system-ui,sans-serif}
 a{color:inherit}.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 56px}
-.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-weight:700;background:rgba(33,26,69,.75)}
 .back:hover{border-color:var(--amber);color:var(--amber)}.spacer{flex:1}
-.pillbtn{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(33,26,69,.75);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.pillbtn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(33,26,69,.75);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .pillbtn:hover{border-color:var(--teal)}
 .hero{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
 .eyebrow{letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:700;font-size:.78rem;margin:0 0 6px}
 h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0;line-height:1.02}h1 .accent{color:var(--amber)}
 .tagline{color:var(--muted);margin:10px 0 0;max-width:560px;font-size:1.05rem;line-height:1.55}
 .stats{display:flex;gap:10px;flex-wrap:wrap}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-width:96px;text-align:center}
-.stat b{display:block;font-family:Sora,system-ui,sans-serif;font-size:1.35rem;color:var(--amber)}
-.stat span{color:var(--muted);font-size:.82rem;font-weight:600}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;min-width:86px;text-align:center}
+.stat b{display:block;font-family:Sora,system-ui,sans-serif;font-size:1.3rem;color:var(--amber)}
+.stat span{color:var(--muted);font-size:.8rem;font-weight:600}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
 .card{background:linear-gradient(180deg,rgba(42,33,96,.65),rgba(33,26,69,.9));border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
-.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.mode{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mode{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
 .mode[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.daily-done{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(79,216,196,.14);border:1px solid var(--teal);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700}
+.daily-done.show{display:flex}
+.daily-done button{margin-left:auto;min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:var(--teal);color:#07332c;font:inherit;font-weight:800;cursor:pointer}
 .board-wrap{display:flex;justify-content:center;padding:6px 0 2px}
 .board{display:grid;gap:3px;width:min(100%,520px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
-.cell{position:relative;border:0;border-radius:7px;background:#2e2566;color:var(--ink);font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(1rem,4.5vw,1.45rem);cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0}
+.cell{position:relative;border:0;border-radius:7px;background:#2e2566;color:var(--ink);font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(.95rem,4.5vw,1.4rem);cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0}
 .cell:focus-visible{outline:3px solid var(--amber);outline-offset:1px;z-index:2}
 .cell.clue{background:#3a2f7d;box-shadow:inset 0 0 0 2px rgba(255,180,84,.55)}
-.cell .num{color:var(--amber)}
+.cell .num{color:var(--amber);line-height:1}
+.cell .shape{position:absolute;right:3px;bottom:1px;font-size:.62rem;color:var(--teal);line-height:1;font-weight:800}
+.cell.region .shape{color:#1b1440;opacity:.75}
 .cell.anchor{box-shadow:inset 0 0 0 3px var(--amber)}
-.cell.preview{filter:brightness(1.5)}
+.cell.preview{filter:brightness(1.55)}
 .cell.preview-bad{filter:brightness(1.25) sepia(1) hue-rotate(-45deg)}
 .cell.region{border-radius:3px}
+.cell.hinted{animation:hintpulse .8s ease-in-out 2}
+@keyframes hintpulse{50%{filter:brightness(1.9)}}
 .msg{min-height:28px;text-align:center;font-weight:600;color:var(--muted);margin:14px 4px 4px;line-height:1.45}
 .msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
 .progress{height:10px;border-radius:99px;background:rgba(185,178,221,.18);overflow:hidden;margin:10px 0 4px}
 .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:99px;transition:width .35s}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;flex:1}
+.btn{min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;flex:1}
 .btn:hover{border-color:var(--teal)}.btn.primary{background:var(--amber);border-color:var(--amber);color:#241505}
+.btn.share{background:var(--teal);border-color:var(--teal);color:#07332c}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .side h2{margin:0 0 10px;font-size:1.15rem}.side p,.side li{color:var(--muted);line-height:1.6}
 .side ul{margin:8px 0;padding-left:20px}
 .legend{display:grid;gap:8px;margin-top:14px}
 .legend div{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600}
-.sw{width:22px;height:22px;border-radius:6px;flex:none;border:1px solid var(--line)}
+.sw{width:26px;height:26px;border-radius:6px;flex:none;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:Sora,sans-serif;font-weight:800;color:var(--amber);background:#3a2f7d;font-size:.85rem}
 .modal{position:fixed;inset:0;background:rgba(10,7,28,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
 .modal.open{display:flex}
 .modal-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:26px}
 .modal-box h2{margin:0 0 12px}.modal-box p,.modal-box li{color:var(--muted);line-height:1.65}
-.win{text-align:center}.win .big{font-size:3rem;line-height:1}
+.win{text-align:center;animation:winpop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes winpop{from{opacity:0;transform:scale(.82) translateY(26px)}}
+.win .big{font-size:3rem;line-height:1;animation:bounce 1s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.winstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.winstats div{background:rgba(20,16,42,.55);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.winstats b{display:block;font-family:Sora,sans-serif;font-size:1.15rem;color:var(--amber)}
+.winstats span{color:var(--muted);font-size:.74rem;font-weight:700}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
-.confetti i{position:absolute;top:-14px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.confetti i{position:absolute;top:-16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
-@media(max-width:480px){.card{padding:16px 12px}.stat{min-width:82px;padding:8px 10px}.btn{padding:10px 12px}}
+@media(max-width:480px){.card{padding:16px 12px}.stat{min-width:72px;padding:8px}.btn{padding:10px 10px}.winstats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 </style>
 </head>
 <body>
@@ -73,6 +89,7 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
   <div class="topbar">
     <a class="back" href="../../" aria-label="Back to Wingora">← Wingora</a>
     <div class="spacer"></div>
+    <button class="pillbtn" id="soundBtn" type="button" aria-label="Sound on or off"></button>
     <button class="pillbtn" id="howBtn" type="button"></button>
     <button class="pillbtn" id="langBtn" type="button" aria-label="Switch language / ভাষা বদলান">EN | বাং</button>
   </div>
@@ -82,6 +99,7 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
       <div class="stat"><b id="statStreak">0</b><span id="lblStreak"></span></div>
       <div class="stat"><b id="statSolved">0</b><span id="lblSolved"></span></div>
       <div class="stat"><b id="statRegions">0/0</b><span id="lblRegions"></span></div>
+      <div class="stat"><b id="statTime">0:00</b><span id="lblTime"></span></div>
     </div>
   </header>
   <main class="layout">
@@ -90,8 +108,10 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
         <button class="mode" type="button" data-mode="daily"></button>
         <button class="mode" type="button" data-mode="5"></button>
         <button class="mode" type="button" data-mode="6"></button>
+        <button class="mode" type="button" data-mode="7"></button>
         <button class="mode" type="button" data-mode="8"></button>
       </div>
+      <div class="daily-done" id="dailyDone"><span id="dailyDoneText"></span><button id="dailyShareBtn" type="button"></button></div>
       <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Puzzle grid"></div></div>
       <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
@@ -105,9 +125,11 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
     <aside class="card side">
       <h2 id="sideTitle"></h2><div id="sideBody"></div>
       <div class="legend">
-        <div><span class="sw" style="background:#3a2f7d;box-shadow:inset 0 0 0 2px rgba(255,180,84,.7)"></span><span id="legClue"></span></div>
-        <div><span class="sw" style="background:#4fd8c4"></span><span id="legRegion"></span></div>
-        <div><span class="sw" style="background:#2e2566"></span><span id="legEmpty"></span></div>
+        <div><span class="sw">6</span><span id="legNum"></span></div>
+        <div><span class="sw">?</span><span id="legWild"></span></div>
+        <div><span class="sw" style="color:var(--teal)">▢</span><span id="legSquare"></span></div>
+        <div><span class="sw" style="color:var(--teal)">↔</span><span id="legHoriz"></span></div>
+        <div><span class="sw" style="color:var(--teal)">↕</span><span id="legVert"></span></div>
       </div>
     </aside>
   </main>
@@ -119,106 +141,262 @@ footer{text-align:center;color:var(--muted);margin-top:28px;font-size:.9rem}
 </div>
 <div class="modal" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
   <div class="modal-box win"><div class="big" aria-hidden="true">🏆</div><h2 id="winTitle"></h2><p id="winBody"></p>
-  <div class="controls"><button class="btn" id="winClose" type="button"></button><button class="btn primary" id="winNext" type="button"></button></div></div>
+  <div class="winstats" id="winStats"></div>
+  <div class="controls"><button class="btn share" id="winShare" type="button"></button><button class="btn" id="winClose" type="button"></button><button class="btn primary" id="winNext" type="button"></button></div></div>
 </div>
 <script>
 "use strict";
 const T={
-en:{eyebrow:"Wingora · Daily puzzle",tagline:"Slice the board into rectangles and squares. Every region holds exactly one number — and that number is its area.",
-how:"How to play",streak:"Day streak",solved:"Solved",regions:"Regions",
-daily:"📅 Daily 6×6",p5:"Practice 5×5",p6:"Practice 6×6",p8:"Practice 8×8",
-undo:"↩ Undo",clear:"Clear",hint:"💡 Hint",newGame:"New puzzle",close:"Close",next:"Next puzzle →",admire:"Admire board",
+en:{eyebrow:"Wingora · Daily puzzle",tagline:"Slice the board into rectangles and squares. Number, shape and wildcard clues — and exactly one solution, every time.",
+how:"How to play",streak:"Day streak",solved:"Solved",regions:"Regions",time:"Time",
+daily:"📅 Daily 6×6",p5:"Easy 5×5",p6:"Medium 6×6",p7:"Hard 7×7",p8:"Expert 8×8",
+undo:"↩ Undo",clear:"Clear",hint:"💡 Hint",newGame:"New puzzle",close:"Close",next:"Next puzzle →",admire:"Admire board",share:"📤 Share result",
 sideTitle:"How it works",
-sideBody:"<ul><li>Tap (or drag) from one corner of a rectangle to the opposite corner.</li><li>Each finished region must contain <b>exactly one clue</b>, and its area must equal that clue.</li><li>Tap a placed region to remove it. Cover every cell to win.</li><li>Keyboard: arrows move, <b>Enter</b> sets corners, <b>Esc</b> cancels, <b>U</b> undoes.</li></ul>",
-legClue:"Clue cell — number = area",legRegion:"Placed region",legEmpty:"Empty cell",
+sideBody:"<ul><li>Drag (or tap two opposite corners) to draw a rectangle around a clue.</li><li>Each region holds <b>exactly one clue</b>. Cover every cell to win.</li><li>Tap a placed region to remove it. <b>Hint</b> places one correct region for you.</li><li>Keyboard: arrows move, <b>Enter</b> sets corners, <b>Esc</b> cancels, <b>U</b> undoes.</li></ul>",
+legNum:"Number = the region's area",legWild:"? = area hidden — use the shape + neighbours",
+legSquare:"▢ square — width = height",legHoriz:"↔ wide — width > height",legVert:"↕ tall — height > width",
 footer:"Tessera · a Wingora daily puzzle · wingora.tech",
-start:"Tap a corner cell, then tap the opposite corner of your rectangle.",
+start:"Drag across cells to form a rectangle around one clue.",
 anchorSet:"Corner set — now tap the opposite corner.",placed:"Region placed. Keep going!",removed:"Region removed.",
-errOverlap:"That rectangle overlaps a placed region.",errNoClue:"Every region needs exactly one clue number inside it.",
+errOverlap:"That rectangle overlaps a placed region.",errNoClue:"Every region needs exactly one clue inside it.",
 errTwoClues:"That rectangle contains more than one clue.",
 errArea:(a,c)=>"Area is "+a+", but the clue says "+c+".",
-hintMsg:c=>"Try the clue “"+c+"” — its region has area "+c+". Look for a rectangle of that size around it.",
-hintDone:"Every clue already has its region — fill the gaps!",
+errSquare:"That clue needs a square (▢) — width must equal height.",
+errHoriz:"That clue needs a wide rectangle (↔) — width > height.",
+errVert:"That clue needs a tall rectangle (↕) — height > width.",
+hintMsg:"Hint placed — one region solved for you.",hintDone:"Every region is already placed!",
 cleared:"Board cleared.",undone:"Undone.",nothingUndo:"Nothing to undo.",
+dailyDone:(tm,s)=>"✅ Daily done in "+tm+" · 🔥 "+s+"-day streak. Come back tomorrow!",
 winTitle:"Perfect tiling! 🎉",
-winBody:(n,m)=>"You covered the whole board with "+n+" regions"+(m==="daily"?" and kept your daily streak alive.":"")+" Beautiful work.",
-cellLabel:(r,c,clue)=>"Row "+(r+1)+", column "+(c+1)+(clue?", clue "+clue:""),
+winBody:(n,m)=>"You covered the whole board with "+n+" regions"+(m==="daily"?" and kept your daily streak alive.":".")+" Beautiful work.",
+copied:"Result copied — paste it anywhere to share!",
+wTime:"Time",wHints:"Hints",wErrors:"Mistakes",wStreak:"Streak",
+cellLabel:(r,c,clue)=>"Row "+(r+1)+", column "+(c+1)+(clue?", clue "+(clue.value===null?"wildcard":clue.value)+(clue.shape!=="any"?", "+clue.shape:""):""),
 howTitle:"How to play Tessera",
-howBody:"<p>The board must be divided into rectangles and squares (like the classic Shikaku puzzle).</p><ul><li>Each region contains <b>exactly one numbered clue</b>.</li><li>The number equals the region's <b>area</b> in cells. A clue “6” could be 1×6, 2×3, 3×2 or 6×1.</li><li>Regions cannot overlap, and every cell must be covered.</li><li><b>Tap two opposite corners</b> — or press and drag — to draw a region. Tap a region to remove it.</li><li>The Daily puzzle is the same for everyone today; practice sizes are endless.</li></ul><p>Tip: start with big clues and clues near corners — they have the fewest possible shapes.</p>"},
-bn:{eyebrow:"উইংগোরা · প্রতিদিনের পাজল",tagline:"বোর্ডটিকে আয়তক্ষেত্র আর বর্গে ভাগ করুন। প্রতিটি অঞ্চলে ঠিক একটি সংখ্যা থাকবে — আর সেই সংখ্যাটাই তার ক্ষেত্রফল।",
-how:"কীভাবে খেলবেন",streak:"দিনের ধারা",solved:"সমাধান",regions:"অঞ্চল",
-daily:"📅 দৈনিক ৬×৬",p5:"অনুশীলন ৫×৫",p6:"অনুশীলন ৬×৬",p8:"অনুশীলন ৮×৮",
-undo:"↩ ফিরিয়ে নিন",clear:"মুছুন",hint:"💡 ইঙ্গিত",newGame:"নতুন পাজল",close:"বন্ধ করুন",next:"পরের পাজল →",admire:"বোর্ড দেখুন",
+howBody:"<p>Divide the whole board into rectangles and squares. Every region contains <b>exactly one clue</b>, regions never overlap, and every cell must be covered. Each puzzle is generated and then <b>checked by a solver to have exactly one solution</b> — pure logic, no guessing.</p><ul><li><b>Number clue:</b> the number is the region's area. A “6” could be 1×6, 2×3, 3×2 or 6×1.</li><li><b>Shape clue:</b> ▢ must be a square, ↔ must be wider than tall, ↕ must be taller than wide.</li><li><b>Wildcard (?):</b> the area is hidden — the shape icon and neighbouring clues pin it down.</li><li><b>Drag</b> or tap two opposite corners to draw. Tap a region to remove it.</li><li>Easy 5×5 → Expert 8×8. Bigger boards hide more numbers. The Daily is the same for everyone today.</li></ul><p>Tip: start with squares, wildcards in corners, and clues whose area has few factor pairs.</p>"},
+bn:{eyebrow:"উইংগোরা · প্রতিদিনের পাজল",tagline:"বোর্ডটিকে আয়তক্ষেত্র আর বর্গে ভাগ করুন। সংখ্যা, আকার আর ওয়াইল্ডকার্ড সূত্র — আর প্রতিবার ঠিক একটি সমাধান।",
+how:"কীভাবে খেলবেন",streak:"দিনের ধারা",solved:"সমাধান",regions:"অঞ্চল",time:"সময়",
+daily:"📅 দৈনিক ৬×৬",p5:"সহজ ৫×৫",p6:"মাঝারি ৬×৬",p7:"কঠিন ৭×৭",p8:"বিশেষজ্ঞ ৮×৮",
+undo:"↩ ফিরিয়ে নিন",clear:"মুছুন",hint:"💡 ইঙ্গিত",newGame:"নতুন পাজল",close:"বন্ধ করুন",next:"পরের পাজল →",admire:"বোর্ড দেখুন",share:"📤 ফল শেয়ার করুন",
 sideTitle:"কীভাবে কাজ করে",
-sideBody:"<ul><li>আয়তক্ষেত্রের এক কোণ থেকে বিপরীত কোণে ট্যাপ (বা ড্র্যাগ) করুন।</li><li>প্রতিটি অঞ্চলে <b>ঠিক একটি সূত্র-সংখ্যা</b> থাকতে হবে, আর ক্ষেত্রফল হতে হবে সেই সংখ্যার সমান।</li><li>বসানো অঞ্চলে ট্যাপ করলে তা উঠে যাবে। সব ঘর ঢাকলেই জয়।</li><li>কীবোর্ড: তীর চিহ্নে নড়ুন, <b>Enter</b>-এ কোণ বসান, <b>Esc</b>-এ বাতিল, <b>U</b>-তে ফিরিয়ে নিন।</li></ul>",
-legClue:"সূত্র-ঘর — সংখ্যা = ক্ষেত্রফল",legRegion:"বসানো অঞ্চল",legEmpty:"খালি ঘর",
+sideBody:"<ul><li>ড্র্যাগ করে (বা দুটি বিপরীত কোণে ট্যাপ করে) একটি সূত্র ঘিরে আয়তক্ষেত্র আঁকুন।</li><li>প্রতিটি অঞ্চলে <b>ঠিক একটি সূত্র</b> থাকবে। সব ঘর ঢাকলেই জয়।</li><li>বসানো অঞ্চলে ট্যাপ করলে তা উঠে যাবে। <b>ইঙ্গিত</b> একটি সঠিক অঞ্চল বসিয়ে দেয়।</li><li>কীবোর্ড: তীর চিহ্নে নড়ুন, <b>Enter</b>-এ কোণ বসান, <b>Esc</b>-এ বাতিল, <b>U</b>-তে ফিরিয়ে নিন।</li></ul>",
+legNum:"সংখ্যা = অঞ্চলের ক্ষেত্রফল",legWild:"? = ক্ষেত্রফল লুকানো — আকার ও পাশের সূত্র দেখুন",
+legSquare:"▢ বর্গ — প্রস্থ = উচ্চতা",legHoriz:"↔ চওড়া — প্রস্থ > উচ্চতা",legVert:"↕ লম্বা — উচ্চতা > প্রস্থ",
 footer:"টেসেরা · উইংগোরার প্রতিদিনের পাজল · wingora.tech",
-start:"একটি কোণের ঘরে ট্যাপ করুন, তারপর আয়তক্ষেত্রের বিপরীত কোণে ট্যাপ করুন।",
+start:"ঘরগুলোর ওপর ড্র্যাগ করে একটি সূত্র ঘিরে আয়তক্ষেত্র বানান।",
 anchorSet:"কোণ বসেছে — এবার বিপরীত কোণে ট্যাপ করুন।",placed:"অঞ্চল বসেছে। এগিয়ে যান!",removed:"অঞ্চল সরানো হয়েছে।",
-errOverlap:"এই আয়তক্ষেত্রটি বসানো অঞ্চলের সঙ্গে মিলে যাচ্ছে।",errNoClue:"প্রতিটি অঞ্চলের ভেতরে ঠিক একটি সূত্র-সংখ্যা লাগবে।",
+errOverlap:"এই আয়তক্ষেত্রটি বসানো অঞ্চলের সঙ্গে মিলে যাচ্ছে।",errNoClue:"প্রতিটি অঞ্চলের ভেতরে ঠিক একটি সূত্র লাগবে।",
 errTwoClues:"এই আয়তক্ষেত্রে একের বেশি সূত্র আছে।",
 errArea:(a,c)=>"ক্ষেত্রফল "+a+", কিন্তু সূত্র বলছে "+c+"।",
-hintMsg:c=>"“"+c+"” সূত্রটি চেষ্টা করুন — এর অঞ্চলের ক্ষেত্রফল "+c+"। এর চারপাশে ওই মাপের আয়তক্ষেত্র খুঁজুন।",
-hintDone:"সব সূত্রের অঞ্চল বসে গেছে — ফাঁকগুলো ভরুন!",
+errSquare:"এই সূত্রে বর্গ (▢) লাগবে — প্রস্থ আর উচ্চতা সমান হতে হবে।",
+errHoriz:"এই সূত্রে চওড়া আয়তক্ষেত্র (↔) লাগবে — প্রস্থ > উচ্চতা।",
+errVert:"এই সূত্রে লম্বা আয়তক্ষেত্র (↕) লাগবে — উচ্চতা > প্রস্থ।",
+hintMsg:"ইঙ্গিত বসেছে — একটি অঞ্চল সমাধান করে দেওয়া হয়েছে।",hintDone:"সব অঞ্চলই বসে গেছে!",
 cleared:"বোর্ড মোছা হয়েছে।",undone:"ফিরিয়ে নেওয়া হয়েছে।",nothingUndo:"ফিরিয়ে নেওয়ার কিছু নেই।",
+dailyDone:(tm,s)=>"✅ দৈনিক শেষ "+tm+"-এ · 🔥 "+s+" দিনের ধারা। আগামীকাল আবার আসুন!",
 winTitle:"নিখুঁত ভাগ! 🎉",
-winBody:(n,m)=>"আপনি "+n+"টি অঞ্চলে পুরো বোর্ড ঢেকে ফেলেছেন"+(m==="daily"?" আর দৈনিক ধারা ধরে রেখেছেন।":"")+" দারুণ কাজ!",
-cellLabel:(r,c,clue)=>"সারি "+(r+1)+", কলাম "+(c+1)+(clue?", সূত্র "+clue:""),
+winBody:(n,m)=>"আপনি "+n+"টি অঞ্চলে পুরো বোর্ড ঢেকে ফেলেছেন"+(m==="daily"?" আর দৈনিক ধারা ধরে রেখেছেন।":"।")+" দারুণ কাজ!",
+copied:"ফল কপি হয়েছে — যেকোনো জায়গায় পেস্ট করে শেয়ার করুন!",
+wTime:"সময়",wHints:"ইঙ্গিত",wErrors:"ভুল",wStreak:"ধারা",
+cellLabel:(r,c,clue)=>"সারি "+(r+1)+", কলাম "+(c+1)+(clue?", সূত্র "+(clue.value===null?"ওয়াইল্ডকার্ড":clue.value):""),
 howTitle:"টেসেরা কীভাবে খেলবেন",
-howBody:"<p>বোর্ডটিকে আয়তক্ষেত্র আর বর্গে ভাগ করতে হবে (ক্লাসিক শিকাকু পাজলের মতো)।</p><ul><li>প্রতিটি অঞ্চলে <b>ঠিক একটি সংখ্যা-সূত্র</b> থাকবে।</li><li>সংখ্যাটি অঞ্চলের <b>ক্ষেত্রফলের</b> সমান। “৬” সূত্র হতে পারে ১×৬, ২×৩, ৩×২ বা ৬×১।</li><li>অঞ্চলগুলো একে অপরের ওপর উঠতে পারবে না, আর সব ঘর ঢাকতে হবে।</li><li><b>দুটি বিপরীত কোণে ট্যাপ করুন</b> — বা চেপে ড্র্যাগ করুন — অঞ্চল আঁকতে। অঞ্চলে ট্যাপ করলে তা উঠে যাবে।</li><li>দৈনিক পাজল আজ সবার জন্য একই; অনুশীলনের আকার শেষহীন।</li></ul><p>পরামর্শ: বড় সূত্র আর কোণের কাছের সূত্র দিয়ে শুরু করুন — এদের সম্ভাব্য আকার সবচেয়ে কম।</p>"}
+howBody:"<p>পুরো বোর্ডটিকে আয়তক্ষেত্র আর বর্গে ভাগ করুন। প্রতিটি অঞ্চলে <b>ঠিক একটি সূত্র</b> থাকবে, অঞ্চলগুলো মিলবে না, আর সব ঘর ঢাকতে হবে। প্রতিটি পাজল বানানোর পর <b>সলভার দিয়ে যাচাই করা হয় যেন ঠিক একটি সমাধান থাকে</b> — শুধু যুক্তি, অনুমান নয়।</p><ul><li><b>সংখ্যা-সূত্র:</b> সংখ্যাটি অঞ্চলের ক্ষেত্রফল। “৬” হতে পারে ১×৬, ২×৩, ৩×২ বা ৬×১।</li><li><b>আকার-সূত্র:</b> ▢ বর্গ, ↔ প্রস্থ বেশি, ↕ উচ্চতা বেশি।</li><li><b>ওয়াইল্ডকার্ড (?):</b> ক্ষেত্রফল লুকানো — আকারের চিহ্ন আর পাশের সূত্র দিয়ে বের করুন।</li><li><b>ড্র্যাগ</b> করুন বা দুটি বিপরীত কোণে ট্যাপ করুন। অঞ্চলে ট্যাপ করলে তা উঠে যাবে।</li><li>সহজ ৫×৫ থেকে বিশেষজ্ঞ ৮×৮ — বড় বোর্ডে বেশি সংখ্যা লুকানো থাকে। দৈনিক পাজল আজ সবার জন্য একই।</li></ul><p>পরামর্শ: বর্গ, কোণের ওয়াইল্ডকার্ড আর কম গুণনীয়কওয়ালা সূত্র দিয়ে শুরু করুন।</p>"}
 };
 let lang="en";try{lang=localStorage.getItem("wingora-lang")||"en"}catch(e){}
 if(lang!=="bn")lang="en";const t=()=>T[lang];
+const $=id=>document.getElementById(id);
+const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---- sound (WebAudio synth, persisted mute) ---- */
+let soundOn=true;try{soundOn=localStorage.getItem("wingora-sound")!=="off"}catch(e){}
+let audioCtx=null;
+function tone(freq,dur,type,delay,vol){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t0=audioCtx.currentTime+(delay||0);
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(vol||0.08,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.02);
+  }catch(e){}
+}
+const sfx={
+  tap:()=>tone(660,0.07,"sine",0,0.05),
+  place:()=>{tone(523,0.12,"triangle",0,0.09);tone(784,0.16,"triangle",0.07,0.09)},
+  error:()=>tone(165,0.22,"sawtooth",0,0.06),
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,0.32,"triangle",i*0.11,0.1))
+};
+function renderSoundBtn(){$("soundBtn").textContent=soundOn?"🔊":"🔇";$("soundBtn").setAttribute("aria-pressed",String(soundOn))}
+$("soundBtn").addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("wingora-sound",soundOn?"on":"off")}catch(e){}renderSoundBtn();if(soundOn)sfx.tap()});
+/* ---- rng / dates ---- */
 function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-/* Guillotine tiling: recursively split; each leaf gets one clue = its area. Always solvable. */
-function generatePuzzle(size,rng){
-  let rects=[{r:0,c:0,h:size,w:size}];
-  const target=Math.max(6,Math.round(size*size/4.5));const maxArea=Math.ceil(size*size/4);let guard=0;
-  while((rects.length<target||Math.max(...rects.map(r=>r.h*r.w))>maxArea)&&guard++<400){
-    const cand=rects.map((r,i)=>({r,i})).filter(o=>o.r.h*o.r.w>=4);
+function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+/* ---- puzzle generation: tiling + clue masking, solver-verified UNIQUE ---- */
+const CFG={5:{min:3,max:8,regions:[4,6],wild:0.12,shape:0.55},
+           6:{min:3,max:10,regions:[5,7],wild:0.16,shape:0.6},
+           7:{min:4,max:12,regions:[6,9],wild:0.2,shape:0.65},
+           8:{min:4,max:14,regions:[8,11],wild:0.24,shape:0.7}};
+function makeTiling(size,rng){
+  const cfg=CFG[size];let rects=[{r:0,c:0,h:size,w:size}];let guard=0;
+  const target=cfg.regions[0]+Math.floor(rng()*(cfg.regions[1]-cfg.regions[0]+1));
+  const splittable=x=>{
+    for(let cut=1;cut<x.h;cut++)if(cut*x.w>=cfg.min&&(x.h-cut)*x.w>=cfg.min)return true;
+    for(let cut=1;cut<x.w;cut++)if(cut*x.h>=cfg.min&&(x.w-cut)*x.h>=cfg.min)return true;
+    return false};
+  while(guard++<300){
+    const big=rects.filter(x=>x.h*x.w>cfg.max);
+    if(rects.length>=target&&!big.length)break;
+    const cand=rects.map((x,i)=>({x,i})).filter(o=>splittable(o.x));
     if(!cand.length)break;
-    cand.sort((a,b)=>b.r.h*b.r.w-a.r.h*a.r.w);
-    const pick=cand[Math.floor(rng()*Math.min(2,cand.length))],r=pick.r;
-    const canH=r.h>=2,canW=r.w>=2;let splitH;
-    if(canH&&canW)splitH=r.h>r.w?rng()<0.75:rng()<0.25;else splitH=canH;
+    cand.sort((a,b)=>b.x.h*b.x.w-a.x.h*a.x.w);
+    const pool=big.length?cand.filter(o=>big.includes(o.x)):cand.slice(0,Math.min(3,cand.length));
+    if(!pool.length)break;
+    const pick=pool[Math.floor(rng()*pool.length)],x=pick.x,opts=[];
+    for(let cut=1;cut<x.h;cut++){const a=cut*x.w,b=(x.h-cut)*x.w;if(a>=cfg.min&&b>=cfg.min)opts.push({horiz:true,cut,score:Math.abs(a-b)+rng()*3})}
+    for(let cut=1;cut<x.w;cut++){const a=cut*x.h,b=(x.w-cut)*x.h;if(a>=cfg.min&&b>=cfg.min)opts.push({horiz:false,cut,score:Math.abs(a-b)+rng()*3})}
+    if(!opts.length)break;
+    opts.sort((a,b)=>a.score-b.score);
+    const o=opts[Math.floor(rng()*Math.min(opts.length,4))];
     let a,b;
-    if(splitH){const cut=1+Math.floor(rng()*(r.h-1));a={r:r.r,c:r.c,h:cut,w:r.w};b={r:r.r+cut,c:r.c,h:r.h-cut,w:r.w}}
-    else{const cut=1+Math.floor(rng()*(r.w-1));a={r:r.r,c:r.c,h:r.h,w:cut};b={r:r.r,c:r.c+cut,h:r.h,w:r.w-cut}}
-    if((a.h*a.w===1||b.h*b.w===1)&&rng()<0.85)continue;
+    if(o.horiz){a={r:x.r,c:x.c,h:o.cut,w:x.w};b={r:x.r+o.cut,c:x.c,h:x.h-o.cut,w:x.w}}
+    else{a={r:x.r,c:x.c,h:x.h,w:o.cut};b={r:x.r,c:x.c+o.cut,h:x.h,w:x.w-o.cut}}
     rects.splice(pick.i,1,a,b);
   }
-  const clues=rects.map(r=>({r:r.r+Math.floor(rng()*r.h),c:r.c+Math.floor(rng()*r.w),area:r.h*r.w}));
-  return{size,clues,solution:rects};
+  return rects;
 }
+function cluesFor(size,rects,rng){
+  const cfg=CFG[size];
+  return rects.map(x=>{
+    const area=x.h*x.w;
+    const natural=x.w===x.h?"square":x.w>x.h?"horizontal":"vertical";
+    const shape=rng()<cfg.shape?natural:"any";
+    const wild=shape!=="any"&&rng()<cfg.wild;
+    return{r:x.r+Math.floor(rng()*x.h),c:x.c+Math.floor(rng()*x.w),
+           value:wild?null:area,shape,sol:{r:x.r,c:x.c,h:x.h,w:x.w}};
+  });
+}
+function rectCandidates(size,clues){
+  return clues.map(cl=>{
+    const out=[];
+    for(let h=1;h<=size;h++)for(let w=1;w<=size;w++){
+      if(cl.value!==null&&h*w!==cl.value)continue;
+      if(cl.shape==="square"&&h!==w)continue;
+      if(cl.shape==="horizontal"&&!(w>h))continue;
+      if(cl.shape==="vertical"&&!(h>w))continue;
+      for(let r=Math.max(0,cl.r-h+1);r<=Math.min(cl.r,size-h);r++)
+      for(let c=Math.max(0,cl.c-w+1);c<=Math.min(cl.c,size-w);c++){
+        let n=0;for(const k of clues)if(k.r>=r&&k.r<r+h&&k.c>=c&&k.c<c+w)n++;
+        if(n===1)out.push({r,c,h,w});
+      }
+    }
+    return out;
+  });
+}
+function countSolutions(size,clues,cap){
+  const cand=rectCandidates(size,clues);
+  if(cand.some(x=>!x.length))return 0;
+  const occ=new Int8Array(size*size),used=new Array(clues.length).fill(false);
+  let count=0;
+  (function dfs(filled){
+    if(count>=cap)return;
+    if(filled===size*size){count++;return}
+    const idx=occ.indexOf(0),r=Math.floor(idx/size),c=idx%size;
+    for(let i=0;i<clues.length;i++){
+      if(used[i])continue;
+      for(const rect of cand[i]){
+        if(!(r>=rect.r&&r<rect.r+rect.h&&c>=rect.c&&c<rect.c+rect.w))continue;
+        let ok=true;
+        for(let rr=rect.r;rr<rect.r+rect.h&&ok;rr++)for(let cc=rect.c;cc<rect.c+rect.w;cc++)if(occ[rr*size+cc]){ok=false;break}
+        if(!ok)continue;
+        for(let rr=rect.r;rr<rect.r+rect.h;rr++)for(let cc=rect.c;cc<rect.c+rect.w;cc++)occ[rr*size+cc]=1;
+        used[i]=true;dfs(filled+rect.h*rect.w);used[i]=false;
+        for(let rr=rect.r;rr<rect.r+rect.h;rr++)for(let cc=rect.c;cc<rect.c+rect.w;cc++)occ[rr*size+cc]=0;
+        if(count>=cap)return;
+      }
+    }
+  })(0);
+  return count;
+}
+function generatePuzzle(size,seed){
+  const rng=mulberry32(seed);let bestUnique=null,bestAny=null;
+  for(let attempt=0;attempt<160;attempt++){
+    const rects=makeTiling(size,rng);
+    if(rects.some(x=>x.h*x.w>CFG[size].max||x.h*x.w<CFG[size].min))continue;
+    const clues=cluesFor(size,rects,rng);
+    const puzzle={size,clues,solution:rects};
+    const sols=countSolutions(size,clues,2);
+    if(sols!==1){if(!bestAny)bestAny=puzzle;continue}
+    if(!bestUnique)bestUnique=puzzle;
+    /* quality gate: varied areas, few full-span strips, some shape clues, capped wildcards */
+    const areas=new Set(rects.map(x=>x.h*x.w));
+    const fullSpan=rects.filter(x=>x.h===size||x.w===size).length;
+    const shaped=clues.filter(c=>c.shape!=="any").length;
+    const wild=clues.filter(c=>c.value===null).length;
+    if(areas.size>=3&&fullSpan<=1&&shaped>=Math.ceil(clues.length/3)&&wild<=Math.ceil(clues.length/3))
+      return puzzle;
+  }
+  return bestUnique||bestAny;
+}
+/* ---- game state ---- */
 const COLORS=["#4fd8c4","#ffb454","#ff7a8a","#9a7bff","#6ec3ff","#ffd166","#8be28b","#ff9de2","#7be0d3","#f49f6a","#a3b8ff","#e8e07a"];
-const $=id=>document.getElementById(id);
+const EMOJI=["🟩","🟧","🟥","🟪","🟦","🟨","🟩","🟥","🟦","🟧","🟪","🟨"];
+const SHAPE_ICON={square:"▢",horizontal:"↔",vertical:"↕",any:""};
 let mode="daily",size=6,puzzle=null,regions=[],anchor=null,hover=null,won=false;
-let store={streak:0,solved:0,lastDaily:""};
+let history=[],hints=0,errors=0,elapsed=0,timerId=null,hintedCells=new Set();
+let store={streak:0,solved:0,lastDaily:"",best:{},daily:null};
 try{const s=JSON.parse(localStorage.getItem("wingora-tessera")||"null");if(s)store=Object.assign(store,s)}catch(e){}
 function save(){try{localStorage.setItem("wingora-tessera",JSON.stringify(store))}catch(e){}}
+function dailyDoneToday(){return store.daily&&store.daily.date===todayKey()}
+function startTimer(){
+  stopTimer();const t0=Date.now()-elapsed*1000;
+  timerId=setInterval(()=>{elapsed=(Date.now()-t0)/1000;$("statTime").textContent=fmtTime(elapsed)},500);
+  $("statTime").textContent=fmtTime(elapsed);
+}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
 function newPuzzle(){
-  won=false;regions=[];anchor=null;hover=null;
-  if(mode==="daily"){size=6;puzzle=generatePuzzle(6,mulberry32(hashSeed("tessera-"+todayKey())))}
-  else{size=parseInt(mode,10);puzzle=generatePuzzle(size,mulberry32((Math.random()*1e9)>>>0))}
-  render();setMsg(t().start);
+  won=false;regions=[];anchor=null;hover=null;history=[];hints=0;errors=0;elapsed=0;hintedCells=new Set();
+  if(mode==="daily"){size=6;puzzle=generatePuzzle(6,hashSeed("tessera-"+todayKey()))}
+  else{size=parseInt(mode,10);puzzle=generatePuzzle(size,(Math.random()*1e9)>>>0)}
+  if(mode==="daily"&&dailyDoneToday()){
+    /* restore the finished daily board — no streak farming, share stays available */
+    won=true;elapsed=store.daily.time;hints=store.daily.hints;errors=store.daily.errors;
+    regions=puzzle.clues.map((cl,i)=>Object.assign({},cl.sol,{color:COLORS[i%COLORS.length],clueIdx:i}));
+    render();stopTimer();$("statTime").textContent=fmtTime(elapsed);
+    setMsg(t().dailyDone(fmtTime(elapsed),store.streak),"good");
+    return;
+  }
+  render();setMsg(t().start);startTimer();
 }
 function clueAt(r,c){return puzzle.clues.find(k=>k.r===r&&k.c===c)||null}
 function regionAt(r,c){return regions.find(g=>r>=g.r&&r<g.r+g.h&&c>=g.c&&c<g.c+g.w)||null}
 function normRect(a,b){return{r:Math.min(a.r,b.r),c:Math.min(a.c,b.c),h:Math.abs(a.r-b.r)+1,w:Math.abs(a.c-b.c)+1}}
 function validateRect(rect){
   for(let r=rect.r;r<rect.r+rect.h;r++)for(let c=rect.c;c<rect.c+rect.w;c++)if(regionAt(r,c))return{ok:false,err:"overlap"};
-  const inside=puzzle.clues.filter(k=>k.r>=rect.r&&k.r<rect.r+rect.h&&k.c>=rect.c&&k.c<rect.c+rect.w);
+  const inside=puzzle.clues.map((k,i)=>({k,i})).filter(o=>o.k.r>=rect.r&&o.k.r<rect.r+rect.h&&o.k.c>=rect.c&&o.k.c<rect.c+rect.w);
   if(!inside.length)return{ok:false,err:"noclue"};
   if(inside.length>1)return{ok:false,err:"twoclues"};
-  const area=rect.h*rect.w;
-  if(area!==inside[0].area)return{ok:false,err:"area",area,clue:inside[0].area};
-  return{ok:true,clue:inside[0]};
+  const clue=inside[0].k,area=rect.h*rect.w;
+  if(clue.shape==="square"&&rect.h!==rect.w)return{ok:false,err:"square"};
+  if(clue.shape==="horizontal"&&!(rect.w>rect.h))return{ok:false,err:"horiz"};
+  if(clue.shape==="vertical"&&!(rect.h>rect.w))return{ok:false,err:"vert"};
+  if(clue.value!==null&&area!==clue.value)return{ok:false,err:"area",area,clue:clue.value};
+  return{ok:true,clue,clueIdx:inside[0].i};
 }
 function covered(){return regions.reduce((s,g)=>s+g.h*g.w,0)}
+function pushHistory(){history.push(JSON.stringify(regions));if(history.length>60)history.shift()}
 function render(){
-  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+  document.querySelectorAll(".mode").forEach(b=>{
+    b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+    if(b.dataset.mode==="daily")b.textContent=t().daily+(dailyDoneToday()?" ✓":"");
+  });
+  const dd=$("dailyDone");
+  if(mode==="daily"&&dailyDoneToday()&&won){
+    dd.classList.add("show");
+    $("dailyDoneText").textContent=t().dailyDone(fmtTime(store.daily.time),store.streak);
+    $("dailyShareBtn").textContent=t().share;
+  }else dd.classList.remove("show");
   const board=$("board");
   board.style.gridTemplateColumns="repeat("+size+",1fr)";board.style.gridTemplateRows="repeat("+size+",1fr)";
   board.innerHTML="";
@@ -228,11 +406,19 @@ function render(){
     const cell=document.createElement("button");
     cell.type="button";cell.className="cell";cell.dataset.r=r;cell.dataset.c=c;cell.setAttribute("role","gridcell");
     const clue=clueAt(r,c),reg=regionAt(r,c);
-    cell.setAttribute("aria-label",t().cellLabel(r,c,clue?clue.area:0));
+    cell.setAttribute("aria-label",t().cellLabel(r,c,clue));
     if(reg){cell.classList.add("region");cell.style.background=reg.color}
-    if(clue){cell.classList.add("clue");if(reg)cell.style.background=reg.color;
-      const s=document.createElement("span");s.className="num";s.textContent=clue.area;
-      if(reg)s.style.color="#1b1440";cell.appendChild(s)}
+    if(hintedCells.has(r+","+c))cell.classList.add("hinted");
+    if(clue){
+      cell.classList.add("clue");if(reg)cell.style.background=reg.color;
+      const s=document.createElement("span");s.className="num";
+      s.textContent=clue.value===null?"?":clue.value;
+      if(reg)s.style.color="#1b1440";cell.appendChild(s);
+      if(clue.shape!=="any"){
+        const ic=document.createElement("span");ic.className="shape";ic.textContent=SHAPE_ICON[clue.shape];
+        cell.appendChild(ic);
+      }
+    }
     if(anchor&&anchor.r===r&&anchor.c===c)cell.classList.add("anchor");
     if(preview&&r>=preview.r&&r<preview.r+preview.h&&c>=preview.c&&c<preview.c+preview.w)
       cell.classList.add(previewOk?"preview":"preview-bad");
@@ -241,50 +427,100 @@ function render(){
   $("progBar").style.width=(covered()/(size*size)*100)+"%";
   $("statStreak").textContent=store.streak;$("statSolved").textContent=store.solved;
   $("statRegions").textContent=regions.length+"/"+puzzle.clues.length;
-  $("undoBtn").disabled=!regions.length||won;$("clearBtn").disabled=!regions.length||won;
+  $("undoBtn").disabled=!history.length||won;
+  $("clearBtn").disabled=!regions.length||won;
+  $("hintBtn").disabled=won;
 }
 function setMsg(text,kind){const m=$("msg");m.textContent=text;m.className="msg"+(kind?" "+kind:"")}
+function errText(v){
+  return v.err==="overlap"?t().errOverlap:v.err==="noclue"?t().errNoClue:v.err==="twoclues"?t().errTwoClues:
+         v.err==="square"?t().errSquare:v.err==="horiz"?t().errHoriz:v.err==="vert"?t().errVert:t().errArea(v.area,v.clue);
+}
 function tapCell(r,c){
   if(won)return;
   if(!anchor){
     const reg=regionAt(r,c);
-    if(reg){regions=regions.filter(g=>g!==reg);render();setMsg(t().removed);return}
-    anchor={r,c};hover={r,c};render();setMsg(t().anchorSet);return;
+    if(reg){pushHistory();regions=regions.filter(g=>g!==reg);sfx.tap();render();setMsg(t().removed);return}
+    anchor={r,c};hover={r,c};sfx.tap();render();setMsg(t().anchorSet);return;
   }
   if(anchor.r===r&&anchor.c===c){
-    if(validateRect({r,c,h:1,w:1}).ok){place({r,c,h:1,w:1});return}
+    const v=validateRect({r,c,h:1,w:1});
+    if(v.ok){place({r,c,h:1,w:1},v.clueIdx);return}
     anchor=null;hover=null;render();setMsg(t().start);return;
   }
   const rect=normRect(anchor,{r,c}),v=validateRect(rect);
   if(!v.ok){
+    errors++;sfx.error();
     const b=$("board");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
-    setMsg(v.err==="overlap"?t().errOverlap:v.err==="noclue"?t().errNoClue:v.err==="twoclues"?t().errTwoClues:t().errArea(v.area,v.clue),"bad");
+    setMsg(errText(v),"bad");
     anchor=null;hover=null;render();return;
   }
-  place(rect);
+  place(rect,v.clueIdx);
 }
-function place(rect){
-  const used=new Set(regions.map(g=>g.color));
-  regions.push(Object.assign({},rect,{color:COLORS.find(x=>!used.has(x))||COLORS[regions.length%COLORS.length]}));
-  anchor=null;hover=null;render();
-  if(covered()===size*size&&regions.length===puzzle.clues.length)win();else setMsg(t().placed,"good");
+function place(rect,clueIdx){
+  pushHistory();
+  regions.push(Object.assign({},rect,{color:COLORS[clueIdx%COLORS.length],clueIdx}));
+  anchor=null;hover=null;hintedCells=new Set();render();
+  if(covered()===size*size&&regions.length===puzzle.clues.length)win();
+  else{sfx.place();setMsg(t().placed,"good")}
+}
+function shareText(){
+  const rows=[];
+  for(let r=0;r<size;r++){let row="";
+    for(let c=0;c<size;c++){const g=regionAt(r,c);row+=g?EMOJI[g.clueIdx%EMOJI.length]:"⬜"}
+    rows.push(row)}
+  const label=mode==="daily"?"Daily "+todayKey():size+"×"+size;
+  return "Tessera "+label+" 🏆\n⏱ "+fmtTime(elapsed)+" · 💡 "+hints+" · 🔥 "+store.streak+"\n"+rows.join("\n")+"\nwingora.tech";
+}
+async function shareResult(){
+  const text=shareText();
+  try{
+    if(navigator.share){await navigator.share({title:"Tessera — Wingora",text});return}
+    throw new Error("no-share");
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    try{await navigator.clipboard.writeText(text);setMsg(t().copied,"good");sfx.tap()}
+    catch(e2){
+      const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+      ta.select();try{document.execCommand("copy");setMsg(t().copied,"good")}catch(e3){}
+      ta.remove();
+    }
+  }
 }
 function win(){
-  won=true;store.solved++;
-  if(mode==="daily"&&store.lastDaily!==todayKey()){
+  won=true;stopTimer();store.solved++;
+  const secs=Math.round(elapsed);
+  if(!store.best[size]||secs<store.best[size])store.best[size]=secs;
+  if(mode==="daily"&&!dailyDoneToday()){
     const y=new Date();y.setDate(y.getDate()-1);
     const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
     store.streak=(store.lastDaily===yk)?store.streak+1:1;store.lastDaily=todayKey();
+    store.daily={date:todayKey(),time:secs,hints,errors};
   }
-  save();render();$("winBody").textContent=t().winBody(regions.length,mode);setMsg(t().winTitle,"good");
-  confetti();setTimeout(()=>$("winModal").classList.add("open"),450);
+  save();render();sfx.win();confetti();
+  $("winBody").textContent=t().winBody(regions.length,mode);
+  $("winStats").innerHTML="";
+  [[fmtTime(elapsed),t().wTime],[hints,t().wHints],[errors,t().wErrors],["🔥 "+store.streak,t().wStreak]].forEach(([v,l])=>{
+    const d=document.createElement("div");const b=document.createElement("b");b.textContent=v;
+    const s=document.createElement("span");s.textContent=l;d.appendChild(b);d.appendChild(s);$("winStats").appendChild(d);
+  });
+  setMsg(t().winTitle,"good");
+  setTimeout(()=>$("winModal").classList.add("open"),reducedMotion?60:650);
 }
 function confetti(){
+  if(reducedMotion)return;
   const box=document.createElement("div");box.className="confetti";
-  for(let i=0;i<70;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";
-    p.style.background=COLORS[i%COLORS.length];p.style.animationDuration=(1.6+Math.random()*1.8)+"s";
-    p.style.animationDelay=(Math.random()*.5)+"s";box.appendChild(p)}
-  document.body.appendChild(box);setTimeout(()=>box.remove(),4200);
+  for(let i=0;i<110;i++){
+    const p=document.createElement("i");
+    const w=6+Math.random()*8;
+    p.style.left=Math.random()*100+"%";p.style.width=w+"px";p.style.height=(w*1.5)+"px";
+    p.style.background=COLORS[i%COLORS.length];
+    if(i%4===0)p.style.borderRadius="50%";
+    p.style.animationDuration=(1.7+Math.random()*1.9)+"s";
+    p.style.animationDelay=(Math.random()*0.6)+"s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4600);
 }
 const board=$("board");let dragStart=null,dragMoved=false,anchorFromDrag=false;
 function cellFromEvent(e){
@@ -294,9 +530,9 @@ function cellFromEvent(e){
   return tg?{r:+tg.dataset.r,c:+tg.dataset.c}:null;
 }
 board.addEventListener("pointerdown",e=>{
-  const cell=cellFromEvent(e);if(!cell)return;
+  const cell=cellFromEvent(e);if(!cell||won)return;
   dragStart=cell;dragMoved=false;anchorFromDrag=false;
-  if(!anchor&&!regionAt(cell.r,cell.c)){anchor=cell;hover=cell;anchorFromDrag=true;render()}
+  if(!anchor&&!regionAt(cell.r,cell.c)){anchor=cell;hover=cell;anchorFromDrag=true;sfx.tap();render()}
   e.preventDefault();
 });
 board.addEventListener("pointermove",e=>{
@@ -306,9 +542,9 @@ board.addEventListener("pointermove",e=>{
 });
 board.addEventListener("pointerup",e=>{
   const cell=cellFromEvent(e);if(!cell){dragStart=null;return}
-  if(dragMoved&&anchor){tapCell(cell.r,cell.c)}
+  if(dragMoved&&anchor)tapCell(cell.r,cell.c);
   else if(anchorFromDrag){setMsg(t().anchorSet);render()}
-  else{tapCell(cell.r,cell.c)}
+  else tapCell(cell.r,cell.c);
   dragStart=null;dragMoved=false;anchorFromDrag=false;
 });
 board.addEventListener("keydown",e=>{
@@ -324,15 +560,28 @@ board.addEventListener("keydown",e=>{
   else if(e.key==="Escape"){anchor=null;hover=null;render();setMsg(t().start)}
   else if(e.key.toLowerCase()==="u")undo();
 });
-function undo(){if(won||!regions.length){if(!won)setMsg(t().nothingUndo);return}
-  regions.pop();anchor=null;hover=null;render();setMsg(t().undone)}
+function undo(){
+  if(won||!history.length){if(!won)setMsg(t().nothingUndo);return}
+  regions=JSON.parse(history.pop());anchor=null;hover=null;sfx.tap();render();setMsg(t().undone);
+}
 $("undoBtn").addEventListener("click",undo);
-$("clearBtn").addEventListener("click",()=>{if(won)return;regions=[];anchor=null;hover=null;render();setMsg(t().cleared)});
+$("clearBtn").addEventListener("click",()=>{if(won||!regions.length)return;pushHistory();regions=[];anchor=null;hover=null;sfx.tap();render();setMsg(t().cleared)});
 $("hintBtn").addEventListener("click",()=>{
-  const done=new Set();regions.forEach(g=>puzzle.clues.forEach(k=>{if(k.r>=g.r&&k.r<g.r+g.h&&k.c>=g.c&&k.c<g.c+g.w)done.add(k)}));
-  const open=puzzle.clues.filter(k=>!done.has(k));
-  if(!open.length){setMsg(t().hintDone,"good");return}
-  open.sort((a,b)=>b.area-a.area);setMsg(t().hintMsg(open[0].area));
+  if(won)return;
+  const target=puzzle.clues.map((cl,i)=>({cl,i})).find(o=>{
+    const sol=o.cl.sol;
+    return !regions.some(g=>g.clueIdx===o.i&&g.r===sol.r&&g.c===sol.c&&g.h===sol.h&&g.w===sol.w);
+  });
+  if(!target){setMsg(t().hintDone,"good");return}
+  pushHistory();hints++;
+  const sol=target.cl.sol;
+  regions=regions.filter(g=>!(g.r<sol.r+sol.h&&sol.r<g.r+g.h&&g.c<sol.c+sol.w&&sol.c<g.c+g.w));
+  regions.push(Object.assign({},sol,{color:COLORS[target.i%COLORS.length],clueIdx:target.i}));
+  anchor=null;hover=null;hintedCells=new Set();
+  for(let r=sol.r;r<sol.r+sol.h;r++)for(let c=sol.c;c<sol.c+sol.w;c++)hintedCells.add(r+","+c);
+  render();sfx.place();
+  if(covered()===size*size&&regions.length===puzzle.clues.length)win();
+  else setMsg(t().hintMsg);
 });
 $("newBtn").addEventListener("click",()=>{if(mode==="daily")mode="6";newPuzzle()});
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;newPuzzle()}));
@@ -340,24 +589,30 @@ $("howBtn").addEventListener("click",()=>$("howModal").classList.add("open"));
 $("howClose").addEventListener("click",()=>$("howModal").classList.remove("open"));
 $("howModal").addEventListener("click",e=>{if(e.target.id==="howModal")e.target.classList.remove("open")});
 $("winClose").addEventListener("click",()=>$("winModal").classList.remove("open"));
+$("winShare").addEventListener("click",shareResult);
+$("dailyShareBtn").addEventListener("click",shareResult);
 $("winNext").addEventListener("click",()=>{$("winModal").classList.remove("open");if(mode==="daily")mode="6";newPuzzle()});
 $("langBtn").addEventListener("click",()=>{
   lang=lang==="en"?"bn":"en";try{localStorage.setItem("wingora-lang",lang)}catch(e){}
-  applyLang();render();setMsg(won?t().winTitle:t().start,won?"good":null);
+  applyLang();render();
+  setMsg(won?(mode==="daily"&&dailyDoneToday()?t().dailyDone(fmtTime(elapsed),store.streak):t().winTitle):t().start,won?"good":null);
 });
 function applyLang(){
   document.documentElement.lang=lang;const x=t();
   $("eyebrow").textContent=x.eyebrow;$("tagline").textContent=x.tagline;$("howBtn").textContent=x.how;
-  $("lblStreak").textContent=x.streak;$("lblSolved").textContent=x.solved;$("lblRegions").textContent=x.regions;
-  document.querySelector('[data-mode="daily"]').textContent=x.daily;
+  $("lblStreak").textContent=x.streak;$("lblSolved").textContent=x.solved;$("lblRegions").textContent=x.regions;$("lblTime").textContent=x.time;
+  document.querySelector('[data-mode="daily"]').textContent=x.daily+(dailyDoneToday()?" ✓":"");
   document.querySelector('[data-mode="5"]').textContent=x.p5;
   document.querySelector('[data-mode="6"]').textContent=x.p6;
+  document.querySelector('[data-mode="7"]').textContent=x.p7;
   document.querySelector('[data-mode="8"]').textContent=x.p8;
   $("undoBtn").textContent=x.undo;$("clearBtn").textContent=x.clear;$("hintBtn").textContent=x.hint;$("newBtn").textContent=x.newGame;
   $("sideTitle").textContent=x.sideTitle;$("sideBody").innerHTML=x.sideBody;
-  $("legClue").textContent=x.legClue;$("legRegion").textContent=x.legRegion;$("legEmpty").textContent=x.legEmpty;
+  $("legNum").textContent=x.legNum;$("legWild").textContent=x.legWild;
+  $("legSquare").textContent=x.legSquare;$("legHoriz").textContent=x.legHoriz;$("legVert").textContent=x.legVert;
   $("footer").textContent=x.footer;$("howTitle").textContent=x.howTitle;$("howBody").innerHTML=x.howBody;$("howClose").textContent=x.close;
-  $("winTitle").textContent=x.winTitle;$("winClose").textContent=x.admire;$("winNext").textContent=x.next;
+  $("winTitle").textContent=x.winTitle;$("winClose").textContent=x.admire;$("winNext").textContent=x.next;$("winShare").textContent=x.share;
+  renderSoundBtn();
 }
 applyLang();newPuzzle();
 </script>

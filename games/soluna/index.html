@@ -12,13 +12,15 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#173f4a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+body{background:radial-gradient(900px 500px at 85% -10%,#352a75 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#173f4a 0,transparent 55%),var(--bg);color:var(--ink);font-family:Sora,"Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px;overflow-x:hidden}
 button,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .wrap{max-width:640px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #3a2f7d}
+.topright{display:flex;gap:8px;align-items:center}
+.iconbtn{min-width:48px;min-height:44px;border-radius:999px;background:var(--panel);border:1px solid #3a2f7d;font-size:19px}
 .lang{display:flex;background:var(--panel);border:1px solid #3a2f7d;border-radius:999px;padding:3px}
 .lang button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700}
 .lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
@@ -27,6 +29,7 @@ button{cursor:pointer}
 h1{font-size:clamp(34px,8vw,52px);font-weight:800;letter-spacing:.5px}
 h1 .sun{color:var(--amber)}h1 .moon{color:var(--teal)}
 .tag{color:var(--muted);margin-top:4px;font-size:15px}
+.streakpill{display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:6px 14px;border-radius:999px;background:#3a2a12;border:1px solid var(--amber);color:var(--amber);font-weight:800;font-size:14px}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2f7d;border-radius:var(--r);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .tabs button,.btn{min-height:48px;border-radius:14px;border:1px solid #45379a;background:#1a1440;color:var(--muted);font-weight:700;padding:8px 10px}
@@ -35,10 +38,12 @@ h1 .sun{color:var(--amber)}h1 .moon{color:var(--teal)}
 .row>*{flex:1}
 label.diff{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:600}
 select{min-height:48px;border-radius:14px;background:#1a1440;border:1px solid #45379a;padding:8px 10px;flex:1;min-width:0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.stat{background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:8px 6px;text-align:center}
-.stat b{display:block;font-size:19px}
-.stat span{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.dailybanner{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:10px 12px;border-radius:14px;background:#173f4a;border:1px solid var(--teal);color:var(--ink);font-weight:700;font-size:14px;margin-bottom:12px}
+.dailybanner.done{background:linear-gradient(90deg,#173f4a,#2a2160)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:#1a1440;border:1px solid #352a75;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+.stat b{display:block;font-size:18px;white-space:nowrap}
+.stat span{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
 .boardwrap{position:relative;width:min(100%,520px);margin:6px auto;aspect-ratio:1}
 .board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:6px;width:100%;height:100%}
 .cell{border:1px solid #45379a;background:#191238;border-radius:14px;font-size:clamp(24px,7.5vw,40px);line-height:1;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .08s,background .15s,border-color .15s;padding:0;min-width:0;min-height:0}
@@ -46,52 +51,73 @@ select{min-height:48px;border-radius:14px;background:#1a1440;border:1px solid #4
 .cell.given{background:#2e2470;border-color:#5a48c4;cursor:default}
 .cell.given::after{content:"";position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.7}
 .cell.conflict{background:#4a1f38;border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}
-.cell.hinted{border-color:var(--teal)}
+.cell.hinted{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.cell.pop{animation:cellpop .3s ease}
+@keyframes cellpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .clue{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:var(--ink);color:#241b52;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.45);border:2px solid var(--panel)}
 .clue.bad{background:var(--coral);color:#fff}
-.msg{min-height:26px;text-align:center;color:var(--muted);font-weight:600;margin:10px 2px 2px}
-.msg.good{color:var(--teal)}
+.msg{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-weight:600;margin:10px 2px 2px;line-height:1.45}
+.msg.good{color:var(--teal)}.msg.bad{color:var(--coral)}
 .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:#06302a}
+.btn.share{background:var(--amber);border-color:var(--amber);color:#2a1a00}
 .btn:active{transform:scale(.97)}
 details{margin-top:14px;background:var(--panel);border:1px solid #3a2f7d;border-radius:var(--r);padding:6px 16px}
 summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15px}
+details p{color:var(--muted);line-height:1.7;margin-bottom:14px}
 .win{display:none;text-align:center;margin-top:14px;background:linear-gradient(180deg,#173f4a,#1c2a5e);border:1px solid var(--teal);border-radius:var(--r);padding:20px 16px}
-.win.show{display:block;animation:pop .35s ease}
-@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
-.win .big{font-size:44px}
-.win h2{font-size:26px;margin:6px 0}
-.win p{color:var(--muted);margin-bottom:14px}
-@media (max-width:420px){.board{gap:4px}.cell{border-radius:10px}.clue{width:20px;height:20px;font-size:13px}.card{padding:12px}}
+.win.show{display:block;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.9) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.win .big{font-size:48px;animation:bounce 1s ease}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}70%{transform:translateY(3px)}}
+.win h2{font-size:27px;margin:6px 0}
+.win p{color:var(--muted);margin-bottom:12px;line-height:1.6}
+.winstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
+.winstats .stat{background:rgba(20,16,42,.55)}
+.win.show .winstats .stat{animation:rise .5s ease both}
+.win.show .winstats .stat:nth-child(2){animation-delay:.08s}
+.win.show .winstats .stat:nth-child(3){animation-delay:.16s}
+.win.show .winstats .stat:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.win .btn{margin:4px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (max-width:420px){.board{gap:4px}.cell{border-radius:10px}.clue{width:20px;height:20px;font-size:13px}.card{padding:12px}.winstats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <div class="wrap">
   <div class="top">
     <a class="back" href="../../">← Wingora</a>
-    <div class="lang" role="group" aria-label="Language / ভাষা">
-      <button id="langEn" aria-pressed="true">EN</button>
-      <button id="langBn" aria-pressed="false">বাংলা</button>
+    <div class="topright">
+      <button class="iconbtn" id="soundBtn" aria-pressed="false" aria-label="Sound on/off">🔊</button>
+      <div class="lang" role="group" aria-label="Language / ভাষা">
+        <button id="langEn" aria-pressed="true">EN</button>
+        <button id="langBn" aria-pressed="false">বাংলা</button>
+      </div>
     </div>
   </div>
   <header class="hero">
     <div class="glyphs" aria-hidden="true">☀️ 🌙</div>
     <h1><span class="sun">So</span><span class="moon">luna</span></h1>
     <p class="tag" data-i18n="tag">Balance the sun and the moon in every row and column.</p>
+    <div><span class="streakpill" id="streakPill">🔥 0</span></div>
   </header>
   <main class="card">
     <div class="tabs" role="group" aria-label="Mode">
       <button id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily</button>
       <button id="modePractice" aria-pressed="false" data-i18n="practice">🎲 Practice</button>
     </div>
+    <div class="dailybanner" id="dailyBanner" hidden></div>
     <div class="row" id="diffRow" hidden>
       <label class="diff"><span data-i18n="difficulty">Difficulty</span>
         <select id="difficulty">
           <option value="easy" data-i18n="easy">Easy</option>
           <option value="medium" selected data-i18n="medium">Medium</option>
           <option value="hard" data-i18n="hard">Hard</option>
+          <option value="expert" data-i18n="expert">Expert</option>
         </select>
       </label>
       <button class="btn" id="newPuzzle" data-i18n="newPuzzle">New puzzle</button>
@@ -99,6 +125,7 @@ details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15
     <div class="stats">
       <div class="stat"><b id="statTime">0:00</b><span data-i18n="time">Time</span></div>
       <div class="stat"><b id="statFilled">0/36</b><span data-i18n="filled">Filled</span></div>
+      <div class="stat"><b id="statHints">0</b><span data-i18n="hints">Hints</span></div>
       <div class="stat"><b id="statBest">—</b><span data-i18n="best">Best</span></div>
     </div>
     <div class="boardwrap">
@@ -111,13 +138,17 @@ details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15
       <button class="btn" id="hintBtn" data-i18n="hint">💡 Hint</button>
       <button class="btn" id="clearBtn" data-i18n="clear">🧹 Clear</button>
     </div>
-    <div class="controls" style="grid-template-columns:1fr">
-      <button class="btn primary" id="restartBtn" data-i18n="restart">↻ Restart puzzle</button>
-    </div>
     <section class="win" id="winBox" aria-live="polite">
       <div class="big" aria-hidden="true">🌅</div>
       <h2 data-i18n="winTitle">Perfect balance!</h2>
       <p id="winText"></p>
+      <div class="winstats">
+        <div class="stat"><b id="winTime">0:00</b><span data-i18n="time">Time</span></div>
+        <div class="stat"><b id="winHints" data-count="0">0</b><span data-i18n="hints">Hints</span></div>
+        <div class="stat"><b id="winStreak" data-count="0">0 🔥</b><span data-i18n="streak">Streak</span></div>
+        <div class="stat"><b id="winBest">—</b><span data-i18n="best">Best</span></div>
+      </div>
+      <button class="btn share" id="shareBtn" data-i18n="share">📤 Share result</button>
       <button class="btn primary" id="winNext" data-i18n="playPractice">Play a practice puzzle</button>
     </section>
   </main>
@@ -125,19 +156,26 @@ details ul{margin:0 0 14px 20px;color:var(--muted);line-height:1.65;font-size:15
     <summary data-i18n="how">How to play</summary>
     <ul id="howList"></ul>
   </details>
+  <details>
+    <summary data-i18n="yourStats">Your stats</summary>
+    <p id="statsText"></p>
+  </details>
 </div>
 <script>
 "use strict";
 /*LOGIC-START*/
+/* Soluna logic: 6x6, values 1=sun 0=moon -1=empty. Every generated puzzle is
+   proven to have exactly one solution, and candidates are screened so the
+   board can be finished by pure deduction (no guessing) whenever possible. */
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function makeRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
-function placementOk(g,idx,v,edges){
+function placementOk(g,idx,v,edges,adj){
   const r=Math.floor(idx/6),c=idx%6;
   let rowCount=0,rowEmpty=0,colCount=0,colEmpty=0;
   for(let k=0;k<6;k++){
-    let x=(k===c)?v:g[r*6+k]; if(x===-1)rowEmpty++; else if(x===v)rowCount++;
-    let y=(k===r)?v:g[k*6+c]; if(y===-1)colEmpty++; else if(y===v)colCount++;
+    const x=(k===c)?v:g[r*6+k]; if(x===-1)rowEmpty++; else if(x===v)rowCount++;
+    const y=(k===r)?v:g[k*6+c]; if(y===-1)colEmpty++; else if(y===v)colCount++;
   }
   if(rowCount>3||colCount>3)return false;
   if(rowCount+rowEmpty<3||colCount+colEmpty<3)return false;
@@ -146,7 +184,8 @@ function placementOk(g,idx,v,edges){
     if(get(r,s)===v&&get(r,s+1)===v&&get(r,s+2)===v)return false;
     if(get(s,c)===v&&get(s+1,c)===v&&get(s+2,c)===v)return false;
   }
-  if(edges)for(const e of edges){
+  if(adj){for(const e of adj[idx]){if(g[e.o]!==-1){if(e.same&&g[e.o]!==v)return false;if(!e.same&&g[e.o]===v)return false}}}
+  else if(edges)for(const e of edges){
     if(e.a!==idx&&e.b!==idx)continue;
     const o=(e.a===idx)?e.b:e.a;
     if(g[o]!==-1){ if(e.same&&g[o]!==v)return false; if(!e.same&&g[o]===v)return false; }
@@ -155,11 +194,21 @@ function placementOk(g,idx,v,edges){
 }
 function countSolutions(givens,edges,cap){
   cap=cap||2; const g=givens.slice(); let count=0;
+  const adj=Array.from({length:36},()=>[]);
+  (edges||[]).forEach(e=>{adj[e.a].push({o:e.b,same:e.same});adj[e.b].push({o:e.a,same:e.same})});
   (function bt(){
     if(count>=cap)return;
-    let idx=-1; for(let i=0;i<36;i++)if(g[i]===-1){idx=i;break}
+    /* most-constrained empty cell first: much faster uniqueness proofs */
+    let idx=-1,opts=null;
+    for(let i=0;i<36;i++){
+      if(g[i]!==-1)continue;
+      const o=[];
+      for(let v=0;v<2;v++)if(placementOk(g,i,v,edges,adj))o.push(v);
+      if(o.length===0)return;
+      if(!opts||o.length<opts.length){idx=i;opts=o;if(o.length===1)break}
+    }
     if(idx===-1){count++;return}
-    for(let v=0;v<2;v++)if(placementOk(g,idx,v,edges)){g[idx]=v;bt();g[idx]=-1;if(count>=cap)return}
+    for(const v of opts){g[idx]=v;bt();g[idx]=-1;if(count>=cap)return}
   })();
   return count;
 }
@@ -176,76 +225,374 @@ function generateSolution(rng){
   })(0);
   return g;
 }
-function generatePuzzle(seed,targetGivens,edgeCount){
-  const rng=makeRng(seed);
-  const solution=generateSolution(rng);
+function allEdges(solution){
   const all=[];
   for(let i=0;i<36;i++){const r=Math.floor(i/6),c=i%6;
     if(c<5)all.push({a:i,b:i+1,same:solution[i]===solution[i+1]});
     if(r<5)all.push({a:i,b:i+6,same:solution[i]===solution[i+6]});}
-  const edges=shuffled(all,rng).slice(0,edgeCount);
+  return all;
+}
+/* One deduction pass-set: edge signs, pairs, sandwiches, row/column balance,
+   and "=" pairs inside a line that already holds two of one symbol. */
+function logicSolve(board,edges){
+  const b=board.slice(); let score=0; const used={};
+  const W={edge:1,pair:2,sandwich:2,balance:2,eqpair:4};
+  function set(i,v,why){
+    if(b[i]!==-1)return false;
+    b[i]=v;score+=W[why];used[why]=(used[why]||0)+1;return true;
+  }
+  const lines=[];
+  for(let r=0;r<6;r++)lines.push([0,1,2,3,4,5].map(c=>r*6+c));
+  for(let c=0;c<6;c++)lines.push([0,1,2,3,4,5].map(r=>r*6+c));
+  let changed=true,guard=0;
+  while(changed&&guard++<80){
+    changed=false;
+    for(const e of edges){
+      if(b[e.a]!==-1&&b[e.b]===-1)changed=set(e.b,e.same?b[e.a]:1-b[e.a],"edge")||changed;
+      if(b[e.b]!==-1&&b[e.a]===-1)changed=set(e.a,e.same?b[e.b]:1-b[e.b],"edge")||changed;
+    }
+    for(const L of lines){
+      for(let s=0;s<4;s++){
+        const x=L[s],y=L[s+1],z=L[s+2];
+        if(b[x]!==-1&&b[x]===b[y]&&b[z]===-1)changed=set(z,1-b[x],"pair")||changed;
+        if(b[y]!==-1&&b[y]===b[z]&&b[x]===-1)changed=set(x,1-b[y],"pair")||changed;
+        if(b[x]!==-1&&b[x]===b[z]&&b[y]===-1)changed=set(y,1-b[x],"sandwich")||changed;
+      }
+      for(const v of [0,1]){
+        if(L.filter(i=>b[i]===v).length===3)
+          L.forEach(i=>{if(b[i]===-1)changed=set(i,1-v,"balance")||changed});
+      }
+    }
+    for(const e of edges){
+      if(!e.same||b[e.a]!==-1||b[e.b]!==-1)continue;
+      const ra=Math.floor(e.a/6),ca=e.a%6,rb=Math.floor(e.b/6),cb=e.b%6;
+      const cand=[];
+      if(ra===rb)cand.push(lines[ra]);
+      if(ca===cb)cand.push(lines[6+ca]);
+      for(const L of cand)for(const v of [0,1]){
+        if(L.filter(i=>b[i]===v).length===2){
+          changed=set(e.a,1-v,"eqpair")||changed;
+          changed=set(e.b,1-v,"eqpair")||changed;
+        }
+      }
+    }
+  }
+  const filled=b.filter(v=>v!==-1).length;
+  return {solved:filled===36,filled:filled,score:score,used:used,board:b};
+}
+function generateCandidate(rng,targetGivens,edgeCount){
+  const solution=generateSolution(rng);
+  const all=allEdges(solution);
+  /* balanced mix of "=" and "x" signs, not a random lopsided set */
+  const same=shuffled(all.filter(e=>e.same),rng),diff=shuffled(all.filter(e=>!e.same),rng);
+  const edges=[];
+  let si=0,di=0;
+  while(edges.length<edgeCount&&(si<same.length||di<diff.length)){
+    if(si<same.length&&(edges.length%2===0||di>=diff.length))edges.push(same[si++]);
+    else if(di<diff.length)edges.push(diff[di++]);
+  }
   const givens=solution.slice();
   let left=36;
   for(const idx of shuffled(Array.from({length:36},(_,i)=>i),rng)){
     if(left<=targetGivens)break;
-    const save=givens[idx]; givens[idx]=-1;
-    if(countSolutions(givens,edges,2)===1)left--; else givens[idx]=save;
+    const save=givens[idx];givens[idx]=-1;
+    if(countSolutions(givens,edges,2)===1){left--;continue}
+    /* rescue: an extra sign next to this cell can unlock removing it,
+       so hard boards really reach their low given count */
+    let rescued=false;
+    if(edges.length<edgeCount+3){
+      const near=shuffled(all.filter(e=>(e.a===idx||e.b===idx)&&!edges.includes(e)),rng);
+      for(const e of near){
+        edges.push(e);
+        if(countSolutions(givens,edges,2)===1){left--;rescued=true;break}
+        edges.pop();
+      }
+    }
+    if(!rescued)givens[idx]=save;
   }
   return {solution:solution,givens:givens,edges:edges};
 }
+function generatePuzzle(seed,targetGivens,edgeCount,attempts,preferHard){
+  const rng=makeRng(seed);
+  attempts=attempts||30;
+  let best=null,bestCost=Infinity;
+  for(let t=0;t<attempts;t++){
+    const p=generateCandidate(rng,targetGivens,edgeCount);
+    const giv=p.givens.filter(v=>v!==-1).length;
+    const logic=logicSolve(p.givens,p.edges);
+    const eq=p.edges.filter(e=>e.same).length,xs=p.edges.length-eq;
+    const redundant=p.edges.filter(e=>p.givens[e.a]!==-1&&p.givens[e.b]!==-1).length;
+    let cost=Math.max(0,giv-targetGivens)*120
+      +(logic.solved?0:(36-logic.filled)*6+40)
+      +redundant*3+Math.max(0,3-Math.min(eq,xs))*8;
+    /* easy boards should flow, hard boards should make you think */
+    cost+=preferHard?-Math.min(logic.score,60)*0.35:Math.max(0,logic.score-34)*0.5;
+    p.logicScore=logic.score;p.logicSolved=logic.solved;
+    if(cost<bestCost){bestCost=cost;best=p}
+    if(giv<=targetGivens&&logic.solved&&Math.min(eq,xs)>=3&&redundant<=1&&t>=7)break;
+  }
+  return best;
+}
 function findConflicts(board,edges){
-  const bad=new Set(),badEdges=new Set();
+  const bad=new Set(),badEdges=new Set();let reason=null;
+  function note(kind,line,v){if(!reason)reason={kind:kind,line:line,v:v}}
   for(let r=0;r<6;r++)for(let v=0;v<2;v++){
     const cells=[];for(let c=0;c<6;c++)if(board[r*6+c]===v)cells.push(r*6+c);
-    if(cells.length>3)cells.forEach(i=>bad.add(i));
+    if(cells.length>3){cells.forEach(i=>bad.add(i));note("rowCount",r,v)}
   }
   for(let c=0;c<6;c++)for(let v=0;v<2;v++){
     const cells=[];for(let r=0;r<6;r++)if(board[r*6+c]===v)cells.push(r*6+c);
-    if(cells.length>3)cells.forEach(i=>bad.add(i));
+    if(cells.length>3){cells.forEach(i=>bad.add(i));note("colCount",c,v)}
   }
   for(let r=0;r<6;r++)for(let s=0;s<4;s++){
     const a=board[r*6+s];
-    if(a!==-1&&a===board[r*6+s+1]&&a===board[r*6+s+2]){bad.add(r*6+s);bad.add(r*6+s+1);bad.add(r*6+s+2)}
+    if(a!==-1&&a===board[r*6+s+1]&&a===board[r*6+s+2]){bad.add(r*6+s);bad.add(r*6+s+1);bad.add(r*6+s+2);note("rowTriple",r,a)}
   }
   for(let c=0;c<6;c++)for(let s=0;s<4;s++){
     const a=board[s*6+c];
-    if(a!==-1&&a===board[(s+1)*6+c]&&a===board[(s+2)*6+c]){bad.add(s*6+c);bad.add((s+1)*6+c);bad.add((s+2)*6+c)}
+    if(a!==-1&&a===board[(s+1)*6+c]&&a===board[(s+2)*6+c]){bad.add(s*6+c);bad.add((s+1)*6+c);bad.add((s+2)*6+c);note("colTriple",c,a)}
   }
   edges.forEach((e,i)=>{
     if(board[e.a]!==-1&&board[e.b]!==-1){
-      if((e.same&&board[e.a]!==board[e.b])||(!e.same&&board[e.a]===board[e.b])){bad.add(e.a);bad.add(e.b);badEdges.add(i)}
+      if((e.same&&board[e.a]!==board[e.b])||(!e.same&&board[e.a]===board[e.b])){
+        bad.add(e.a);bad.add(e.b);badEdges.add(i);note(e.same?"eqBroken":"xBroken",0,board[e.a]);
+      }
     }
   });
-  return {cells:bad,edges:badEdges};
+  return {cells:bad,edges:badEdges,reason:reason};
+}
+/* Smart hint: explain one real deduction instead of revealing a random cell. */
+function findHint(board,solution,edges){
+  for(let i=0;i<36;i++)
+    if(board[i]!==-1&&board[i]!==solution[i])return {i:i,v:solution[i],kind:"wrong"};
+  for(const e of edges){
+    if(board[e.a]!==-1&&board[e.b]===-1)return {i:e.b,v:solution[e.b],kind:e.same?"edgeEq":"edgeX"};
+    if(board[e.b]!==-1&&board[e.a]===-1)return {i:e.a,v:solution[e.a],kind:e.same?"edgeEq":"edgeX"};
+  }
+  const lines=[];
+  for(let r=0;r<6;r++)lines.push({cells:[0,1,2,3,4,5].map(c=>r*6+c),isRow:true,n:r});
+  for(let c=0;c<6;c++)lines.push({cells:[0,1,2,3,4,5].map(r=>r*6+c),isRow:false,n:c});
+  for(const L of lines)for(let s=0;s<4;s++){
+    const x=L.cells[s],y=L.cells[s+1],z=L.cells[s+2];
+    if(board[x]!==-1&&board[x]===board[y]&&board[z]===-1)return {i:z,v:solution[z],kind:"pair",isRow:L.isRow,n:L.n};
+    if(board[y]!==-1&&board[y]===board[z]&&board[x]===-1)return {i:x,v:solution[x],kind:"pair",isRow:L.isRow,n:L.n};
+    if(board[x]!==-1&&board[x]===board[z]&&board[y]===-1)return {i:y,v:solution[y],kind:"sandwich",isRow:L.isRow,n:L.n};
+  }
+  for(const L of lines)for(const v of [0,1]){
+    if(L.cells.filter(i=>board[i]===v).length===3){
+      const empty=L.cells.find(i=>board[i]===-1);
+      if(empty!==undefined)return {i:empty,v:solution[empty],kind:"balance",isRow:L.isRow,n:L.n,full:v};
+    }
+  }
+  for(const e of edges){
+    if(!e.same||board[e.a]!==-1||board[e.b]!==-1)continue;
+    const ra=Math.floor(e.a/6),ca=e.a%6,rb=Math.floor(e.b/6),cb=e.b%6;
+    const cand=[];
+    if(ra===rb)cand.push(lines[ra]);
+    if(ca===cb)cand.push(lines[6+ca]);
+    for(const L of cand)for(const v of [0,1])
+      if(L.cells.filter(i=>board[i]===v).length===2)
+        return {i:e.a,v:solution[e.a],kind:"eqpair",isRow:L.isRow,n:L.n,full:v};
+  }
+  for(let i=0;i<36;i++)if(board[i]===-1)return {i:i,v:solution[i],kind:"elimination"};
+  return null;
 }
 /*LOGIC-END*/
+</script>
+<script>
+"use strict";
 const I18N={
-en:{tag:"Balance the sun and the moon in every row and column.",daily:"📅 Daily",practice:"🎲 Practice",difficulty:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",newPuzzle:"New puzzle",time:"Time",filled:"Filled",best:"Best",undo:"↩ Undo",hint:"💡 Hint",clear:"🧹 Clear",restart:"↻ Restart puzzle",winTitle:"Perfect balance!",playPractice:"Play a practice puzzle",how:"How to play",
-howItems:["Tap a cell to cycle: empty → ☀️ sun → 🌙 moon → empty.","Every row and column needs exactly 3 suns and 3 moons.","Never place 3 of the same kind side by side in a row or column.","A badge between two cells is a clue: = means both cells match, × means they differ.","Cells with a dot underneath are givens — they cannot change. Red cells break a rule.","Keyboard: arrow keys move, S = sun, M = moon, Backspace clears."],
-dailyMsg:d=>"Daily puzzle · "+d,practiceMsg:"Practice puzzle — good luck!",conflictMsg:"⚠️ Some cells break a rule (shown in red).",keepGoing:"Looking good — keep balancing!",winText:(t,h)=>"Solved in "+t+(h?" with "+h+" hint"+(h>1?"s":""):" with no hints")+". ☀️🌙",sun:"sun",moon:"moon",empty:"empty",given:"given",row:"Row",col:"column",hintMsg:"💡 One cell revealed for you.",nothingUndo:"Nothing to undo.",cleared:"Board cleared."},
-bn:{tag:"প্রতিটি সারি ও কলামে সূর্য আর চাঁদের ভারসাম্য রাখুন।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",difficulty:"কঠিনতা",easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",newPuzzle:"নতুন পাজল",time:"সময়",filled:"পূরণ",best:"সেরা",undo:"↩ ফেরত",hint:"💡 ইঙ্গিত",clear:"🧹 মুছুন",restart:"↻ আবার শুরু",winTitle:"নিখুঁত ভারসাম্য!",playPractice:"অনুশীলন পাজল খেলুন",how:"কীভাবে খেলবেন",
-howItems:["ঘরে ট্যাপ করলে বদলাবে: খালি → ☀️ সূর্য → 🌙 চাঁদ → খালি।","প্রতিটি সারি ও কলামে ঠিক ৩টি সূর্য ও ৩টি চাঁদ থাকতে হবে।","সারি বা কলামে পাশাপাশি একই ধরনের ৩টি বসানো যাবে না।","দুই ঘরের মাঝের ব্যাজ হলো সূত্র: = মানে দুটোই এক, × মানে দুটো আলাদা।","নিচে বিন্দু থাকা ঘরগুলো দেওয়া — বদলানো যাবে না। লাল ঘর মানে নিয়ম ভেঙেছে।","কীবোর্ড: তীর চিহ্নে নড়ুন, S = সূর্য, M = চাঁদ, Backspace = মুছুন।"],
-dailyMsg:d=>"দৈনিক পাজল · "+d,practiceMsg:"অনুশীলন পাজল — শুভকামনা!",conflictMsg:"⚠️ কিছু ঘর নিয়ম ভাঙছে (লাল রঙে দেখানো)।",keepGoing:"ভালো হচ্ছে — ভারসাম্য রাখুন!",winText:(t,h)=>t+" সময়ে সমাধান"+(h?", "+h+"টি ইঙ্গিত নিয়ে":", কোনো ইঙ্গিত ছাড়াই")+"। ☀️🌙",sun:"সূর্য",moon:"চাঁদ",empty:"খালি",given:"দেওয়া",row:"সারি",col:"কলাম",hintMsg:"💡 একটি ঘর দেখিয়ে দেওয়া হলো।",nothingUndo:"ফেরত নেওয়ার কিছু নেই।",cleared:"বোর্ড মোছা হয়েছে।"}
+en:{tag:"Balance the sun and the moon in every row and column.",daily:"📅 Daily",practice:"🎲 Practice",difficulty:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",expert:"Expert",newPuzzle:"New puzzle",time:"Time",filled:"Filled",hints:"Hints",best:"Best",streak:"Streak",undo:"↩ Undo",hint:"💡 Hint",clear:"🧹 Clear",winTitle:"Perfect balance!",playPractice:"Play a practice puzzle",share:"📤 Share result",copied:"✅ Copied! Paste it anywhere.",how:"How to play",yourStats:"Your stats",
+howItems:["Tap a cell to cycle: empty → ☀️ sun → 🌙 moon → empty. Right-click cycles backwards.","Every row and column needs exactly 3 suns and 3 moons.","Never place 3 of the same kind side by side in a row or column.","A badge between two cells is a clue: = means both cells match, × means they differ.","Cells with a dot underneath are givens — they cannot change. Red cells break a rule, and the message tells you which rule.","Every puzzle has exactly one solution and can be finished by logic alone — no guessing.","💡 Hint explains one real deduction. Clearing the board does not reset your timer or hints.","Keyboard: arrow keys move, S = sun, M = moon, Backspace clears."],
+dailyMsg:(n,d)=>"Daily puzzle #"+n+" · "+d+" — same board for everyone today.",
+dailyDone:(n,s)=>"✅ Daily #"+n+" done! Come back tomorrow. Streak: "+s+" 🔥",
+dailyResume:"Welcome back — your daily board was saved.",
+practiceMsg:d=>"Practice · "+d+" — good luck!",
+keepGoing:"Looking good — keep balancing!",
+winText:(t,h)=>"Solved in "+t+(h?" with "+h+" hint"+(h>1?"s":""):" with no hints")+". ☀️🌙",
+sun:"sun",moon:"moon",suns:"suns",moons:"moons",empty:"empty",given:"given",row:"Row",col:"column",
+nothingUndo:"Nothing to undo.",cleared:"Board cleared — timer and hints keep counting.",
+conflict:{rowCount:(n,v)=>"⚠️ Row "+(n+1)+" has too many "+v+" — each row needs exactly 3 of each.",
+colCount:(n,v)=>"⚠️ Column "+(n+1)+" has too many "+v+" — each column needs exactly 3 of each.",
+rowTriple:(n,v)=>"⚠️ Row "+(n+1)+" has 3 "+v+" in a row — never more than 2 side by side.",
+colTriple:(n,v)=>"⚠️ Column "+(n+1)+" has 3 "+v+" stacked — never more than 2 side by side.",
+eqBroken:()=>"⚠️ An = badge is broken — those two cells must match.",
+xBroken:()=>"⚠️ A × badge is broken — those two cells must differ."},
+hintText:{wrong:(r,c,v)=>"💡 Row "+r+", column "+c+" was wrong — it must be a "+v+" to keep the board solvable.",
+edgeEq:(r,c,v)=>"💡 The = badge means row "+r+", column "+c+" must match its neighbour: "+v+".",
+edgeX:(r,c,v)=>"💡 The × badge means row "+r+", column "+c+" must differ from its neighbour: "+v+".",
+pair:(r,c,v,line)=>"💡 Two in a row in "+line+" force the next cell (row "+r+", column "+c+") to be a "+v+".",
+sandwich:(r,c,v,line)=>"💡 In "+line+", two matching symbols with a gap force the middle (row "+r+", column "+c+") to be a "+v+".",
+balance:(r,c,v,line,full)=>"💡 "+line+" already has 3 "+full+", so row "+r+", column "+c+" must be a "+v+".",
+eqpair:(r,c,v,line,full)=>"💡 "+line+" already has 2 "+full+", so its = pair cannot be "+full+" — row "+r+", column "+c+" is a "+v+".",
+elimination:(r,c,v)=>"💡 By elimination across its row and column, row "+r+", column "+c+" must be a "+v+"."},
+lineName:(isRow,n)=>(isRow?"row ":"column ")+(n+1),
+streakPill:s=>"🔥 "+s+"-day streak",
+statsText:(w,b,a,m)=>"Puzzles solved: "+w+" · Best time: "+b+" · Average: "+a+" · Longest daily streak: "+m+" 🔥",
+shareHead:(n)=>"Soluna #"+n+" ☀️🌙",sharePractice:d=>"Soluna ("+d+") ☀️🌙"},
+bn:{tag:"প্রতিটি সারি ও কলামে সূর্য আর চাঁদের ভারসাম্য রাখুন।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",difficulty:"কঠিনতা",easy:"সহজ",medium:"মাঝারি",hard:"কঠিন",expert:"বিশেষজ্ঞ",newPuzzle:"নতুন পাজল",time:"সময়",filled:"পূরণ",hints:"ইঙ্গিত",best:"সেরা",streak:"ধারাবাহিক",undo:"↩ ফেরত",hint:"💡 ইঙ্গিত",clear:"🧹 মুছুন",winTitle:"নিখুঁত ভারসাম্য!",playPractice:"অনুশীলন পাজল খেলুন",share:"📤 ফলাফল শেয়ার করুন",copied:"✅ কপি হয়েছে! যেকোনো জায়গায় পেস্ট করুন।",how:"কীভাবে খেলবেন",yourStats:"আপনার পরিসংখ্যান",
+howItems:["ঘরে ট্যাপ করলে বদলাবে: খালি → ☀️ সূর্য → 🌙 চাঁদ → খালি। রাইট-ক্লিকে উল্টো দিকে বদলাবে।","প্রতিটি সারি ও কলামে ঠিক ৩টি সূর্য ও ৩টি চাঁদ থাকতে হবে।","সারি বা কলামে পাশাপাশি একই ধরনের ৩টি বসানো যাবে না।","দুই ঘরের মাঝের ব্যাজ হলো সূত্র: = মানে দুটোই এক, × মানে দুটো আলাদা।","নিচে বিন্দু থাকা ঘরগুলো দেওয়া — বদলানো যাবে না। লাল ঘর মানে নিয়ম ভেঙেছে, আর বার্তায় বলা থাকবে কোন নিয়ম।","প্রতিটি পাজলের ঠিক একটি সমাধান আছে এবং শুধু যুক্তি দিয়েই শেষ করা যায় — অনুমান লাগবে না।","💡 ইঙ্গিত একটি সত্যিকারের যুক্তি বুঝিয়ে দেয়। বোর্ড মুছলে টাইমার বা ইঙ্গিতের হিসাব নতুন করে শুরু হয় না।","কীবোর্ড: তীর চিহ্নে নড়ুন, S = সূর্য, M = চাঁদ, Backspace = মুছুন।"],
+dailyMsg:(n,d)=>"দৈনিক পাজল #"+n+" · "+d+" — আজ সবার জন্য একই বোর্ড।",
+dailyDone:(n,s)=>"✅ দৈনিক #"+n+" শেষ! আগামীকাল আবার আসুন। ধারাবাহিক: "+s+" 🔥",
+dailyResume:"ফিরে আসার জন্য ধন্যবাদ — আপনার দৈনিক বোর্ড সংরক্ষিত ছিল।",
+practiceMsg:d=>"অনুশীলন · "+d+" — শুভকামনা!",
+keepGoing:"ভালো হচ্ছে — ভারসাম্য রাখুন!",
+winText:(t,h)=>t+" সময়ে সমাধান"+(h?", "+h+"টি ইঙ্গিত নিয়ে":", কোনো ইঙ্গিত ছাড়াই")+"। ☀️🌙",
+sun:"সূর্য",moon:"চাঁদ",suns:"সূর্য",moons:"চাঁদ",empty:"খালি",given:"দেওয়া",row:"সারি",col:"কলাম",
+nothingUndo:"ফেরত নেওয়ার কিছু নেই।",cleared:"বোর্ড মোছা হয়েছে — টাইমার ও ইঙ্গিতের হিসাব চলতেই থাকবে।",
+conflict:{rowCount:(n,v)=>"⚠️ "+(n+1)+" নম্বর সারিতে "+v+" বেশি হয়ে গেছে — প্রতিটি সারিতে ঠিক ৩টি করে থাকতে হবে।",
+colCount:(n,v)=>"⚠️ "+(n+1)+" নম্বর কলামে "+v+" বেশি হয়ে গেছে — প্রতিটি কলামে ঠিক ৩টি করে থাকতে হবে।",
+rowTriple:(n,v)=>"⚠️ "+(n+1)+" নম্বর সারিতে পাশাপাশি ৩টি "+v+" — পাশাপাশি সর্বোচ্চ ২টি।",
+colTriple:(n,v)=>"⚠️ "+(n+1)+" নম্বর কলামে উপর-নিচে ৩টি "+v+" — পাশাপাশি সর্বোচ্চ ২টি।",
+eqBroken:()=>"⚠️ একটি = ব্যাজ ভেঙেছে — ওই দুটি ঘর একই হতে হবে।",
+xBroken:()=>"⚠️ একটি × ব্যাজ ভেঙেছে — ওই দুটি ঘর আলাদা হতে হবে।"},
+hintText:{wrong:(r,c,v)=>"💡 "+r+" নম্বর সারি, "+c+" নম্বর কলাম ভুল ছিল — বোর্ড মেলাতে হলে এখানে "+v+" বসবে।",
+edgeEq:(r,c,v)=>"💡 = ব্যাজ মানে "+r+" নম্বর সারি, "+c+" নম্বর কলাম পাশের ঘরের মতোই হবে: "+v+"।",
+edgeX:(r,c,v)=>"💡 × ব্যাজ মানে "+r+" নম্বর সারি, "+c+" নম্বর কলাম পাশের ঘরের উল্টো হবে: "+v+"।",
+pair:(r,c,v,line)=>"💡 "+line+"-এ পাশাপাশি দুটি একই থাকায় পরের ঘরে ("+r+" সারি, "+c+" কলাম) "+v+" বসবে।",
+sandwich:(r,c,v,line)=>"💡 "+line+"-এ ফাঁকসহ দুটি একই চিহ্ন থাকায় মাঝখানে ("+r+" সারি, "+c+" কলাম) "+v+" বসবে।",
+balance:(r,c,v,line,full)=>"💡 "+line+"-এ ইতিমধ্যে ৩টি "+full+" আছে, তাই "+r+" সারি, "+c+" কলামে "+v+" বসবে।",
+eqpair:(r,c,v,line,full)=>"💡 "+line+"-এ ইতিমধ্যে ২টি "+full+" আছে, তাই এর = জোড়া "+full+" হতে পারবে না — "+r+" সারি, "+c+" কলামে "+v+" বসবে।",
+elimination:(r,c,v)=>"💡 সারি ও কলাম মিলিয়ে বাদ দিতে দিতে দেখা যায়, "+r+" সারি, "+c+" কলামে "+v+" বসবে।"},
+lineName:(isRow,n)=>(isRow?"সারি ":"কলাম ")+(n+1),
+streakPill:s=>"🔥 "+s+" দিনের ধারাবাহিক",
+statsText:(w,b,a,m)=>"সমাধান করা পাজল: "+w+" · সেরা সময়: "+b+" · গড়: "+a+" · দীর্ঘতম দৈনিক ধারাবাহিক: "+m+" 🔥",
+shareHead:(n)=>"Soluna #"+n+" ☀️🌙",sharePractice:d=>"Soluna ("+d+") ☀️🌙"}
 };
 let lang="en";
 try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
-function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayStr(){return dateStr(new Date())}
+function puzzleNumber(){const epoch=new Date(2025,0,1),now=new Date();now.setHours(0,0,0,0);return Math.round((now-epoch)/86400000)+1}
+/* --- sound (WebAudio synth, persisted mute) --- */
+let muted=store.get("wingora-muted")==="1",audioCtx=null;
+function tone(freq,dur,type,delay,vol){
+  if(muted)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const t0=audioCtx.currentTime+(delay||0);
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.12,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.02);
+  }catch(e){}
+}
+const sfx={
+  tap:v=>tone(v===1?740:v===0?440:320,0.09,"sine",0,0.08),
+  error:()=>{tone(180,0.18,"sawtooth",0,0.06);tone(140,0.2,"sawtooth",0.07,0.06)},
+  hint:()=>{tone(880,0.12,"sine",0,0.09);tone(1174,0.16,"sine",0.09,0.09)},
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,0.28,"triangle",i*0.11,0.12))
+};
+function syncSoundBtn(){$("soundBtn").textContent=muted?"🔇":"🔊";$("soundBtn").setAttribute("aria-pressed",muted)}
+$("soundBtn").addEventListener("click",()=>{muted=!muted;store.set("wingora-muted",muted?"1":"0");syncSoundBtn();if(!muted)sfx.tap(1)});
+/* --- confetti --- */
+function confetti(){
+  if(reduced)return;
+  const cv=$("confetti"),ctx=cv.getContext("2d");
+  cv.width=innerWidth;cv.height=innerHeight;
+  const colors=["#ffb454","#4fd8c4","#ff7a8a","#9a7bff","#f4f1ff"];
+  const parts=Array.from({length:130},()=>({
+    x:innerWidth*(0.25+Math.random()*0.5),y:innerHeight*0.55,
+    vx:(Math.random()-0.5)*11,vy:-(6+Math.random()*9),
+    s:5+Math.random()*7,c:colors[Math.floor(Math.random()*colors.length)],
+    r:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,a:1
+  }));
+  (function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    for(const p of parts){
+      if(p.a<=0)continue;alive=true;
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.32;p.vx*=0.985;p.r+=p.vr;p.a-=0.008;
+      ctx.save();ctx.globalAlpha=Math.max(0,p.a);ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore();
+    }
+    if(alive)requestAnimationFrame(frame);else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function countUp(el,target,suffix){
+  suffix=suffix||"";
+  if(reduced||target<=0){el.textContent=target+suffix;return}
+  const t0=performance.now();
+  (function step(t){
+    const k=Math.min(1,(t-t0)/700);
+    el.textContent=Math.round(target*(1-Math.pow(1-k,3)))+suffix;
+    if(k<1)requestAnimationFrame(step);
+  })(t0);
+}
+/* --- stats / streak --- */
+function loadStats(){
+  let s={wins:0,streak:0,maxStreak:0,lastDaily:null,best:null,totalTime:0};
+  try{s=Object.assign(s,JSON.parse(store.get("wingora-soluna-stats")||"{}"))}catch(e){}
+  if(s.lastDaily&&s.lastDaily!==todayStr()){
+    const y=new Date();y.setDate(y.getDate()-1);
+    if(s.lastDaily!==dateStr(y))s.streak=0;
+  }
+  return s;
+}
+let stats=loadStats();
+function saveStats(){store.set("wingora-soluna-stats",JSON.stringify(stats));renderStats()}
+function renderStats(){
+  const t=I18N[lang];
+  $("streakPill").textContent=t.streakPill(stats.streak);
+  $("statsText").textContent=t.statsText(stats.wins,stats.best?fmt(stats.best):"—",
+    stats.wins?fmt(Math.round(stats.totalTime/stats.wins)):"—",stats.maxStreak);
+}
+/* --- game state --- */
 let mode="daily",puzzle=null,board=[],history=[],hinted=new Set(),hintsUsed=0,seconds=0,timerId=null,won=false;
-const DIFF={easy:{givens:14,edges:12},medium:{givens:10,edges:10},hard:{givens:6,edges:8}};
-function startTimer(){stopTimer();timerId=setInterval(()=>{if(!won){seconds++;$("statTime").textContent=fmt(seconds)}},1000)}
+let shownConflicts={cells:new Set(),edges:new Set(),reason:null},conflictTimer=null,lastConflictKey="";
+const DIFF={
+  easy:{givens:12,edges:11,attempts:18,preferHard:false},
+  medium:{givens:8,edges:11,attempts:28,preferHard:false},
+  hard:{givens:5,edges:10,attempts:45,preferHard:true},
+  expert:{givens:4,edges:10,attempts:60,preferHard:true}
+};
+function diffKey(){return mode==="daily"?"medium":$("difficulty").value}
+function bestKey(){return "wingora-soluna-best-"+(mode==="daily"?"daily":diffKey())}
+function loadBest(){
+  let v=+store.get(bestKey())||0;
+  if(!v)v=+store.get("soluna-best-"+mode)||0; /* migrate old Wingora key */
+  return v;
+}
+function startTimer(){stopTimer();timerId=setInterval(()=>{if(!won){seconds++;$("statTime").textContent=fmt(seconds);if(mode==="daily"&&seconds%5===0)saveDaily()}},1000)}
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
-function newGame(seed){
-  const d=mode==="daily"?DIFF.medium:DIFF[$("difficulty").value];
-  puzzle=generatePuzzle(seed,d.givens,d.edges);
+function saveDaily(){
+  if(mode!=="daily")return;
+  store.set("wingora-soluna-daily",JSON.stringify({date:todayStr(),board:board,hints:hintsUsed,seconds:seconds,done:won}));
+  store.set("soluna-daily-done",won?todayStr():"");
+}
+function newGame(seed,restore){
+  const d=DIFF[diffKey()];
+  puzzle=generatePuzzle(seed,d.givens,d.edges,d.attempts,d.preferHard);
   board=puzzle.givens.slice();history=[];hinted=new Set();hintsUsed=0;seconds=0;won=false;
-  $("statTime").textContent="0:00";
+  shownConflicts={cells:new Set(),edges:new Set(),reason:null};lastConflictKey="";
+  if(restore&&restore.board&&restore.board.length===36){
+    board=restore.board.slice();hintsUsed=restore.hints||0;seconds=restore.seconds||0;won=!!restore.done;
+  }
+  $("statTime").textContent=fmt(seconds);
   $("winBox").classList.remove("show");
-  renderClues();render();
-  setMsg(mode==="daily"?I18N[lang].dailyMsg(todayStr()):I18N[lang].practiceMsg,false);
-  updateBest();startTimer();
+  renderClues();render(true);updateBest();renderDailyBanner();
+  if(won){stopTimer();showWin(false)}
+  else{
+    setMsg(restore&&restore.board?I18N[lang].dailyResume:
+      mode==="daily"?I18N[lang].dailyMsg(puzzleNumber(),todayStr()):
+      I18N[lang].practiceMsg(I18N[lang][diffKey()]),false);
+    startTimer();
+  }
+  if(mode==="daily")saveDaily();
+}
+function renderDailyBanner(){
+  const b=$("dailyBanner");
+  if(mode!=="daily"){b.hidden=true;return}
+  b.hidden=false;
+  b.classList.toggle("done",won);
+  b.textContent=won?I18N[lang].dailyDone(puzzleNumber(),stats.streak)
+                   :I18N[lang].dailyMsg(puzzleNumber(),todayStr());
 }
 function renderClues(){
   const box=$("clues");box.innerHTML="";
@@ -258,72 +605,143 @@ function renderClues(){
     box.appendChild(el);
   });
 }
-function render(){
+function render(skipMsg,popIdx){
   const t=I18N[lang],boardEl=$("board");boardEl.innerHTML="";
-  const conf=findConflicts(board,puzzle.edges);
   board.forEach((v,i)=>{
     const b=document.createElement("button");
-    b.className="cell"+(puzzle.givens[i]!==-1?" given":"")+(conf.cells.has(i)?" conflict":"")+(hinted.has(i)?" hinted":"");
+    b.className="cell"+(puzzle.givens[i]!==-1?" given":"")+(shownConflicts.cells.has(i)?" conflict":"")+(hinted.has(i)?" hinted":"")+(i===popIdx&&!reduced?" pop":"");
     b.textContent=v===1?"☀️":v===0?"🌙":"";
     b.dataset.i=i;
     b.setAttribute("role","gridcell");
     b.setAttribute("aria-label",t.row+" "+(Math.floor(i/6)+1)+", "+t.col+" "+(i%6+1)+": "+(v===1?t.sun:v===0?t.moon:t.empty)+(puzzle.givens[i]!==-1?" ("+t.given+")":""));
-    b.addEventListener("click",()=>tap(i));
+    b.addEventListener("click",()=>tap(i,false));
+    b.addEventListener("contextmenu",ev=>{ev.preventDefault();tap(i,true)});
     b.addEventListener("keydown",ev=>keyNav(ev,i));
     boardEl.appendChild(b);
   });
-  document.querySelectorAll(".clue").forEach(el=>el.classList.toggle("bad",conf.edges.has(+el.dataset.i)));
+  document.querySelectorAll(".clue").forEach(el=>el.classList.toggle("bad",shownConflicts.edges.has(+el.dataset.i)));
   $("statFilled").textContent=board.filter(v=>v!==-1).length+"/36";
-  if(!won){
-    if(conf.cells.size)setMsg(t.conflictMsg,false);
-    else if(board.some((v,i)=>v!==-1&&puzzle.givens[i]===-1))setMsg(t.keepGoing,true);
-  }
-  checkWin(conf);
+  $("statHints").textContent=hintsUsed;
+  if(!skipMsg&&!won)evaluate();
 }
-function setMsg(text,good){const m=$("msg");m.textContent=text;m.classList.toggle("good",!!good)}
-function tap(i){
+function setMsg(text,cls){const m=$("msg");m.textContent=text;m.className="msg "+(cls||"")}
+/* Conflict feedback is delayed ~650ms so cycling sun->moon past a temporary
+   clash does not flash red or buzz at the player. */
+function evaluate(){
+  const conf=findConflicts(board,puzzle.edges);
+  if(conf.cells.size===0){
+    clearTimeout(conflictTimer);lastConflictKey="";
+    if(shownConflicts.cells.size){shownConflicts={cells:new Set(),edges:new Set(),reason:null};render(true)}
+    if(board.some((v,i)=>v!==-1&&puzzle.givens[i]===-1))setMsg(I18N[lang].keepGoing,"good");
+    return;
+  }
+  const full=board.every(v=>v!==-1);
+  const key=[...conf.cells].sort((a,b)=>a-b).join(",");
+  clearTimeout(conflictTimer);
+  const show=()=>{
+    shownConflicts=conf;render(true);
+    const r=conf.reason,t=I18N[lang];
+    if(r)setMsg(t.conflict[r.kind](r.line,r.v===1?t.suns:t.moons),"bad");
+    if(key!==lastConflictKey){sfx.error();lastConflictKey=key}
+  };
+  if(full)show();else conflictTimer=setTimeout(show,650);
+}
+function afterMove(popIdx){
+  render(true,popIdx);
+  const conf=findConflicts(board,puzzle.edges);
+  if(board.every(v=>v!==-1)&&conf.cells.size===0){win();return}
+  evaluate();
+  if(mode==="daily")saveDaily();
+}
+function tap(i,reverse){
   if(won||puzzle.givens[i]!==-1)return;
   history.push(board.slice());
-  board[i]=board[i]===-1?1:board[i]===1?0:-1;
+  board[i]=reverse?(board[i]===-1?0:board[i]===0?1:-1)
+                  :(board[i]===-1?1:board[i]===1?0:-1);
   hinted.delete(i);
-  render();focusCell(i);
+  sfx.tap(board[i]);
+  afterMove(i);focusCell(i);
 }
 function focusCell(i){const el=document.querySelector('.cell[data-i="'+i+'"]');if(el&&document.activeElement&&document.activeElement.classList.contains("cell"))el.focus()}
 function keyNav(ev,i){
   const r=Math.floor(i/6),c=i%6;let n=null;
   if(ev.key==="ArrowRight"&&c<5)n=i+1; else if(ev.key==="ArrowLeft"&&c>0)n=i-1;
   else if(ev.key==="ArrowDown"&&r<5)n=i+6; else if(ev.key==="ArrowUp"&&r>0)n=i-6;
-  else if((ev.key==="s"||ev.key==="S")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=1;render();focusCell(i);ev.preventDefault();return}
-  else if((ev.key==="m"||ev.key==="M")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=0;render();focusCell(i);ev.preventDefault();return}
-  else if((ev.key==="Backspace"||ev.key==="Delete")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=-1;render();focusCell(i);ev.preventDefault();return}
+  else if((ev.key==="s"||ev.key==="S")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=1;sfx.tap(1);afterMove(i);focusCell(i);ev.preventDefault();return}
+  else if((ev.key==="m"||ev.key==="M")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=0;sfx.tap(0);afterMove(i);focusCell(i);ev.preventDefault();return}
+  else if((ev.key==="Backspace"||ev.key==="Delete")&&puzzle.givens[i]===-1&&!won){history.push(board.slice());board[i]=-1;afterMove(i);focusCell(i);ev.preventDefault();return}
   if(n!==null){ev.preventDefault();const el=document.querySelector('.cell[data-i="'+n+'"]');if(el)el.focus()}
 }
-function checkWin(conf){
+function win(){
   if(won)return;
-  if(board.every(v=>v!==-1)&&conf.cells.size===0){
-    won=true;stopTimer();
-    const key="soluna-best-"+mode,prev=+store.get(key)||0;
-    if(!prev||seconds<prev)store.set(key,String(seconds));
-    if(mode==="daily")store.set("soluna-daily-done",todayStr());
-    $("winText").textContent=I18N[lang].winText(fmt(seconds),hintsUsed);
-    $("winBox").classList.add("show");
-    setMsg(I18N[lang].winTitle,true);
-    updateBest();
+  won=true;stopTimer();
+  shownConflicts={cells:new Set(),edges:new Set(),reason:null};
+  render(true);
+  const prev=loadBest();
+  if(!prev||seconds<prev)store.set(bestKey(),String(seconds));
+  stats.wins++;stats.totalTime+=seconds;
+  if(!stats.best||seconds<stats.best)stats.best=seconds;
+  if(mode==="daily"&&stats.lastDaily!==todayStr()){
+    stats.streak++;stats.lastDaily=todayStr();
+    if(stats.streak>stats.maxStreak)stats.maxStreak=stats.streak;
   }
+  saveStats();saveDaily();renderDailyBanner();updateBest();
+  sfx.win();confetti();
+  showWin(true);
 }
-function updateBest(){const v=+store.get("soluna-best-"+mode)||0;$("statBest").textContent=v?fmt(v):"—"}
-$("undoBtn").addEventListener("click",()=>{if(!history.length){setMsg(I18N[lang].nothingUndo,false);return}board=history.pop();won=false;$("winBox").classList.remove("show");render();if(!timerId)startTimer()});
-$("clearBtn").addEventListener("click",()=>{history.push(board.slice());board=puzzle.givens.slice();hinted.clear();won=false;$("winBox").classList.remove("show");seconds=0;$("statTime").textContent="0:00";render();setMsg(I18N[lang].cleared,false);startTimer()});
+function showWin(fresh){
+  const t=I18N[lang];
+  $("winText").textContent=t.winText(fmt(seconds),hintsUsed);
+  $("winTime").textContent=fmt(seconds);
+  countUp($("winHints"),hintsUsed);
+  countUp($("winStreak"),stats.streak," 🔥");
+  const b=loadBest();$("winBest").textContent=b?fmt(b):"—";
+  $("winBox").classList.add("show");
+  setMsg(t.winTitle,"good");
+  if(fresh)$("winBox").scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+}
+function updateBest(){const v=loadBest();$("statBest").textContent=v?fmt(v):"—"}
+function shareText(){
+  const t=I18N[lang];
+  const head=mode==="daily"?t.shareHead(puzzleNumber()):t.sharePractice(t[diffKey()]);
+  const grid=[];
+  for(let r=0;r<6;r++)grid.push(board.slice(r*6,r*6+6).map(v=>v===1?"☀️":"🌙").join(""));
+  return head+"\n⏱️ "+fmt(seconds)+" · 💡 "+hintsUsed+" · 🔥 "+stats.streak+"\n"+grid.join("\n")+"\nwingora.tech/games/soluna/";
+}
+$("shareBtn").addEventListener("click",async()=>{
+  const text=shareText();
+  if(navigator.share){try{await navigator.share({text:text});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove();
+  }
+  setMsg(I18N[lang].copied,"good");
+});
+$("undoBtn").addEventListener("click",()=>{
+  if(!history.length||won){if(!won)setMsg(I18N[lang].nothingUndo,"");return}
+  board=history.pop();sfx.tap(-1);afterMove(-1);
+});
+$("clearBtn").addEventListener("click",()=>{
+  if(won)return;
+  history.push(board.slice());board=puzzle.givens.slice();hinted.clear();
+  shownConflicts={cells:new Set(),edges:new Set(),reason:null};
+  render(true);setMsg(I18N[lang].cleared,"");sfx.tap(-1);
+  if(mode==="daily")saveDaily();
+});
 $("hintBtn").addEventListener("click",()=>{
   if(won)return;
-  const wrong=[];for(let i=0;i<36;i++)if(puzzle.givens[i]===-1&&board[i]!==puzzle.solution[i])wrong.push(i);
-  if(!wrong.length)return;
+  const h=findHint(board,puzzle.solution,puzzle.edges);
+  if(!h)return;
   history.push(board.slice());
-  const i=wrong[Math.floor(Math.random()*wrong.length)];
-  board[i]=puzzle.solution[i];hinted.add(i);hintsUsed++;
-  render();setMsg(I18N[lang].hintMsg,true);
+  board[h.i]=h.v;hinted.add(h.i);hintsUsed++;
+  sfx.hint();
+  const t=I18N[lang],r=Math.floor(h.i/6)+1,c=h.i%6+1,v=h.v===1?t.sun:t.moon;
+  const line=h.isRow!==undefined?t.lineName(h.isRow,h.n):"";
+  const full=h.full!==undefined?(h.full===1?t.suns:t.moons):"";
+  afterMove(h.i);
+  if(!won)setMsg(t.hintText[h.kind](r,c,v,line,full),"good");
 });
-$("restartBtn").addEventListener("click",()=>{history.push(board.slice());board=puzzle.givens.slice();hinted.clear();hintsUsed=0;won=false;$("winBox").classList.remove("show");seconds=0;$("statTime").textContent="0:00";render();startTimer()});
 $("newPuzzle").addEventListener("click",()=>newGame((Math.random()*4294967296)>>>0));
 $("difficulty").addEventListener("change",()=>newGame((Math.random()*4294967296)>>>0));
 function setMode(m){
@@ -331,7 +749,11 @@ function setMode(m){
   $("modeDaily").setAttribute("aria-pressed",m==="daily");
   $("modePractice").setAttribute("aria-pressed",m==="practice");
   $("diffRow").hidden=m!=="practice";
-  newGame(m==="daily"?hashSeed("soluna-"+todayStr()):(Math.random()*4294967296)>>>0);
+  if(m==="daily"){
+    let restore=null;
+    try{const s=JSON.parse(store.get("wingora-soluna-daily")||"null");if(s&&s.date===todayStr())restore=s}catch(e){}
+    newGame(hashSeed("soluna-"+todayStr()),restore);
+  }else newGame((Math.random()*4294967296)>>>0);
 }
 $("modeDaily").addEventListener("click",()=>setMode("daily"));
 $("modePractice").addEventListener("click",()=>setMode("practice"));
@@ -342,13 +764,16 @@ function applyLang(){
   $("langBn").setAttribute("aria-pressed",lang==="bn");
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[lang][k])el.textContent=I18N[lang][k]});
   $("howList").innerHTML=I18N[lang].howItems.map(s=>"<li>"+s+"</li>").join("");
-  if(puzzle)render();
-  if(won)$("winText").textContent=I18N[lang].winText(fmt(seconds),hintsUsed);
+  renderStats();
+  if(puzzle){render(true);renderDailyBanner();if(won)showWin(false)}
 }
 $("langEn").addEventListener("click",()=>{lang="en";store.set("wingora-lang","en");applyLang()});
 $("langBn").addEventListener("click",()=>{lang="bn";store.set("wingora-lang","bn");applyLang()});
+syncSoundBtn();
 applyLang();
 setMode("daily");
+/* test hooks (read-only state for headless checks) */
+window.__wingora={get board(){return board},get puzzle(){return puzzle},get won(){return won},get mode(){return mode}};
 </script>
 </body>
 </html>

@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PathLink — Wingora</title>
-<meta name="description" content="Draw one path through every square, visiting the numbered nodes in order. A daily Wingora puzzle.">
+<meta name="description" content="Draw one path through every square, visiting the numbered nodes in order and routing around walls. Daily, practice and level boards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14102a;--panel:#211a45;--panel2:#2a2160;--ink:#f4f1ff;--muted:#b9b2dd;--amber:#ffb454;--teal:#4fd8c4;--coral:#ff7a8a;--violet:#9a7bff;--radius:20px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:radial-gradient(900px 500px at 80% -10%,#33256e 0%,var(--bg) 55%);color:var(--ink);font-family:"Sora","Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+body{background:radial-gradient(900px 500px at 80% -10%,#33256e 0%,var(--bg) 55%);color:var(--ink);font-family:"Sora","Hind Siliguri",system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .back{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 14px;border:1px solid #3a2f73;border-radius:999px;background:rgba(33,26,69,.7);min-height:44px;display:inline-flex;align-items:center}
@@ -33,54 +33,105 @@ h1 .accent{color:var(--teal)}
 .btn[aria-pressed="true"]{background:var(--teal);color:#06231e;border-color:var(--teal)}
 .stats{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.92rem;margin-bottom:12px;flex-wrap:wrap}
 .stats b{color:var(--ink)}
-.board{display:grid;gap:6px;margin:0 auto;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-.cell{aspect-ratio:1;border-radius:14px;border:2px solid #342a6b;background:#191238;color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative;padding:0;transition:background .1s,border-color .1s}
+.board{display:grid;gap:5px;margin:0 auto;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;border-radius:12px;border:2px solid #342a6b;background:#191238;color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;padding:0;transition:background .1s,border-color .1s}
 .cell.inpath{border-color:transparent}
 .cell.head{box-shadow:inset 0 0 0 3px #fff}
 .cell.hintcell{border-color:var(--amber);animation:pulse 1s infinite}
+.cell.shake{animation:shake .3s}
 @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,180,84,.4)}}
-.cell:focus-visible,.btn:focus-visible,.lang button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.node{width:62%;height:62%;min-width:30px;min-height:30px;border-radius:50%;background:var(--amber);color:#241a05;font-weight:800;font-size:clamp(.95rem,4.5vw,1.25rem);display:flex;align-items:center;justify-content:center;border:2px solid #ffe1b0;pointer-events:none;z-index:1}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.cell:focus-visible,.btn:focus-visible,.lang button:focus-visible,.iconbtn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.node{width:64%;height:64%;min-width:24px;min-height:24px;border-radius:50%;background:var(--amber);color:#241a05;font-weight:800;font-size:clamp(.8rem,4vw,1.15rem);display:flex;align-items:center;justify-content:center;border:2px solid #ffe1b0;pointer-events:none;z-index:1}
 .node.done{background:var(--teal);border-color:#c8fff4;color:#06231e}
 .node.next{box-shadow:0 0 0 4px rgba(255,180,84,.45)}
-.step{font-size:.72rem;font-weight:700;color:rgba(255,255,255,.85);pointer-events:none}
+.step{font-size:.68rem;font-weight:700;color:rgba(255,255,255,.8);pointer-events:none}
 .msg{min-height:1.6em;text-align:center;margin-top:14px;font-weight:600}
 .msg.win{color:var(--teal);font-size:1.15rem}
 .msg.stuck{color:var(--coral)}
+.levelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-bottom:14px}
+.levelGrid[hidden]{display:none}
+.levelBtn{min-height:64px;border-radius:14px;border:1px solid #453687;background:var(--panel2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:8px 4px;line-height:1.35}
+.levelBtn small{display:block;color:var(--muted);font-weight:600;font-size:.72rem}
+.levelBtn .stars{color:var(--amber);letter-spacing:2px;font-size:.85rem}
+.levelBtn:disabled{opacity:.38;cursor:default}
+.levelBtn.current{border-color:var(--teal);box-shadow:0 0 0 2px rgba(79,216,196,.4)}
 details{margin-top:14px;background:var(--panel);border:1px solid #342a6b;border-radius:var(--radius);padding:14px 18px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 details li{color:var(--muted);line-height:1.65}
 details ul{padding-left:20px;margin-top:6px}
 footer{text-align:center;color:var(--muted);margin-top:18px;font-size:.9rem}
-@media (prefers-reduced-motion:reduce){.cell{transition:none;animation:none}}
+
+.topright{display:flex;gap:6px;align-items:center}
+.iconbtn{min-height:44px;min-width:44px;padding:8px 12px;border-radius:999px;border:1px solid #3a2f73;background:var(--panel);color:var(--ink);font:inherit;font-size:1.05rem;cursor:pointer}
+.iconbtn:hover,.iconbtn:focus-visible{border-color:var(--violet)}
+.banner{display:none;margin-bottom:12px;padding:10px 14px;border-radius:14px;background:rgba(79,216,196,.13);border:1px solid rgba(79,216,196,.45);color:var(--ink);font-size:.92rem;text-align:center;line-height:1.5}
+.banner.show{display:block}
+.banner button{margin-left:8px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--teal);background:transparent;color:var(--teal);font:inherit;font-weight:700;cursor:pointer}
+.diffLabel{text-align:center;color:var(--muted);font-size:.9rem;margin:-4px 0 10px}
+.diffLabel b{color:var(--amber)}
+.winOverlay{position:fixed;inset:0;background:rgba(10,7,28,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.winOverlay.show{display:flex}
+.winCard{background:linear-gradient(160deg,#2a2160,#211a45);border:1px solid #453687;border-radius:24px;padding:26px 22px;max-width:400px;width:100%;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.55);animation:winPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes winPop{from{transform:scale(.8) translateY(24px);opacity:0}}
+.winCard .trophy{font-size:3rem;line-height:1;animation:trophyBounce .8s ease .15s both}
+@keyframes trophyBounce{0%{transform:translateY(14px) scale(.6);opacity:0}60%{transform:translateY(-6px) scale(1.12)}100%{transform:none;opacity:1}}
+.winCard h2{font-size:1.55rem;margin:8px 0 4px}
+.winCard .sub{color:var(--muted);margin-bottom:16px;line-height:1.5}
+.winStars{font-size:1.9rem;letter-spacing:6px;margin:2px 0 8px}
+.winStars .star{display:inline-block;color:#4a3f7d;animation:starPop .5s cubic-bezier(.2,1.6,.4,1) both}
+.winStars .star.on{color:var(--amber);text-shadow:0 0 14px rgba(255,180,84,.7)}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.winStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-bottom:18px}
+.winStat{background:rgba(255,255,255,.05);border:1px solid #3a2f73;border-radius:14px;padding:10px 6px;animation:statIn .45s ease both}
+@keyframes statIn{from{transform:translateY(12px);opacity:0}}
+.winStat .v{font-size:1.2rem;font-weight:800}
+.winStat .l{color:var(--muted);font-size:.75rem;margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+.winBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2160;border:1px solid var(--teal);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){
+ .cell,.btn{transition:none!important;animation:none!important}
+ .winCard,.winCard .trophy,.winStars .star,.winStat{animation:none!important}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <a class="back" href="../../" data-i18n="back">← Wingora</a>
-    <div class="lang" role="group" aria-label="Language">
-      <button id="langEn" aria-pressed="true">EN</button>
-      <button id="langBn" aria-pressed="false">বাংলা</button>
+    <div class="topright">
+      <button class="iconbtn" id="soundBtn" aria-label="Sound on/off" aria-pressed="false">🔊</button>
+      <div class="lang" role="group" aria-label="Language">
+        <button id="langEn" aria-pressed="true">EN</button>
+        <button id="langBn" aria-pressed="false">বাংলা</button>
+      </div>
     </div>
   </div>
   <header>
     <h1>Path<span class="accent">Link</span></h1>
-    <p class="tagline" data-i18n="tagline">One path through every square, nodes in order.</p>
+    <p class="tagline" data-i18n="tagline">One path through every square, nodes in order — mind the walls.</p>
   </header>
 
   <main class="panel">
+    <div class="banner" id="banner"></div>
     <div class="controls" role="group" aria-label="Mode">
       <button class="btn" id="modeDaily" aria-pressed="true" data-i18n="daily">📅 Daily</button>
       <button class="btn" id="modePractice" aria-pressed="false" data-i18n="practice">🎲 Practice</button>
+      <button class="btn" id="modeLevels" aria-pressed="false" data-i18n="levels">🗺 Levels</button>
     </div>
-    <div class="controls" id="sizeRow" hidden role="group" aria-label="Size">
-      <button class="btn sizeBtn" data-size="4">4×4</button>
-      <button class="btn sizeBtn" data-size="5" aria-pressed="true">5×5</button>
-      <button class="btn sizeBtn" data-size="6">6×6</button>
+    <div class="controls" id="diffRow" hidden role="group" aria-label="Difficulty">
+      <button class="btn diffBtn" data-diff="easy" aria-pressed="false" data-i18n="easy">Easy 5×5</button>
+      <button class="btn diffBtn" data-diff="medium" aria-pressed="true" data-i18n="medium">Medium 6×6</button>
+      <button class="btn diffBtn" data-diff="hard" aria-pressed="false" data-i18n="hard">Hard 7×7</button>
+      <button class="btn diffBtn" data-diff="expert" aria-pressed="false" data-i18n="expert">Expert 8×8</button>
     </div>
+    <div class="levelGrid" id="levelGrid" hidden></div>
+    <p class="diffLabel" id="diffLabel"></p>
     <div class="stats">
-      <span><span data-i18n="filled">Filled</span>: <b id="filled">0/25</b></span>
+      <span>⏱ <span data-i18n="time">Time</span>: <b id="timer">0:00</b></span>
+      <span><span data-i18n="filled">Filled</span>: <b id="filled">0/36</b></span>
       <span><span data-i18n="nextNode">Next node</span>: <b id="nextNode">1</b></span>
       <span>🔥 <span data-i18n="streak">Streak</span>: <b id="streak">0</b></span>
     </div>
@@ -100,57 +151,234 @@ footer{text-align:center;color:var(--muted);margin-top:18px;font-size:.9rem}
     <ul>
       <li data-i18n="how1">Start at node 1. Drag (or tap step by step) through neighbouring squares — up, down, left or right, never diagonally.</li>
       <li data-i18n="how2">Visit the numbered nodes in order: 1, then 2, then 3… and finish on the last node.</li>
-      <li data-i18n="how3">Your path must cover EVERY square exactly once. No revisiting a square.</li>
-      <li data-i18n="how4">Drag backwards or use Undo to retrace. Every board is generated from a real full path, so a solution always exists. The Daily board is the same for everyone today.</li>
+      <li data-i18n="how3">Your path must cover EVERY square exactly once. Thick coral walls block movement between squares.</li>
+      <li data-i18n="how4">Drag backwards, tap an earlier square, or use Undo to retrace. Easy and Medium boards have exactly one solution. The Daily is Medium on weekdays, Hard at weekends.</li>
+      <li data-i18n="how5">💡 Hint shows the next square of a real completion — if your path can no longer finish, it rewinds the wrong branch for you. Finish fast with few undos for 3 stars ★★★.</li>
     </ul>
   </details>
   <footer data-i18n="footer">A Wingora puzzle · new Daily board every day</footer>
 </div>
 
+  <div class="winOverlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="winCard">
+      <div class="trophy">🏆</div>
+      <h2 id="winTitle"></h2>
+      <div class="winStars" id="winStars" style="display:none"></div>
+      <p class="sub" id="winSub"></p>
+      <div class="winStats" id="winStats"></div>
+      <div class="winBtns">
+        <button class="btn primary" id="winShareBtn"></button>
+        <button class="btn" id="winNextBtn"></button>
+        <button class="btn" id="winCloseBtn"></button>
+      </div>
+    </div>
+  </div>
+
 <script>
+
 "use strict";
 /* ---------- pure logic (also exported for node self-tests) ---------- */
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,rng){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t}return arr}
 const DIRS=[[-1,0],[1,0],[0,-1],[0,1]];
-/* Generate a Hamiltonian path: start from a serpentine path covering the
-   whole grid, then apply many random "backbite" moves (reverse a segment
-   from an endpoint to one of its grid neighbours). Each move keeps the
-   path Hamiltonian, so the result is always a valid full-cover path.
-   Numbered checkpoints are then placed along that solution path. */
-function generatePuzzle(n,rng){
+/* Difficulty ladder (matches the original game's sizes/nodes/walls):
+   bigger grid, more numbered waypoints, more walls. */
+const DIFFS={
+  easy:  {size:5,nodes:6, walls:4, par:45},
+  medium:{size:6,nodes:8, walls:6, par:80},
+  hard:  {size:7,nodes:9, walls:9, par:130},
+  expert:{size:8,nodes:11,walls:12,par:200},
+};
+/* Hamiltonian path by backbite moves from a serpentine start: reversing a
+   segment from an endpoint to a grid neighbour keeps the path Hamiltonian,
+   so the planted solution always covers every cell exactly once. */
+function hamPath(n,rng){
   let path=[];
   for(let r=0;r<n;r++){
-    if(r%2===0){for(let c=0;c<n;c++)path.push([r,c])}
-    else{for(let c=n-1;c>=0;c--)path.push([r,c])}
+    if(r%2===0)for(let c=0;c<n;c++)path.push(r*n+c);
+    else for(let c=n-1;c>=0;c--)path.push(r*n+c);
   }
-  const N=n*n;
-  for(let iter=0;iter<N*60;iter++){
+  const N=n*n,pos=new Array(N);
+  path.forEach((cell,i)=>pos[cell]=i);
+  for(let iter=0;iter<N*80;iter++){
     const fromStart=rng()<0.5;
-    const p=fromStart?path:path.slice().reverse();
-    const head=p[0];
-    const indexOf=new Map(p.map(([r,c],i)=>[r+","+c,i]));
-    const options=[];
+    const head=fromStart?path[0]:path[N-1];
+    const hr=Math.floor(head/n),hc=head%n,opts=[];
     for(const[dr,dc]of DIRS){
-      const a=head[0]+dr,b=head[1]+dc;
-      if(a<0||a>=n||b<0||b>=n)continue;
-      const j=indexOf.get(a+","+b);
-      if(j>1)options.push(j);
+      const a=hr+dr,b=hc+dc;if(a<0||a>=n||b<0||b>=n)continue;
+      const j=pos[a*n+b],dist=fromStart?j:N-1-j;
+      if(dist>1)opts.push(j);
     }
-    if(!options.length)continue;
-    const j=options[Math.floor(rng()*options.length)];
-    /* new path: reverse(p[0..j-1]) followed by p[j..] */
-    const np=p.slice(0,j).reverse().concat(p.slice(j));
-    path=fromStart?np:np.reverse();
+    if(!opts.length)continue;
+    const j=opts[Math.floor(rng()*opts.length)];
+    if(fromStart){
+      let lo=0,hi=j-1;
+      while(lo<hi){const t=path[lo];path[lo]=path[hi];path[hi]=t;lo++;hi--}
+      for(let i=0;i<j;i++)pos[path[i]]=i;
+    }else{
+      let lo=j+1,hi=N-1;
+      while(lo<hi){const t=path[lo];path[lo]=path[hi];path[hi]=t;lo++;hi--}
+      for(let i=j+1;i<N;i++)pos[path[i]]=i;
+    }
   }
   if(rng()<0.5)path.reverse();
-  const k=n===4?4:5;
-  const checkpoints=[];
-  for(let i=0;i<k;i++){
-    const idx=Math.round(i*(N-1)/(k-1));
-    checkpoints.push({r:path[idx][0],c:path[idx][1],num:i+1,idx});
+  return path.map(cell=>[Math.floor(cell/n),cell%n]);
+}
+function edgeKey(a,b){return Math.min(a,b)+"-"+Math.max(a,b)}
+/* One candidate board: checkpoints spread along the solution path with a
+   little jitter; walls placed on edges the solution does NOT use, spread
+   out, never dropping a cell below degree 2 (endpoints 1). Scored by
+   bendiness (turns), checkpoint segment balance and endpoint distance. */
+function genCandidate(cfg,rng){
+  const n=cfg.size,N=n*n,path=hamPath(n,rng);
+  const cps=[];
+  for(let i=0;i<cfg.nodes;i++){
+    let idx=Math.round(i*(N-1)/(cfg.nodes-1));
+    if(i>0&&i<cfg.nodes-1)idx+=Math.floor(rng()*5)-2;
+    idx=Math.max(i===0?0:cps[i-1]+2,Math.min(N-1-(cfg.nodes-1-i)*2,idx));
+    cps.push(idx);
   }
-  return{size:n,path,checkpoints};
+  const solEdges=new Set();
+  for(let i=0;i<N-1;i++)solEdges.add(edgeKey(path[i][0]*n+path[i][1],path[i+1][0]*n+path[i+1][1]));
+  const deg=new Array(N).fill(0);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)
+    for(const[dr,dc]of DIRS){const a=r+dr,b=c+dc;if(a>=0&&a<n&&b>=0&&b<n)deg[r*n+c]++}
+  const cand=[];
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)
+    for(const[dr,dc]of[[1,0],[0,1]]){
+      const a=r+dr,b=c+dc;if(a>=n||b>=n)continue;
+      if(!solEdges.has(edgeKey(r*n+c,a*n+b)))cand.push([r*n+c,a*n+b]);
+    }
+  shuffle(cand,rng);
+  const endSet=new Set([path[0][0]*n+path[0][1],path[N-1][0]*n+path[N-1][1]]);
+  const walls=[];
+  for(const[a,b]of cand){
+    if(walls.length>=cfg.walls)break;
+    if(deg[a]-1<(endSet.has(a)?1:2)||deg[b]-1<(endSet.has(b)?1:2))continue;
+    if(walls.some(([x,y])=>x===a||y===a||x===b||y===b)&&rng()<0.6)continue;
+    walls.push([a,b]);deg[a]--;deg[b]--;
+  }
+  let turns=0;
+  for(let i=1;i<N-1;i++){
+    const d1r=path[i][0]-path[i-1][0],d1c=path[i][1]-path[i-1][1];
+    const d2r=path[i+1][0]-path[i][0],d2c=path[i+1][1]-path[i][1];
+    if(d1r!==d2r||d1c!==d2c)turns++;
+  }
+  const segs=[];for(let i=1;i<cps.length;i++)segs.push(cps[i]-cps[i-1]);
+  const segVar=Math.max.apply(null,segs)-Math.min.apply(null,segs);
+  const endDist=Math.abs(path[0][0]-path[N-1][0])+Math.abs(path[0][1]-path[N-1][1]);
+  const score=turns*2-segVar*3+walls.length*4+endDist;
+  return{size:n,path,walls,turns,score,
+    checkpoints:cps.map((idx,i)=>({r:path[idx][0],c:path[idx][1],num:i+1,idx}))};
+}
+function buildAdj(puzzle){
+  const n=puzzle.size,N=n*n;
+  const wallSet=new Set(puzzle.walls.map(([a,b])=>edgeKey(a,b)));
+  const adj=Array.from({length:N},()=>[]);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)
+    for(const[dr,dc]of DIRS){
+      const a=r+dr,b=c+dc;if(a<0||a>=n||b<0||b>=n)continue;
+      const u=r*n+c,v=a*n+b;
+      if(!wallSet.has(edgeKey(u,v)))adj[u].push(v);
+    }
+  return adj;
+}
+/* Hamiltonian completion search from a partial player path.
+   Pruning: unvisited connectivity + forced-endpoint degree check,
+   Warnsdorff move ordering. Returns {count, firstNext, capped} where
+   count is capped at `cap` and firstNext is the next cell of the first
+   completion found (for hints). */
+function searchCompletions(puzzle,playerPath,cap,nodeCap){
+  const n=puzzle.size,N=n*n,adj=buildAdj(puzzle);
+  const nodeNum=new Map(puzzle.checkpoints.map(cp=>[cp.r*n+cp.c,cp.num]));
+  const lastNum=puzzle.checkpoints.length;
+  const lastCell=puzzle.checkpoints[lastNum-1].r*n+puzzle.checkpoints[lastNum-1].c;
+  const visited=new Uint8Array(N);
+  let nextNode=1,depth=0;
+  for(const[r,c]of playerPath){
+    visited[r*n+c]=1;depth++;
+    const num=nodeNum.get(r*n+c)||0;
+    if(num)nextNode=Math.max(nextNode,num+1);
+  }
+  let count=0,nodes=0,firstNext=null;
+  const trail=[];
+  function prune(head){
+    let ones=0,unvisited=0;
+    for(let cell=0;cell<N;cell++){
+      if(visited[cell])continue;unvisited++;
+      let deg=0;
+      for(const nb of adj[cell])if(!visited[nb]||nb===head)deg++;
+      if(deg===0)return false;
+      if(deg===1){ones++;if(cell!==lastCell)return false}
+    }
+    if(ones>1)return false;
+    const seen=new Uint8Array(N),q=[head];seen[head]=1;let reached=0;
+    while(q.length){
+      const u=q.pop();
+      for(const v of adj[u])if(!seen[v]&&!visited[v]){seen[v]=1;reached++;q.push(v)}
+    }
+    return reached===unvisited;
+  }
+  function dfs(cell,depth,nextNode){
+    if(count>=cap||nodes>nodeCap)return;
+    nodes++;
+    if(depth===N){
+      if(cell===lastCell){count++;if(firstNext===null&&trail.length)firstNext=trail[0]}
+      return;
+    }
+    if(!prune(cell))return;
+    const moves=[];
+    for(const nb of adj[cell]){
+      if(visited[nb])continue;
+      const num=nodeNum.get(nb)||0;
+      if(num&&num!==nextNode)continue;
+      if(nb===lastCell&&depth!==N-1)continue;
+      let deg=0;
+      for(const x of adj[nb])if(!visited[x]&&x!==cell)deg++;
+      moves.push([deg,nb,num]);
+    }
+    moves.sort((a,b)=>a[0]-b[0]);
+    for(const[,nb,num]of moves){
+      visited[nb]=1;trail.push(nb);
+      dfs(nb,depth+1,num?nextNode+1:nextNode);
+      trail.pop();visited[nb]=0;
+      if(count>=cap||nodes>nodeCap)return;
+    }
+  }
+  if(depth===0){
+    const s=puzzle.checkpoints[0];
+    visited[s.r*n+s.c]=1;trail.push(s.r*n+s.c);
+    dfs(s.r*n+s.c,1,2);
+  }else{
+    const head=playerPath[playerPath.length-1];
+    dfs(head[0]*n+head[1],depth,nextNode);
+  }
+  return{count,firstNext,capped:nodes>nodeCap,nodes};
+}
+function countSolutions(puzzle,cap,nodeCap){
+  return searchCompletions(puzzle,[],cap||2,nodeCap||200000);
+}
+/* Generate a board, preferring a UNIQUE solution: Easy/Medium search
+   until a unique board is found (fast — checkpoints constrain the DFS);
+   Hard/Expert take the best-scoring candidate, unique if one turns up
+   within the candidate budget. */
+function generatePuzzle(diffKey,rng){
+  const cfg=DIFFS[diffKey]||DIFFS.easy;
+  const budget={easy:40,medium:40,hard:16,expert:12}[diffKey]||16;
+  const nodeCap={easy:200000,medium:200000,hard:60000,expert:25000}[diffKey]||60000;
+  let best=null,bestScore=-Infinity;
+  for(let i=0;i<budget;i++){
+    const p=genCandidate(cfg,rng);
+    const res=countSolutions(p,2,nodeCap);
+    p.unique=res.count===1&&!res.capped;
+    const score=p.score+(p.unique?1000:0);
+    if(score>bestScore){bestScore=score;best=p}
+    if(p.unique&&(diffKey==="easy"||diffKey==="medium")&&i>=7)break;
+    if(p.unique&&i>=5&&(diffKey==="hard"||diffKey==="expert"))break;
+  }
+  best.diff=diffKey;best.par=cfg.par;
+  return best;
 }
 function isHamiltonian(n,path){
   if(path.length!==n*n)return false;
@@ -163,43 +391,251 @@ function isHamiltonian(n,path){
   }
   return true;
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={hashSeed,mulberry32,generatePuzzle,isHamiltonian};}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={hashSeed,mulberry32,DIFFS,generatePuzzle,genCandidate,hamPath,
+    countSolutions,searchCompletions,isHamiltonian,buildAdj,edgeKey};
+}
+
 
 /* ---------- UI ---------- */
 if(typeof document!=="undefined"){
+const LEVELS=["easy","easy","easy","medium","medium","medium","medium","hard","hard","hard","expert","expert"];
 const T={
- en:{back:"← Wingora",tagline:"One path through every square, nodes in order.",daily:"📅 Daily",practice:"🎲 Practice",filled:"Filled",nextNode:"Next node",streak:"Streak",undo:"↩ Undo",clear:"Clear",hint:"💡 Hint",restart:"↻ Restart",newBoard:"New board",howTitle:"How to play",
+ en:{back:"← Wingora",tagline:"One path through every square, nodes in order — mind the walls.",daily:"📅 Daily",practice:"🎲 Practice",levels:"🗺 Levels",
+  easy:"Easy 5×5",medium:"Medium 6×6",hard:"Hard 7×7",expert:"Expert 8×8",
+  easyS:"Easy",mediumS:"Medium",hardS:"Hard",expertS:"Expert",
+  filled:"Filled",nextNode:"Next node",streak:"Streak",time:"Time",
+  undo:"↩ Undo",clear:"Clear",hint:"💡 Hint",restart:"↻ Restart",newBoard:"New board",howTitle:"How to play",
   how1:"Start at node 1. Drag (or tap step by step) through neighbouring squares — up, down, left or right, never diagonally.",
   how2:"Visit the numbered nodes in order: 1, then 2, then 3… and finish on the last node.",
-  how3:"Your path must cover EVERY square exactly once. No revisiting a square.",
-  how4:"Drag backwards or use Undo to retrace. Every board is generated from a real full path, so a solution always exists. The Daily board is the same for everyone today.",
+  how3:"Your path must cover EVERY square exactly once. Thick coral walls block movement between squares.",
+  how4:"Drag backwards, tap an earlier square, or use Undo to retrace. Easy and Medium boards have exactly one solution. The Daily is Medium on weekdays, Hard at weekends.",
+  how5:"💡 Hint shows the next square of a real completion — if your path can no longer finish, it rewinds the wrong branch for you. Finish fast with few undos for 3 stars ★★★.",
   footer:"A Wingora puzzle · new Daily board every day",
-  start:"Start at node 1 — drag or tap to draw your path.",go:"Keep going…",wrongNode:n=>`Node ${n} comes later — visit the nodes in order.`,
-  tooEarly:"The last node must be your final square.",stuck:"Dead end — drag back or Undo.",win:"🎉 Every square covered. Path complete!",
-  dailyDone:"Daily solved! Come back tomorrow 🌙",hintOff:"Your path differs from the hint route — Undo a few steps, or keep exploring your own way.",hintOn:"The glowing square is next on one solution route."},
- bn:{back:"← Wingora",tagline:"সব ঘর দিয়ে একটাই পথ, নোডগুলো ক্রম অনুযায়ী।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",filled:"ভরা হয়েছে",nextNode:"পরের নোড",streak:"ধারাবাহিকতা",undo:"↩ ফেরত নিন",clear:"মুছুন",hint:"💡 ইঙ্গিত",restart:"↻ আবার শুরু",newBoard:"নতুন বোর্ড",howTitle:"কীভাবে খেলবেন",
+  start:"Start at node 1 — drag or tap to draw your path.",go:"Keep going…",
+  wrongNode:n=>`Node ${n} comes later — visit the nodes in order.`,
+  tooEarly:"The last node must be your final square.",
+  wall:"A wall blocks that way!",stuck:"Dead end — drag back or Undo.",
+  win:"🎉 Every square covered. Path complete!",winSub:(t,u)=>`Finished in ${t} with ${u} undo${u===1?"":"s"}.`,
+  dailyDone:"Daily solved! Come back tomorrow 🌙",
+  alreadyDone:(t,s)=>`✓ Today's Daily is already solved (${t}) · 🔥 streak ${s}. Replay anytime — it won't change your streak.`,
+  dailyLabel:(num,diff)=>`Daily #${num} · <b>${diff}</b>`,
+  practiceLabel:diff=>`Practice · <b>${diff}</b>`,
+  levelLabel:(n,diff)=>`Level ${n} · <b>${diff}</b>`,
+  hintOn:"The glowing square is next on a solution route.",
+  hintRewound:n=>`That branch could not finish — rewound ${n} step${n===1?"":"s"}. Follow the glowing square.`,
+  thinking:"Thinking…",share:"Share result",copied:"Result copied! 📋",close:"View board",
+  playPractice:"🎲 Practice",nextLevel:"Next level →",undos:"Undos",level:"Level"},
+ bn:{back:"← Wingora",tagline:"সব ঘর দিয়ে একটাই পথ, নোডগুলো ক্রম অনুযায়ী — দেয়াল খেয়াল করুন।",daily:"📅 দৈনিক",practice:"🎲 অনুশীলন",levels:"🗺 লেভেল",
+  easy:"সহজ ৫×৫",medium:"মাঝারি ৬×৬",hard:"কঠিন ৭×৭",expert:"বিশেষজ্ঞ ৮×৮",
+  easyS:"সহজ",mediumS:"মাঝারি",hardS:"কঠিন",expertS:"বিশেষজ্ঞ",
+  filled:"ভরা হয়েছে",nextNode:"পরের নোড",streak:"ধারাবাহিকতা",time:"সময়",
+  undo:"↩ ফেরত নিন",clear:"মুছুন",hint:"💡 ইঙ্গিত",restart:"↻ আবার শুরু",newBoard:"নতুন বোর্ড",howTitle:"কীভাবে খেলবেন",
   how1:"১ নম্বর নোড থেকে শুরু করুন। পাশাপাশি ঘরে টেনে (বা ধাপে ধাপে চাপ দিয়ে) পথ আঁকুন — উপরে, নিচে, বামে বা ডানে, কখনোই কোণাকুণি নয়।",
   how2:"নম্বর দেওয়া নোডগুলো ক্রম অনুযায়ী যান: ১, তারপর ২, তারপর ৩… এবং শেষ নোডে শেষ করুন।",
-  how3:"পথকে প্রতিটি ঘর ঠিক একবার করে ঢাকতে হবে। কোনো ঘরে দুবার যাওয়া যাবে না।",
-  how4:"পিছনে টানুন বা ‘ফেরত নিন’ দিয়ে পথ ছোট করুন। প্রতিটি বোর্ড সত্যিকারের পূর্ণ পথ থেকে তৈরি, তাই সমাধান সবসময় আছে। আজকের দৈনিক বোর্ড সবার জন্য একই।",
+  how3:"পথকে প্রতিটি ঘর ঠিক একবার করে ঢাকতে হবে। মোটা প্রবাল-রঙা দেয়াল ঘরের মাঝে চলাচল আটকায়।",
+  how4:"পিছনে টানুন, আগের ঘরে চাপ দিন, বা ‘ফেরত নিন’ ব্যবহার করুন। সহজ ও মাঝারি বোর্ডের সমাধান ঠিক একটি। দৈনিক বোর্ড সপ্তাহের দিনে মাঝারি, সপ্তাহান্তে কঠিন।",
+  how5:"💡 ইঙ্গিত আসল সমাধানের পরের ঘর দেখায় — পথ শেষ করা অসম্ভব হলে ভুল শাখা ফিরিয়ে নেয়। কম ফেরত নিয়ে দ্রুত শেষ করলে ৩ তারা ★★★।",
   footer:"Wingora-র একটি ধাঁধা · প্রতিদিন নতুন দৈনিক বোর্ড",
-  start:"১ নম্বর নোড থেকে শুরু করুন — টেনে বা চাপ দিয়ে পথ আঁকুন।",go:"চলতে থাকুন…",wrongNode:n=>`${n} নম্বর নোড পরে আসবে — ক্রম অনুযায়ী যান।`,
-  tooEarly:"শেষ নোডটাই হতে হবে আপনার শেষ ঘর।",stuck:"পথ বন্ধ — পিছনে টানুন বা ফেরত নিন।",win:"🎉 সব ঘর ঢাকা হয়েছে। পথ সম্পূর্ণ!",
-  dailyDone:"দৈনিক সমাধান হয়ে গেছে! আগামীকাল আবার আসুন 🌙",hintOff:"আপনার পথ ইঙ্গিতের পথ থেকে আলাদা — কয়েক ধাপ ফেরত নিন, অথবা নিজের পথেই এগিয়ে যান।",hintOn:"জ্বলজ্বলে ঘরটি একটি সমাধান-পথের পরের ধাপ।"}
+  start:"১ নম্বর নোড থেকে শুরু করুন — টেনে বা চাপ দিয়ে পথ আঁকুন।",go:"চলতে থাকুন…",
+  wrongNode:n=>`${n} নম্বর নোড পরে আসবে — ক্রম অনুযায়ী যান।`,
+  tooEarly:"শেষ নোডটাই হতে হবে আপনার শেষ ঘর।",
+  wall:"দেয়াল পথ আটকেছে!",stuck:"পথ বন্ধ — পিছনে টানুন বা ফেরত নিন।",
+  win:"🎉 সব ঘর ঢাকা হয়েছে। পথ সম্পূর্ণ!",winSub:(t,u)=>`${t} সময়ে শেষ, ${u} বার ফেরত নিয়েছেন।`,
+  dailyDone:"দৈনিক সমাধান হয়ে গেছে! আগামীকাল আবার আসুন 🌙",
+  alreadyDone:(t,s)=>`✓ আজকের দৈনিক ইতিমধ্যে সমাধান হয়েছে (${t}) · 🔥 ধারাবাহিকতা ${s}। আবার খেলতে পারেন — ধারাবাহিকতা বদলাবে না।`,
+  dailyLabel:(num,diff)=>`দৈনিক #${num} · <b>${diff}</b>`,
+  practiceLabel:diff=>`অনুশীলন · <b>${diff}</b>`,
+  levelLabel:(n,diff)=>`লেভেল ${n} · <b>${diff}</b>`,
+  hintOn:"জ্বলজ্বলে ঘরটি সমাধান-পথের পরের ধাপ।",
+  hintRewound:n=>`ওই শাখা শেষ করা যেত না — ${n} ধাপ ফিরিয়ে নেওয়া হলো। জ্বলজ্বলে ঘরটি অনুসরণ করুন।`,
+  thinking:"ভাবছি…",share:"ফলাফল শেয়ার করুন",copied:"ফলাফল কপি হয়েছে! 📋",close:"বোর্ড দেখুন",
+  playPractice:"🎲 অনুশীলন",nextLevel:"পরের লেভেল →",undos:"ফেরত",level:"লেভেল"}
 };
 let lang="en";try{lang=localStorage.getItem("wingora-lang")==="bn"?"bn":"en"}catch(e){}
-let mode="daily",size=5,puzzle=null,player=[],won=false,hintCell=null,dragging=false;
+let mode="daily",diff="medium",level=1,size=6,puzzle=null,player=[],won=false,
+    hintCell=null,dragging=false,undos=0,lastShareText="",wallSet=new Set();
 const $=id=>document.getElementById(id);
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function getStreak(){try{const s=JSON.parse(localStorage.getItem("wingora-pathlink-streak")||"{}");return s.count||0}catch(e){return 0}}
-function recordDailyWin(){
-  try{
-    const key="wingora-pathlink-streak";const s=JSON.parse(localStorage.getItem(key)||"{}");
-    const today=todayStr();if(s.last===today)return;
-    const y=new Date();y.setDate(y.getDate()-1);
-    const yStr=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
-    localStorage.setItem(key,JSON.stringify({last:today,count:(s.last===yStr)?(s.count||0)+1:1}));
-  }catch(e){}
+function dailyDiff(){const d=new Date().getDay();return(d===0||d===6)?"hard":"medium"}
+
+const REDUCED=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+const Sound={
+ ctx:null,muted:false,
+ init(){try{this.muted=localStorage.getItem("wingora-muted")==="1"}catch(e){}this.syncBtn()},
+ syncBtn(){const b=document.getElementById("soundBtn");if(b){b.textContent=this.muted?"🔇":"🔊";b.setAttribute("aria-pressed",this.muted?"true":"false")}},
+ toggle(){this.muted=!this.muted;try{localStorage.setItem("wingora-muted",this.muted?"1":"0")}catch(e){}this.syncBtn();if(!this.muted)this.tap()},
+ ac(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+   if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume();return this.ctx},
+ tone(freq,dur,type,delay,vol){if(this.muted)return;const ctx=this.ac();if(!ctx)return;
+   const t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.015);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.15));
+   o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+(dur||0.15)+0.05)},
+ tap(){this.tone(520,0.07,"triangle",0,0.07)},
+ step(n){this.tone(440+Math.min(n||0,24)*22,0.09,"sine",0,0.09)},
+ merge(n){this.tone(392,0.12,"triangle",0,0.11);this.tone(587,0.16,"triangle",0.06,0.11);if(n)this.tone(784,0.2,"sine",0.12,0.1)},
+ error(){this.tone(160,0.16,"sawtooth",0,0.06);this.tone(130,0.2,"sawtooth",0.07,0.05)},
+ win(){[523,659,784,1047,1319].forEach((f,i)=>this.tone(f,0.34,"triangle",i*0.11,0.13))},
+};
+function launchConfetti(){
+ if(REDUCED)return;
+ let cv=document.getElementById("confettiCanvas");
+ if(!cv){cv=document.createElement("canvas");cv.id="confettiCanvas";document.body.appendChild(cv)}
+ cv.width=innerWidth;cv.height=innerHeight;
+ const ctx=cv.getContext("2d"),colors=["#ffb454","#4fd8c4","#ff7a8a","#9a7bff","#f4f1ff","#8ac926"];
+ const parts=Array.from({length:150},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.35,
+   w:6+Math.random()*7,h:8+Math.random()*9,vy:2.2+Math.random()*3.2,vx:-1.6+Math.random()*3.2,
+   rot:Math.random()*Math.PI,vr:-0.12+Math.random()*0.24,col:colors[Math.floor(Math.random()*colors.length)]}));
+ const t0=performance.now();
+ (function frame(now){const el=now-t0;ctx.clearRect(0,0,cv.width,cv.height);
+   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+     ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;
+     ctx.globalAlpha=Math.max(0,1-el/3400);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
+   if(el<3500)requestAnimationFrame(frame);else ctx.clearRect(0,0,cv.width,cv.height)})(t0);
+}
+let toastTimer=null;
+function showToast(text){let el=document.getElementById("toast");
+ if(!el){el=document.createElement("div");el.id="toast";el.className="toast";document.body.appendChild(el)}
+ el.textContent=text;el.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
+async function shareResult(text){
+ try{if(navigator.share){await navigator.share({text});return true}}catch(e){if(e&&e.name==="AbortError")return false}
+ try{await navigator.clipboard.writeText(text);showToast(T[lang].copied);return true}catch(e){}
+ try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+   showToast(T[lang].copied);return true}catch(e){showToast(text);return false}
+}
+/* Win card: opts {title, sub, stars(0-3|null), stats:[[label, value, countTo?, format?]], shareText, nextLabel, onNext} */
+function showWinCard(opts){
+ const ov=document.getElementById("winOverlay");if(!ov)return;
+ document.getElementById("winTitle").textContent=opts.title;
+ document.getElementById("winSub").textContent=opts.sub||"";
+ const starsEl=document.getElementById("winStars");
+ if(opts.stars){starsEl.style.display="block";starsEl.innerHTML="";
+   for(let i=0;i<3;i++){const s=document.createElement("span");
+     s.className="star"+(i<opts.stars?" on":"");s.textContent="★";
+     s.style.animationDelay=(0.25+i*0.22)+"s";starsEl.appendChild(s)}}
+ else starsEl.style.display="none";
+ const statsEl=document.getElementById("winStats");statsEl.innerHTML="";
+ opts.stats.forEach(([label,value,countTo,format],i)=>{
+   const d=document.createElement("div");d.className="winStat";d.style.animationDelay=(0.15+i*0.1)+"s";
+   const v=document.createElement("div");v.className="v";v.textContent=value;
+   const l=document.createElement("div");l.className="l";l.textContent=label;
+   d.appendChild(v);d.appendChild(l);statsEl.appendChild(d);
+   if(typeof countTo==="number"&&!REDUCED&&countTo>0){
+     const t0=performance.now(),dur=800;
+     (function tick(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3),cur=Math.round(countTo*e);
+       v.textContent=format==="time"?fmtTime(cur):String(cur);
+       if(p<1)requestAnimationFrame(tick);else v.textContent=value})(t0);
+   }});
+ const shareBtn=document.getElementById("winShareBtn");
+ shareBtn.textContent="📋 "+T[lang].share;
+ shareBtn.onclick=()=>shareResult(opts.shareText);
+ const nextBtn=document.getElementById("winNextBtn");
+ if(opts.nextLabel){nextBtn.style.display="";nextBtn.textContent=opts.nextLabel;
+   nextBtn.onclick=()=>{hideWinCard();if(opts.onNext)opts.onNext()}}
+ else nextBtn.style.display="none";
+ document.getElementById("winCloseBtn").textContent=T[lang].close;
+ ov.classList.add("show");
+ const cb=document.getElementById("winCloseBtn");if(cb)cb.focus();
+}
+function hideWinCard(){const ov=document.getElementById("winOverlay");if(ov)ov.classList.remove("show")}
+/* Timer */
+const GameTimer={startAt:null,acc:0,int:null,el:null,
+ reset(el){this.stop();this.acc=0;this.startAt=null;this.el=el||this.el;this.paint()},
+ begin(){if(this.startAt)return;this.startAt=Date.now();
+   this.int=setInterval(()=>this.paint(),500);this.paint()},
+ stop(){if(this.startAt){this.acc+= (Date.now()-this.startAt)/1000;this.startAt=null}
+   if(this.int)clearInterval(this.int);this.int=null;this.paint()},
+ seconds(){return this.acc+(this.startAt?(Date.now()-this.startAt)/1000:0)},
+ paint(){if(this.el)this.el.textContent=fmtTime(this.seconds())}};
+/* Stats + streak (migrates the old per-game streak key) */
+function loadStats(game){
+ const key="wingora-"+game+"-stats";let s={};
+ try{s=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+ if(s.streak===undefined){try{const old=JSON.parse(localStorage.getItem("wingora-"+game+"-streak")||"{}");
+   if(old.count){s.streak=old.count;s.lastDaily=old.last}}catch(e){}}
+ s.solved=s.solved||0;s.streak=s.streak||0;s.bestStreak=s.bestStreak||s.streak||0;
+ s.best=s.best||{};return s;
+}
+function saveStats(game,s){try{localStorage.setItem("wingora-"+game+"-stats",JSON.stringify(s))}catch(e){}}
+function dailyNumber(){const now=new Date();const base=new Date(2026,0,1);
+ return Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-base)/86400000)+1}
+/* Record a daily win once; returns {already, streak}. result stored for banner/share. */
+function recordDaily(game,result){
+ const s=loadStats(game),today=todayStr();
+ if(s.lastDaily===today){saveStats(game,s);return{already:true,streak:s.streak,stats:s}}
+ const y=new Date();y.setDate(y.getDate()-1);
+ const yStr=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+ s.streak=(s.lastDaily===yStr)?(s.streak||0)+1:1;
+ s.bestStreak=Math.max(s.bestStreak||0,s.streak);
+ s.lastDaily=today;s.dailyResult=Object.assign({date:today},result);
+ saveStats(game,s);return{already:false,streak:s.streak,stats:s};
+}
+function recordSolve(game,bestKey,seconds){
+ const s=loadStats(game);s.solved=(s.solved||0)+1;
+ if(bestKey&&seconds>=0&&(!s.best[bestKey]||seconds<s.best[bestKey]))s.best[bestKey]=Math.max(1,Math.round(seconds));
+ saveStats(game,s);return s;
+}
+
+function levelProgress(){const s=loadStats("pathlink");return s.levels||{}}
+function shareTextFor(timeSec,stars,streak){
+  const head=mode==="daily"?`PathLink Daily #${dailyNumber()} (${T.en[diff+"S"]} ${size}×${size}) 🧭`
+    :mode==="levels"?`PathLink Level ${level} (${size}×${size}) 🧭`
+    :`PathLink (${T.en[diff+"S"]} ${size}×${size}) 🧭`;
+  return head+`\n⏱ ${fmtTime(timeSec)} · ${"★".repeat(stars)}${"☆".repeat(3-stars)} · ${undos} undos`+
+    (mode==="daily"?`\n🔥 Streak ${streak}`:"")+"\nhttps://wingora.tech/games/pathlink/";
+}
+function newGame(){
+  hideWinCard();
+  let rng;
+  if(mode==="daily"){diff=dailyDiff();rng=mulberry32(hashSeed("wingora-pathlink-"+todayStr()))}
+  else if(mode==="levels"){diff=LEVELS[level-1];rng=mulberry32(hashSeed("wingora-pathlink-level-"+level))}
+  else rng=mulberry32((Math.random()*2**31)>>>0);
+  puzzle=generatePuzzle(diff,rng);
+  size=puzzle.size;
+  wallSet=new Set(puzzle.walls.map(([a,b])=>edgeKey(a,b)));
+  player=[];won=false;hintCell=null;undos=0;
+  GameTimer.reset($("timer"));
+  renderLevels();
+  updateBanner(loadStats("pathlink"));
+  render(T[lang].start,"");
+}
+function updateBanner(stats){
+  const banner=$("banner");
+  $("modeDaily").textContent=T[lang].daily+(stats.lastDaily===todayStr()?" ✓":"");
+  if(mode==="daily"&&stats.lastDaily===todayStr()&&stats.dailyResult){
+    banner.innerHTML="";
+    const span=document.createElement("span");
+    span.textContent=T[lang].alreadyDone(fmtTime(stats.dailyResult.time||0),stats.streak||0);
+    const btn=document.createElement("button");btn.textContent="📋 "+T[lang].share;
+    btn.onclick=()=>shareResult(lastShareText||shareTextFor(stats.dailyResult.time||0,stats.dailyResult.stars||1,stats.streak||0));
+    banner.appendChild(span);banner.appendChild(btn);banner.classList.add("show");
+  }else banner.classList.remove("show");
+  $("diffLabel").innerHTML=mode==="daily"?T[lang].dailyLabel(dailyNumber(),T[lang][diff])
+    :mode==="levels"?T[lang].levelLabel(level,T[lang][diff])
+    :T[lang].practiceLabel(T[lang][diff]);
+}
+function renderLevels(){
+  const grid=$("levelGrid");
+  grid.hidden=mode!=="levels";
+  if(mode!=="levels")return;
+  const prog=levelProgress();
+  grid.innerHTML="";
+  LEVELS.forEach((d,i)=>{
+    const n=i+1,rec=prog[n]||{},unlocked=n===1||(prog[n-1]&&prog[n-1].stars>0);
+    const b=document.createElement("button");
+    b.className="levelBtn"+(n===level?" current":"");
+    b.disabled=!unlocked;
+    b.innerHTML=(unlocked?n:"🔒")+"<small>"+T[lang][d+"S"]+" "+DIFFS[d].size+"×"+DIFFS[d].size+"</small>"+
+      '<span class="stars">'+"★".repeat(rec.stars||0)+"☆".repeat(3-(rec.stars||0))+"</span>";
+    b.setAttribute("aria-label",T[lang].level+" "+n);
+    b.addEventListener("click",()=>{level=n;newGame()});
+    grid.appendChild(b);
+  });
 }
 function nodeAt(r,c){const cp=puzzle.checkpoints.find(x=>x.r===r&&x.c===c);return cp?cp.num:0}
 function nextExpected(){
@@ -207,36 +643,30 @@ function nextExpected(){
   for(const[r,c]of player){const num=nodeAt(r,c);if(num)reached=Math.max(reached,num)}
   return reached+1;
 }
-function newGame(){
-  const rng=mode==="daily"?mulberry32(hashSeed("wingora-pathlink-"+todayStr())):mulberry32((Math.random()*2**31)>>>0);
-  size=mode==="daily"?5:size;
-  puzzle=generatePuzzle(size,rng);
-  player=[];won=false;hintCell=null;
-  render(T[lang].start,"");
-}
-/* try to extend / backtrack the player path to cell (r,c); returns message */
+function hasWall(r1,c1,r2,c2){return wallSet.has(edgeKey(r1*size+c1,r2*size+c2))}
 function attempt(r,c){
   if(won)return null;
   const idx=player.findIndex(([a,b])=>a===r&&b===c);
   if(idx>=0){
-    if(idx===player.length-2){player.pop();hintCell=null;return statusMsg()}
-    return null; /* head or older cell: ignore */
+    if(idx===player.length-1)return null;
+    undos+=player.length-1-idx;
+    player=player.slice(0,idx+1);hintCell=null;Sound.tap();
+    return statusMsg();
   }
   if(player.length===0){
-    if(nodeAt(r,c)!==1)return T[lang].start;
-    player.push([r,c]);hintCell=null;return statusMsg();
+    if(nodeAt(r,c)!==1)return{msg:T[lang].start,cls:"stuck",err:true};
+    player.push([r,c]);hintCell=null;GameTimer.begin();Sound.step(1);
+    return statusMsg();
   }
   const[hr,hc]=player[player.length-1];
   if(Math.abs(hr-r)+Math.abs(hc-c)!==1)return null;
+  if(hasWall(hr,hc,r,c))return{msg:T[lang].wall,cls:"stuck",err:true,shake:[r,c]};
   const num=nodeAt(r,c),expected=nextExpected(),lastNum=puzzle.checkpoints.length;
-  if(num&&num!==expected)return T[lang].wrongNode(num);
-  if(num===lastNum&&player.length!==size*size-1)return T[lang].tooEarly;
-  player.push([r,c]);hintCell=null;
-  if(player.length===size*size){
-    won=true;
-    if(mode==="daily")recordDailyWin();
-    return{msg:T[lang].win+(mode==="daily"?" "+T[lang].dailyDone:""),cls:"win"};
-  }
+  if(num&&num!==expected)return{msg:T[lang].wrongNode(num),cls:"stuck",err:true,shake:[r,c]};
+  if(num===lastNum&&player.length!==size*size-1)return{msg:T[lang].tooEarly,cls:"stuck",err:true,shake:[r,c]};
+  player.push([r,c]);hintCell=null;GameTimer.begin();
+  if(num)Sound.merge(1);else Sound.step(player.length);
+  if(player.length===size*size){onWin();return{msg:T[lang].win+(mode==="daily"?" "+T[lang].dailyDone:""),cls:"win"}}
   return statusMsg();
 }
 function legalMoves(){
@@ -246,6 +676,7 @@ function legalMoves(){
     const a=hr+dr,b=hc+dc;
     if(a<0||a>=size||b<0||b>=size)continue;
     if(player.some(([x,y])=>x===a&&y===b))continue;
+    if(hasWall(hr,hc,a,b))continue;
     const num=nodeAt(a,b);
     if(num&&num!==nextExpected())continue;
     if(num===puzzle.checkpoints.length&&player.length!==size*size-1)continue;
@@ -260,13 +691,67 @@ function statusMsg(){
 function doAttempt(r,c){
   const res=attempt(r,c);
   if(res===null)return;
-  if(typeof res==="string")render(res,"stuck");
-  else render(res.msg,res.cls);
+  if(res.err)Sound.error();
+  render(res.msg,res.cls);
+  if(res.shake){
+    const el=$("board").children[res.shake[0]*size+res.shake[1]];
+    if(el&&!REDUCED){el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),320)}
+  }
+}
+function starsFor(secs){
+  if(secs<=puzzle.par&&undos<=2)return 3;
+  if(secs<=puzzle.par*1.9)return 2;
+  return 1;
+}
+function onWin(){
+  won=true;GameTimer.stop();
+  const secs=Math.round(GameTimer.seconds());
+  const stars=starsFor(secs);
+  let streak=loadStats("pathlink").streak||0,already=false;
+  recordSolve("pathlink",diff,secs);
+  if(mode==="daily"){
+    const rec=recordDaily("pathlink",{time:secs,stars,diff,undos});
+    streak=rec.streak;already=rec.already;
+  }
+  if(mode==="levels"){
+    const s=loadStats("pathlink");s.levels=s.levels||{};
+    const rec=s.levels[level]||{};
+    s.levels[level]={stars:Math.max(rec.stars||0,stars),
+      best:rec.best&&rec.best<secs?rec.best:secs};
+    saveStats("pathlink",s);
+  }
+  lastShareText=shareTextFor(secs,stars,streak);
+  Sound.win();launchConfetti();
+  updateBanner(loadStats("pathlink"));renderLevels();
+  setTimeout(()=>showWinCard({
+    title:T[lang].win,
+    sub:T[lang].winSub(fmtTime(secs),undos)+(already?" "+T[lang].dailyDone:""),
+    stars,
+    stats:[[T[lang].time,fmtTime(secs),secs,"time"],
+           [T[lang].undos,String(undos),undos],
+           mode==="levels"?[T[lang].level,String(level)+"/"+LEVELS.length,level]
+                          :[T[lang].streak,"🔥 "+streak,streak]],
+    shareText:lastShareText,
+    nextLabel:mode==="levels"&&level<LEVELS.length?T[lang].nextLevel
+      :mode==="daily"?T[lang].playPractice:T[lang].newBoard,
+    onNext:()=>{
+      if(mode==="levels"&&level<LEVELS.length){level++;newGame()}
+      else{if(mode==="daily")mode="practice";newGame()}
+    },
+  }),REDUCED?60:650);
+}
+function wallShadows(r,c){
+  const col="rgba(255,122,138,.95)",sh=[];
+  if(r>0&&hasWall(r,c,r-1,c))sh.push(`inset 0 5px 0 ${col}`);
+  if(r<size-1&&hasWall(r,c,r+1,c))sh.push(`inset 0 -5px 0 ${col}`);
+  if(c>0&&hasWall(r,c,r,c-1))sh.push(`inset 5px 0 0 ${col}`);
+  if(c<size-1&&hasWall(r,c,r,c+1))sh.push(`inset -5px 0 0 ${col}`);
+  return sh.join(",");
 }
 function render(msg,cls){
   const board=$("board");
   board.style.gridTemplateColumns=`repeat(${size},1fr)`;
-  board.style.maxWidth=(size*96)+"px";
+  board.style.maxWidth=(size*92)+"px";
   board.innerHTML="";
   const order=new Map(player.map(([r,c],i)=>[r+","+c,i]));
   const expected=nextExpected();
@@ -280,6 +765,8 @@ function render(msg,cls){
       b.style.background=`hsl(${262-t*120} 65% ${42+t*14}%)`;
       if(oi===player.length-1)b.classList.add("head");
     }
+    const ws=wallShadows(r,c);
+    if(ws)b.style.boxShadow=ws+(oi===player.length-1&&oi!==undefined?", inset 0 0 0 3px #fff":"");
     if(hintCell&&hintCell[0]===r&&hintCell[1]===c)b.classList.add("hintcell");
     if(num){
       const s=document.createElement("span");
@@ -291,7 +778,7 @@ function render(msg,cls){
     b.setAttribute("role","gridcell");
     b.setAttribute("aria-label",`row ${r+1} column ${c+1}`+(num?`, node ${num}`:"")+(oi!==undefined?`, path step ${oi+1}`:""));
     b.addEventListener("pointerdown",e=>{e.preventDefault();dragging=true;doAttempt(r,c)});
-    b.addEventListener("click",()=>doAttempt(r,c)); /* keyboard Enter/Space; idempotent after pointer */
+    b.addEventListener("click",()=>{if(!dragging)doAttempt(r,c)});
     b.addEventListener("keydown",e=>{
       const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
       if(!d)return;e.preventDefault();
@@ -304,14 +791,15 @@ function render(msg,cls){
   }
   $("filled").textContent=player.length+"/"+(size*size);
   $("nextNode").textContent=won?"✓":Math.min(expected,puzzle.checkpoints.length);
-  $("streak").textContent=getStreak();
+  $("streak").textContent=loadStats("pathlink").streak||0;
   $("undoBtn").disabled=!player.length||won;
   $("clearBtn").disabled=!player.length;
   const m=$("msg");m.textContent=msg;m.className="msg "+cls;
   $("modeDaily").setAttribute("aria-pressed",mode==="daily");
   $("modePractice").setAttribute("aria-pressed",mode==="practice");
-  $("sizeRow").hidden=mode!=="practice";
-  document.querySelectorAll(".sizeBtn").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.size===size));
+  $("modeLevels").setAttribute("aria-pressed",mode==="levels");
+  $("diffRow").hidden=mode!=="practice";
+  document.querySelectorAll(".diffBtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.diff===diff));
 }
 function focusCell(r,c){const el=$("board").children[r*size+c];if(el)el.focus()}
 $("board").addEventListener("pointermove",e=>{
@@ -327,27 +815,50 @@ function applyLang(){
   $("langEn").setAttribute("aria-pressed",lang==="en");
   $("langBn").setAttribute("aria-pressed",lang==="bn");
   try{localStorage.setItem("wingora-lang",lang)}catch(e){}
+  updateBanner(loadStats("pathlink"));renderLevels();
   const s=won?{msg:T[lang].win,cls:"win"}:statusMsg();
   render(s.msg,s.cls);
 }
 $("langEn").addEventListener("click",()=>{lang="en";applyLang()});
 $("langBn").addEventListener("click",()=>{lang="bn";applyLang()});
+$("soundBtn").addEventListener("click",()=>Sound.toggle());
+$("winCloseBtn").addEventListener("click",hideWinCard);
+$("winOverlay").addEventListener("click",e=>{if(e.target.id==="winOverlay")hideWinCard()});
 $("modeDaily").addEventListener("click",()=>{mode="daily";newGame()});
 $("modePractice").addEventListener("click",()=>{mode="practice";newGame()});
-document.querySelectorAll(".sizeBtn").forEach(b=>b.addEventListener("click",()=>{size=+b.dataset.size;newGame()}));
-$("undoBtn").addEventListener("click",()=>{player.pop();hintCell=null;const s=statusMsg();render(s.msg,s.cls)});
-$("clearBtn").addEventListener("click",()=>{player=[];won=false;hintCell=null;render(T[lang].start,"")});
-$("restartBtn").addEventListener("click",()=>{player=[];won=false;hintCell=null;render(T[lang].start,"")});
+$("modeLevels").addEventListener("click",()=>{mode="levels";newGame()});
+document.querySelectorAll(".diffBtn").forEach(b=>b.addEventListener("click",()=>{diff=b.dataset.diff;newGame()}));
+$("undoBtn").addEventListener("click",()=>{player.pop();undos++;hintCell=null;Sound.tap();const s=statusMsg();render(s.msg,s.cls)});
+$("clearBtn").addEventListener("click",()=>{player=[];won=false;hintCell=null;GameTimer.reset($("timer"));render(T[lang].start,"")});
+$("restartBtn").addEventListener("click",()=>{player=[];won=false;hintCell=null;undos=0;GameTimer.reset($("timer"));render(T[lang].start,"")});
 $("hintBtn").addEventListener("click",()=>{
   if(won)return;
   const sol=puzzle.path;
   const isPrefix=player.every(([r,c],i)=>sol[i][0]===r&&sol[i][1]===c);
-  if(isPrefix&&player.length<sol.length){hintCell=sol[player.length];render(T[lang].hintOn,"")}
-  else{hintCell=null;render(T[lang].hintOff,"")}
+  if(isPrefix&&player.length<sol.length){hintCell=sol[player.length];Sound.tap();render(T[lang].hintOn,"");return}
+  render(T[lang].thinking,"");
+  setTimeout(()=>{
+    const res=searchCompletions(puzzle,player,1,90000);
+    if(res.count>0&&res.firstNext!==null){
+      hintCell=[Math.floor(res.firstNext/size),res.firstNext%size];
+      render(T[lang].hintOn,"");return;
+    }
+    /* No completion from here: rewind to the longest common prefix with
+       the stored solution and point at its next square. */
+    let k=0;
+    while(k<player.length&&k<sol.length&&player[k][0]===sol[k][0]&&player[k][1]===sol[k][1])k++;
+    const rewound=player.length-k;
+    undos+=rewound;player=player.slice(0,k);
+    hintCell=k<sol.length?sol[k]:null;
+    Sound.error();
+    render(rewound?T[lang].hintRewound(rewound):T[lang].hintOn,"");
+  },30);
 });
-$("newBtn").addEventListener("click",()=>{if(mode==="daily")mode="practice";newGame()});
+$("newBtn").addEventListener("click",()=>{if(mode==="daily"||mode==="levels")mode="practice";newGame()});
+Sound.init();
 newGame();applyLang();
 }
+
 </script>
 </body>
 </html>
