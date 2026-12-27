@@ -1,8 +1,12 @@
-# Wingora — wingora.tech
+# Wingora
 
-Daily puzzles & cozy games. One static site: homepage + embedded games.
+Daily puzzles & cozy games, in English and Bangla. One static site: a homepage plus ten playable games, each with daily and practice modes.
 
-## Structure
+Live now on GitHub Pages: https://msdcrabnebula04.github.io/Wingora/
+
+The custom domain `wingora.tech` is not attached yet (see below).
+
+## Games
 
 ```
 index.html                  Wingora homepage (game hub)
@@ -14,51 +18,39 @@ games/
   pathlink/index.html       PathLink — logic path puzzle
   purrfect/index.html       Purrfect Grid — cat logic puzzle
   soluna/index.html         Soluna — sun & moon logic puzzle
-  emoji/index.html          Emoji Equation
-  memory/                   Memory Match (index.html + game.js + styles.css)
+  emoji/index.html          Emoji Math
+  memory/index.html         Memory Match
+  sudoku/index.html         Paper Sudoku
 ```
 
-Play links on the homepage point to `/games/<slug>/`, so everything works
-from a single deploy. Each game page has a "← Wingora" back-to-home pill.
+Each game is a single self-contained `index.html`. Homepage Play links are relative (`games/<slug>/`), so the site works both at the GitHub Pages project address above and at the root of a custom domain.
 
-**Not embedded:** Paper Sudoku (`paper-sudoku-clean` repo) is a React + Vite
-app that needs a build, so it is not copied here. Its homepage card shows
-"Coming soon" with no link (fixed 2026-12-23 — it previously linked to the
-not-yet-existing `sudoku.wingora.tech`). To add it later: deploy it separately
-(Vercel, root directory `paper-sudoku/`, build `npm run build`), point the
-`sudoku` subdomain at that project, then give the card a Play link.
+## How changes go live
 
-Each game file is self-contained (2026-12-23): Tailwind utilities are
-precompiled into a `<style>` block in the game file itself (no runtime
-script to fetch — the Play runtime did not execute inside the Muse Space
-player on the phone, leaving games unstyled), Tone.js is inlined into
-Tessera, and Memory Match has its CSS/JS inlined. Only Google Fonts still
-loads from the network, with system-font fallbacks.
+This repository is the source of truth. GitHub Pages publishes the `main` branch, so:
 
-Game files were copied from the owner GitHub repos (owner `msdcrabnebula04`);
-originals on GitHub are unchanged. Copies here only got Wingora chrome:
-back-to-home pill, title/meta/favicon, viewport zoom re-enabled, overflow-x
-clip. Gameplay logic untouched.
+1. Edit the file (in VS Code after cloning, or in the GitHub web editor for a small text change).
+2. Commit and push to `main`. For a bigger change, work on a branch, test it, then merge.
+3. The live site updates by itself in about 1–2 minutes. There is no separate upload or deploy step.
 
-## Deploy (one project)
+Every commit stays in the history, so a change that breaks something can be reverted to the previous version.
 
-1. Push this folder to a GitHub repo (e.g. `wingora-homepage`), or drag the
-   folder onto Netlify Drop.
-2. Vercel: **Add New → Project → Import** the repo. Framework preset: **Other**.
-   No build command, output directory: root (`.`).
-   Netlify: **Add new site → Import an existing project**, publish directory `.`.
-3. In the project, **Settings → Domains → Add** `wingora.tech` and
-   `www.wingora.tech`.
-4. At the domain registrar's DNS panel, add the records Vercel/Netlify shows
-   (typically: `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com` for
-   Vercel; Netlify shows its own values — always copy what the dashboard says).
-5. Wait for DNS + HTTPS certificate, then open https://wingora.tech and tap
-   through every Play button.
+Before calling a change done, open the live address (not just a local copy) on a phone and a computer, and tap through every Play button.
 
-## Subdomains later (optional)
+## Attaching wingora.tech
 
-Per-game subdomains (`tessera.wingora.tech`, …) are not needed since games
-live under `/games/<slug>/`. If wanted later: deploy a game as its own
-Vercel/Netlify project, add the subdomain in that project, and add the CNAME
-record the dashboard shows at the registrar. Then update that card's link in
-`index.html` (`url()` function).
+At the domain registrar's DNS panel, remove any conflicting `@` or `www` records, then add:
+
+| Type  | Host | Value                  |
+|-------|------|------------------------|
+| A     | @    | 185.199.108.153        |
+| A     | @    | 185.199.109.153        |
+| A     | @    | 185.199.110.153        |
+| A     | @    | 185.199.111.153        |
+| CNAME | www  | msdcrabnebula04.github.io |
+
+Then in this repository: **Settings → Pages → Custom domain** → `wingora.tech` → Save, and turn on **Enforce HTTPS** once the certificate is ready. DNS can take a few minutes to a few hours.
+
+That step creates a `CNAME` file in the repository root. **Never delete it** — it is what keeps `wingora.tech` attached to this site.
+
+Do not use Vercel/Netlify DNS values for this domain; Wingora is hosted on GitHub Pages, and those records would point the domain away from the live site.
