@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#14102a"/>
+<circle cx="1050" cy="-80" r="420" fill="#9a7bff" opacity="0.28"/>
+<circle cx="-60" cy="560" r="380" fill="#4fd8c4" opacity="0.22"/>
+<circle cx="700" cy="680" r="300" fill="#ffb454" opacity="0.16"/>
+<rect x="90" y="105" width="160" height="160" rx="36" fill="#17122b"/>
+<path d="M115 215 L170 140 L185 185 L230 185 L190 225 L140 228 Z" fill="#ffb454"/>
+<path d="M122 238 L165 195 L178 222 L215 222 L185 248 L145 250 Z" fill="#4fd8c4"/>
+<text x="285" y="215" font-family="Verdana, sans-serif" font-size="110" font-weight="bold" fill="#f4f1ff">Wingora</text>
+<text x="292" y="290" font-family="Verdana, sans-serif" font-size="46" fill="#b9b2dd">Daily Puzzles &amp; Cozy Games</text>
+<text x="92" y="400" font-family="Verdana, sans-serif" font-size="34" font-weight="bold" fill="#ffb454">Sudoku · Weave · Tessera · Soluna · Purrfect</text>
+<text x="92" y="465" font-family="Verdana, sans-serif" font-size="36" fill="#b9b2dd">Free to play in your browser — English &amp; Bangla</text>
+<rect x="90" y="505" width="340" height="70" rx="35" fill="#ffb454"/>
+<text x="125" y="553" font-family="Verdana, sans-serif" font-size="38" font-weight="bold" fill="#14102a">wingora.tech</text>
+</svg>
